@@ -1,0 +1,80 @@
+/** Parse/format de colores CSS con alfa (hex / rgb / rgba). */
+
+export function parseColor(input) {
+  const raw = String(input ?? "").trim() || "#ffffff";
+
+  const rgba = raw.match(
+    /^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)$/i
+  );
+  if (rgba) {
+    const r = clamp(Number(rgba[1]), 0, 255);
+    const g = clamp(Number(rgba[2]), 0, 255);
+    const b = clamp(Number(rgba[3]), 0, 255);
+    const a = rgba[4] !== undefined ? clamp(Number(rgba[4]), 0, 1) : 1;
+    return { r, g, b, a, hex: rgbToHex(r, g, b) };
+  }
+
+  const hex = raw.replace("#", "");
+  if (/^[0-9a-f]{3}$/i.test(hex)) {
+    const r = parseInt(hex[0] + hex[0], 16);
+    const g = parseInt(hex[1] + hex[1], 16);
+    const b = parseInt(hex[2] + hex[2], 16);
+    return { r, g, b, a: 1, hex: rgbToHex(r, g, b) };
+  }
+  if (/^[0-9a-f]{6}$/i.test(hex)) {
+    const r = parseInt(hex.slice(0, 2), 16);
+    const g = parseInt(hex.slice(2, 4), 16);
+    const b = parseInt(hex.slice(4, 6), 16);
+    return { r, g, b, a: 1, hex: rgbToHex(r, g, b) };
+  }
+  if (/^[0-9a-f]{8}$/i.test(hex)) {
+    const r = parseInt(hex.slice(0, 2), 16);
+    const g = parseInt(hex.slice(2, 4), 16);
+    const b = parseInt(hex.slice(4, 6), 16);
+    const a = parseInt(hex.slice(6, 8), 16) / 255;
+    return { r, g, b, a, hex: rgbToHex(r, g, b) };
+  }
+
+  return { r: 255, g: 255, b: 255, a: 1, hex: "#ffffff" };
+}
+
+export function formatColor({ r, g, b, a }) {
+  const rr = Math.round(clamp(r, 0, 255));
+  const gg = Math.round(clamp(g, 0, 255));
+  const bb = Math.round(clamp(b, 0, 255));
+  const aa = Math.round(clamp(a, 0, 1) * 1000) / 1000;
+  if (aa >= 1) return rgbToHex(rr, gg, bb);
+  return `rgba(${rr}, ${gg}, ${bb}, ${aa})`;
+}
+
+export function withAlpha(input, alpha) {
+  const c = parseColor(input);
+  return formatColor({ ...c, a: clamp(alpha, 0, 1) });
+}
+
+export function cssAlpha(input, fallback = 1) {
+  const c = parseColor(input ?? fallback);
+  return c.a;
+}
+
+export function rgbaParts(input) {
+  const { r, g, b, a } = parseColor(input);
+  return `${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)}, ${a}`;
+}
+
+function rgbToHex(r, g, b) {
+  return (
+    "#" +
+    [r, g, b]
+      .map((n) =>
+        Math.round(clamp(n, 0, 255))
+          .toString(16)
+          .padStart(2, "0")
+      )
+      .join("")
+  );
+}
+
+function clamp(n, min, max) {
+  return Math.min(max, Math.max(min, Number(n) || 0));
+}

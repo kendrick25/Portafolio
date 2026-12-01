@@ -1,0 +1,117 @@
+/* Barras de scroll personalizadas (port de MILORD styles/base/scrollbars.css) */
+@layer base {
+  :root {
+    --sb-color: #22d3ee;
+    --sb-color-solid: #22d3ee;
+    --sb-track: transparent;
+    --sb-size: 6px;
+    --sb-thumb-inset: 1px;
+    --sb-gap: 6px;
+    --sb-arrow: 16px;
+    --sb-arrow-icon: 12px;
+    --sb-arrow-stroke: 4;
+    --sb-radius: 9999px;
+    --sb-min-thumb: 24px;
+    --sb-step: 48px;
+    --sb-page-step: 120px;
+    --sb-outside: calc(var(--sb-size) + var(--sb-gap));
+    --sb-edge: 8px;
+  }
+
+  @supports (-moz-appearance: none) {
+    * {
+      scrollbar-width: auto;
+      scrollbar-color: var(--sb-color-solid) var(--sb-track);
+    }
+    /* Solo una barra de página: la custom (PageScrollbar); la nativa del documento se oculta */
+    html {
+      scrollbar-width: none !important;
+    }
+  }
+
+  html::-webkit-scrollbar {
+    display: none !important;
+  }
+  body::-webkit-scrollbar {
+    display: none !important;
+  }
+  html,
+  body {
+    scrollbar-width: none !important;
+  }
+
+  /* Contenedores internos (panel, listas, modales): barra nativa estilizada */
+  ::-webkit-scrollbar {
+    width: var(--sb-size);
+    height: var(--sb-size);
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--sb-track);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--sb-color);
+    border: calc(var(--sb-thumb-inset) / 2) solid transparent;
+    background-clip: content-box;
+    border-radius: var(--sb-radius);
+  }
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-button:single-button {
+    display: block;
+    background-color: transparent;
+    background-repeat: no-repeat;
+    background-size: 3px 5px;
+  }
+  ::-webkit-scrollbar-button:single-button:vertical {
+    width: var(--sb-size);
+    height: var(--sb-arrow);
+  }
+  ::-webkit-scrollbar-button:single-button:horizontal {
+    width: var(--sb-arrow);
+    height: var(--sb-size);
+    background-size: 5px 3px;
+  }
+  ::-webkit-scrollbar-button:single-button:vertical:decrement {
+    background-image:
+      linear-gradient(to bottom right, transparent 50%, var(--sb-color-solid) 50%),
+      linear-gradient(to bottom left, transparent 50%, var(--sb-color-solid) 50%);
+    background-position:
+      calc(var(--sb-size) / 2 - 3px) calc(var(--sb-arrow) / 2 - 2.5px),
+      calc(var(--sb-size) / 2) calc(var(--sb-arrow) / 2 - 2.5px);
+  }
+  ::-webkit-scrollbar-button:single-button:vertical:increment {
+    background-image:
+      linear-gradient(to top right, transparent 50%, var(--sb-color-solid) 50%),
+      linear-gradient(to top left, transparent 50%, var(--sb-color-solid) 50%);
+    background-position:
+      calc(var(--sb-size) / 2 - 3px) calc(var(--sb-arrow) / 2 - 2.5px),
+      calc(var(--sb-size) / 2) calc(var(--sb-arrow) / 2 - 2.5px);
+  }
+  ::-webkit-scrollbar-button:single-button:horizontal:decrement {
+    background-image:
+      linear-gradient(to bottom right, transparent 50%, var(--sb-color-solid) 50%),
+      linear-gradient(to top right, transparent 50%, var(--sb-color-solid) 50%);
+    background-position:
+      calc(var(--sb-arrow) / 2 - 2.5px) calc(var(--sb-size) / 2 - 3px),
+      calc(var(--sb-arrow) / 2 - 2.5px) calc(var(--sb-size) / 2);
+  }
+  ::-webkit-scrollbar-button:single-button:horizontal:increment {
+    background-image:
+      linear-gradient(to bottom left, transparent 50%, var(--sb-color-solid) 50%),
+      linear-gradient(to top left, transparent 50%, var(--sb-color-solid) 50%);
+    background-position:
+      calc(var(--sb-arrow) / 2 - 2.5px) calc(var(--sb-size) / 2 - 3px),
+      calc(var(--sb-arrow) / 2 - 2.5px) calc(var(--sb-size) / 2);
+  }
+
+  .scrollbar-none,
+  [data-sb-custom] {
+    scrollbar-width: none !important;
+  }
+  .scrollbar-none::-webkit-scrollbar,
+  [data-sb-custom]::-webkit-scrollbar {
+    display: none !important;
+  }
+}

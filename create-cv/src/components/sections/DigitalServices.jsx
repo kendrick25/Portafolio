@@ -1,0 +1,540 @@
+// Sección Servicios digitales: tabs por servicio + MasterDetailList final
+import { useState } from "react";
+import { Check, CircleDot, Rocket, Target } from "lucide-react";
+import { RevealOnScroll } from "../RevealOnScroll";
+import { SectionTitle } from "../ui/SectionTitle";
+import { MasterDetailList } from "../../admin/MasterDetailList";
+import { getIcon } from "../../content/IconRegistry";
+import { useContent } from "../../content/ContentContext";
+import { resolveTheme } from "../../content/theme";
+
+function PlanCard({ plan, theme }) {
+  const accent = theme.sectionTitle.to;
+  return (
+    <article
+      className="relative z-0 hover:z-10 rounded-xl border p-5 flex flex-col h-full transition-transform duration-150 hover:-translate-y-1"
+      style={{
+        borderColor: theme.projects.cardBorder,
+        backgroundColor: theme.projects.cardBg,
+      }}
+    >
+      <div className="flex items-start justify-between gap-3 mb-3 gap-x-3">
+        <h4
+          className="text-lg font-semibold tracking-tight"
+          style={{ color: theme.projects.title }}
+        >
+          {plan.name}
+        </h4>
+        <span
+          className="shrink-0 text-xs font-bold px-2 py-1 rounded-full border"
+          style={{
+            color: accent,
+            borderColor: accent,
+            backgroundColor: `${accent}1a`,
+          }}
+        >
+          {plan.price}
+        </span>
+      </div>
+      {plan.priceNote && (
+        <p className="text-xs mb-3" style={{ color: theme.projects.body }}>
+          {plan.priceNote}
+        </p>
+      )}
+      <p
+        className="text-sm mb-4 leading-relaxed"
+        style={{ color: theme.projects.body }}
+      >
+        <strong style={{ color: theme.projects.title }}>Ideal: </strong>
+        {plan.ideal}
+      </p>
+      <ul className="space-y-2 text-sm flex-1">
+        {plan.features?.map((f, i) => (
+          <li key={i} className="flex gap-2">
+            <Check
+              aria-hidden="true"
+              className="size-4 mt-0.5 shrink-0"
+              style={{ color: accent }}
+            />
+            <span style={{ color: theme.projects.body }}>
+              <strong style={{ color: theme.projects.title }}>{f.label}: </strong>
+              {f.value}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </article>
+  );
+}
+
+function ComboCard({ combo, theme }) {
+  const accent = theme.sectionTitle.to;
+  return (
+    <article
+      className="rounded-xl border p-5 flex flex-col h-full"
+      style={{
+        borderColor: theme.projects.cardBorder,
+        backgroundColor: theme.projects.cardBg,
+      }}
+    >
+      <span
+        className="text-[10px] font-bold uppercase tracking-wider mb-2 inline-block w-fit px-2 py-0.5 rounded-full border"
+        style={{ color: accent, borderColor: accent }}
+      >
+        {combo.level}
+      </span>
+      <h4
+        className="font-semibold mb-2"
+        style={{ color: theme.projects.title }}
+      >
+        {combo.name}
+      </h4>
+      <p className="text-xs mb-2" style={{ color: theme.projects.body }}>
+        {combo.ideal}
+      </p>
+      <p className="text-xs mb-3 flex-1" style={{ color: theme.projects.body }}>
+        {combo.includes}
+      </p>
+      <p className="text-xs mb-1" style={{ color: theme.projects.body }}>
+        ⏱ {combo.timeline}
+      </p>
+      <p className="font-bold" style={{ color: accent }}>
+        {combo.price}
+        <span
+          className="block text-[11px] font-normal"
+          style={{ color: theme.projects.body }}
+        >
+          {combo.priceNote}
+        </span>
+      </p>
+    </article>
+  );
+}
+
+function ServiceDetail({ section, theme }) {
+  const Icon = getIcon(section.icon);
+  return (
+    <div>
+      <div className="flex items-start gap-3 mb-4">
+        {Icon ? (
+          <span
+            className="size-9 rounded-lg grid place-items-center shrink-0 mt-0.5"
+            style={{
+              backgroundColor: `${theme.sectionTitle.to}22`,
+              color: theme.sectionTitle.to,
+            }}
+          >
+            <Icon aria-hidden="true" className="size-4.5 size-5" />
+          </span>
+        ) : null}
+        <div>
+          <h3
+            className="text-lg font-bold tracking-tight"
+            style={{ color: theme.projects.title }}
+          >
+            {section.title}
+          </h3>
+          <p
+            className="text-sm leading-relaxed mt-1"
+            style={{ color: theme.projects.body }}
+          >
+            {section.description}
+          </p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        {section.plans?.map((plan) => (
+          <PlanCard key={plan.id} plan={plan} theme={theme} />
+        ))}
+      </div>
+
+      {section.etlTitle && (
+        <div
+          className="mt-5 pt-4 border-t"
+          style={{ borderColor: theme.projects.cardBorder }}
+        >
+          <h4
+            className="font-semibold mb-2 text-sm"
+            style={{ color: theme.projects.title }}
+          >
+            {section.etlTitle}
+          </h4>
+          <p className="text-sm mb-2" style={{ color: theme.projects.body }}>
+            {section.etlIntro}
+          </p>
+          <ul
+            className="space-y-1.5 text-sm"
+            style={{ color: theme.projects.body }}
+          >
+            {section.etlSteps?.map((s, i) => (
+              <li key={i}>
+                <strong style={{ color: theme.projects.title }}>
+                  {s.plan}:{" "}
+                </strong>
+                {s.text}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {section.customTitle && (
+        <div
+          className="mt-5 pt-4 border-t"
+          style={{ borderColor: theme.projects.cardBorder }}
+        >
+          <h4
+            className="font-semibold mb-2 text-sm"
+            style={{ color: theme.projects.title }}
+          >
+            {section.customTitle}
+          </h4>
+          <ul
+            className="space-y-1.5 text-sm mb-2"
+            style={{ color: theme.projects.body }}
+          >
+            {section.custom.points?.map((p, i) => (
+              <li key={i}>• {p}</li>
+            ))}
+          </ul>
+          <p className="text-sm" style={{ color: theme.projects.body }}>
+            {section.custom.time}
+          </p>
+          <p
+            className="text-sm font-semibold"
+            style={{ color: theme.sectionTitle.to }}
+          >
+            {section.custom.price}
+          </p>
+        </div>
+      )}
+
+      {section.extras && (
+        <div
+          className="mt-5 pt-4 border-t"
+          style={{ borderColor: theme.projects.cardBorder }}
+        >
+          <h4
+            className="font-semibold mb-3 text-sm"
+            style={{ color: theme.projects.title }}
+          >
+            {section.extrasTitle}
+          </h4>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {section.extras.map((ex, i) => (
+              <div
+                key={i}
+                className="rounded-lg border p-3"
+                style={{
+                  borderColor: theme.projects.cardBorder,
+                  backgroundColor: "rgba(0,0,0,0.2)",
+                }}
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1">
+                  <span
+                    className="font-semibold text-sm"
+                    style={{ color: theme.projects.title }}
+                  >
+                    {ex.name}
+                  </span>
+                  <span
+                    className="text-xs font-bold"
+                    style={{ color: theme.sectionTitle.to }}
+                  >
+                    {ex.price}
+                  </span>
+                </div>
+                <p className="text-xs" style={{ color: theme.projects.body }}>
+                  {ex.description}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function InfoGroups({ s, theme }) {
+  const accent = theme.sectionTitle.to;
+
+  const groups = [
+    { id: "notIncluded", label: "¿Qué no está incluido?" },
+    { id: "process", label: "¿Cómo trabajamos?" },
+    { id: "conditions", label: "Condiciones comerciales" },
+  ];
+
+  const renderGroup = (id) => {
+    switch (id) {
+      case "notIncluded":
+        return (
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <CircleDot
+                aria-hidden="true"
+                className="size-4"
+                style={{ color: "#f87171" }}
+              />
+              <h4
+                className="font-bold"
+                style={{ color: theme.projects.title }}
+              >
+                {s.notIncluded.title}
+              </h4>
+            </div>
+            <p className="text-sm mb-3" style={{ color: theme.projects.body }}>
+              {s.notIncluded.description}
+            </p>
+            <ul
+              className="space-y-2 text-sm"
+              style={{ color: theme.projects.body }}
+            >
+              {s.notIncluded.items?.map((item, i) => (
+                <li key={i}>• {item}</li>
+              ))}
+            </ul>
+          </div>
+        );
+      case "process":
+        return (
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <Target
+                aria-hidden="true"
+                className="size-4"
+                style={{ color: accent }}
+              />
+              <h4
+                className="font-bold"
+                style={{ color: theme.projects.title }}
+              >
+                {s.process.title}
+              </h4>
+            </div>
+            <ul className="space-y-3">
+              {s.process.steps?.map((step) => (
+                <li key={step.n || step.title} className="flex gap-3">
+                  <span
+                    className="mt-1.5 size-2 shrink-0 rounded-full"
+                    style={{ backgroundColor: accent }}
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <p
+                      className="text-sm font-semibold"
+                      style={{ color: theme.projects.title }}
+                    >
+                      {step.title}
+                    </p>
+                    <p
+                      className="text-xs"
+                      style={{ color: theme.projects.body }}
+                    >
+                      {step.text}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      case "conditions":
+        return (
+          <div>
+            <h4
+              className="font-bold mb-3"
+              style={{ color: theme.projects.title }}
+            >
+              {s.conditions.title}
+            </h4>
+            <ul
+              className="space-y-2 text-sm mb-4"
+              style={{ color: theme.projects.body }}
+            >
+              {s.conditions.general?.map((g, i) => (
+                <li key={i}>• {g}</li>
+              ))}
+            </ul>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {s.conditions.byService?.map((c) => (
+                <div
+                  key={c.service}
+                  className="rounded-lg border p-3 text-sm"
+                  style={{
+                    borderColor: theme.projects.cardBorder,
+                    backgroundColor: "rgba(0,0,0,0.15)",
+                    color: theme.projects.body,
+                  }}
+                >
+                  <strong style={{ color: accent }}>{c.service}: </strong>
+                  {c.text}
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <MasterDetailList
+      title="Información"
+      icon={Target}
+      items={groups}
+      onChange={() => {}}
+      selectOnly
+      getItemId={(item) => item.id}
+      getItemLabel={(item) => item.label}
+      emptyMessage="Sin información."
+      renderItem={(group) => (
+        <div style={{ color: theme.projects.body }}>
+          {renderGroup(group.id)}
+        </div>
+      )}
+    />
+  );
+}
+
+export const DigitalServices = () => {
+  const { content } = useContent();
+  const theme = resolveTheme(content.theme);
+  const s = content.services;
+  const sections = s?.sections || [];
+  const [activeId, setActiveId] = useState(sections[0]?.id || "consultoria");
+
+  if (!s) return null;
+
+  const tabs = [
+    ...sections.map((sec) => ({
+      id: sec.id,
+      title: sec.title,
+      icon: sec.icon,
+    })),
+    {
+      id: "combos",
+      title: "Paquetes 360°",
+      icon: "Rocket",
+    },
+  ];
+
+  const active = sections.find((x) => x.id === activeId);
+  const isCombos = activeId === "combos";
+  const activeTab = tabs.find((t) => t.id === activeId) || tabs[0];
+  const ActiveTabIcon = getIcon(activeTab.icon);
+
+  return (
+    <section id="services" className="py-24 px-6">
+      <RevealOnScroll>
+        <div className="max-w-6xl mx-auto w-full">
+          <SectionTitle iconName={s.titleIcon} theme={theme}>
+            {s.title}
+          </SectionTitle>
+
+          {/* Intro simple */}
+          <div className="text-center mb-8 max-w-3xl mx-auto">
+            <p
+              className="text-sm leading-relaxed"
+              style={{ color: theme.projects.body }}
+            >
+              {s.intro.paragraph}
+            </p>
+          </div>
+
+          {/* Tabs de servicio */}
+          <div
+            role="tablist"
+            aria-label="Servicios digitales"
+            className="flex flex-wrap gap-2 justify-center mb-6"
+          >
+            {tabs.map((tab) => {
+              const Icon = getIcon(tab.icon);
+              const isActive = tab.id === activeId;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setActiveId(tab.id)}
+                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full border text-sm font-medium min-h-11 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 ${
+                    isActive ? "text-white" : "text-gray-400 hover:text-white"
+                  }`}
+                  style={{
+                    borderColor: isActive
+                      ? theme.sectionTitle.to
+                      : theme.projects.cardBorder,
+                    backgroundColor: isActive
+                      ? `${theme.sectionTitle.to}26`
+                      : theme.projects.cardBg,
+                    color: isActive ? theme.sectionTitle.to : undefined,
+                  }}
+                >
+                  {Icon ? (
+                    <Icon aria-hidden="true" className="size-4" />
+                  ) : null}
+                  {tab.title}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Contenido del tab activo */}
+          <div
+            role="tabpanel"
+            className="rounded-xl border p-6 mb-8"
+            style={{
+              borderColor: theme.projects.cardBorder,
+              backgroundColor: theme.projects.cardBg,
+            }}
+          >
+            {isCombos ? (
+              <div>
+                <div className="flex items-center gap-2 mb-2">
+                  {ActiveTabIcon ? (
+                    <ActiveTabIcon
+                      aria-hidden="true"
+                      className="size-5"
+                      style={{ color: theme.sectionTitle.to }}
+                    />
+                  ) : (
+                    <Rocket
+                      aria-hidden="true"
+                      className="size-5"
+                      style={{ color: theme.sectionTitle.to }}
+                    />
+                  )}
+                  <h3
+                    className="text-lg font-bold"
+                    style={{ color: theme.projects.title }}
+                  >
+                    {s.combos.title}
+                  </h3>
+                </div>
+                <p
+                  className="text-sm mb-5"
+                  style={{ color: theme.projects.body }}
+                >
+                  {s.combos.description}
+                </p>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {s.combos.items?.map((c) => (
+                    <ComboCard key={c.id} combo={c} theme={theme} />
+                  ))}
+                </div>
+              </div>
+            ) : active ? (
+              <ServiceDetail section={active} theme={theme} />
+            ) : null}
+          </div>
+
+          {/* Info final en lista maestro–detalle */}
+          <InfoGroups s={s} theme={theme} />
+        </div>
+      </RevealOnScroll>
+    </section>
+  );
+};

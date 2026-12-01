@@ -1,7 +1,155 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/vite'
-// https://vite.dev/config/
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const contentFile = path.join(__dirname, "src", "content", "siteContent.json");
+const publicImages = path.join(__dirname, "public", "images");
+const ALLOWED_EXT = new Set([
+  ".png",
+  ".jpg",
+  ".jpeg",
+  ".webp",
+  ".gif",
+  ".svg",
+  ".avif",
+]);
+
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    req.on("data", (c) => chunks.push(c));
+    req.on("end", () => resolve(Buffer.concat(chunks)));
+    req.on("error", reject);
+  });
+}
+
+function adminApiPlugin() {
+  return {
+    name: "local-admin-api",
+    configureServer(server) {
+      server.middlewares.use(async (req, res, next) => {
+        const url = new URL(req.url ?? "/", "http://localhost");
+        if (!url.pathname.startsWith("/__admin")) return next();
+
+        try {
+          if (req.method === "GET" && url.pathname === "/__admin/content") {
+            const raw = fs.existsSync(contentFile)
+              ? fs.readFileSync(contentFile, "utf8")
+              : "{}";
+            res.setHeader("Content-Type", "application/json");
+            res.end(raw);
+            return;
+          }
+
+          if (req.method === "PUT" && url.pathname === "/__admin/content") {
+            const body = await readBody(req);
+            JSON.parse(body.toString("utf8"));
+            fs.mkdirSync(path.dirname(contentFile), { recursive: true });
+            fs.writeFileSync(contentFile, body);
+            res.statusCode = 200;
+            res.end(JSON.stringify({ ok: true }));
+            return;
+          }
+
+          if (req.method === "GET" && url.pathname === "/__admin/images") {
+            const list = [];
+            const walk = (dir, prefix) => {
+              if (!fs.existsSync(dir)) return;
+              for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                const full = path.join(dir, entry.name);
+                const rel = `${prefix}/${entry.name}`.replace(/\\/g, "/");
+                if (entry.isDirectory()) walk(full, rel);
+                else if (
+                  ALLOWED_EXT.has(path.extname(entry.name).toLowerCase())
+                )
+                  list.push(`/${rel}`);
+              }
+            };
+            walk(publicImages, "images");
+            res.setHeader("Content-Type", "application/json");
+            res.end(JSON.stringify(list.sort()));
+            return;
+          }
+
+          if (req.method === "POST" && url.pathname === "/__admin/upload") {
+            const folder = (url.searchParams.get("folder") || "misc")
+              .replace(/[^a-zA-Z0-9_-]/g, "")
+              .slice(0, 64);
+            const destDir = path.join(publicImages, folder);
+            fs.mkdirSync(destDir, { recursive: true });
+
+            const body = await readBody(req);
+            const contentType = req.headers["content-type"] || "";
+            let filename = url.searchParams.get("name") || "";
+            let buffer = body;
+
+            if (contentType.includes("multipart/form-data")) {
+              const boundary = contentType.split("boundary=")[1];
+              if (!boundary) {
+                res.statusCode = 400;
+                res.end(JSON.stringify({ error: "Bad multipart" }));
+                return;
+              }
+              const parts = body.toString("binary").split(`--${boundary}`);
+              let fileField = null;
+              for (const part of parts) {
+                if (!part.includes("filename=")) continue;
+                const match =
+                  part.match(/filename="([^"]+)"/i) ||
+                  part.match(/filename=([^\r\n]+)/i);
+                const idx = part.indexOf("\r\n\r\n");
+                if (idx === -1) continue;
+                const raw = part.slice(idx + 4);
+                const cleaned = raw.replace(/\r\n--\s*$/, "");
+                fileField = {
+                  name: match ? match[1].trim() : "",
+                  buffer: Buffer.from(cleaned, "binary"),
+                };
+              }
+              if (!fileField) {
+                res.statusCode = 400;
+                res.end(JSON.stringify({ error: "No file" }));
+                return;
+              }
+              filename = fileField.name;
+              buffer = fileField.buffer;
+            }
+
+            filename = path.basename(filename || "upload.png");
+            const ext = path.extname(filename).toLowerCase();
+            if (!ALLOWED_EXT.has(ext)) {
+              res.statusCode = 400;
+              res.end(JSON.stringify({ error: "Extensión no permitida" }));
+              return;
+            }
+            const safe =
+              path
+                .parse(filename)
+                .name.replace(/[^a-zA-Z0-9_-]/g, "-")
+                .slice(0, 48) + ext;
+            const outPath = path.join(destDir, safe);
+            fs.writeFileSync(outPath, buffer);
+            const publicUrl = `/images/${folder}/${safe}`;
+            res.setHeader("Content-Type", "application/json");
+            res.end(JSON.stringify({ ok: true, url: publicUrl }));
+            return;
+          }
+
+          res.statusCode = 404;
+          res.end(JSON.stringify({ error: "Not found" }));
+        } catch (err) {
+          res.statusCode = 500;
+          res.end(JSON.stringify({ error: String(err) }));
+        }
+      });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(),tailwindcss()],
-})
+  plugins: [react(), tailwindcss(), adminApiPlugin()],
+});

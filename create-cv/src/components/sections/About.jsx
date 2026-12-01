@@ -1,96 +1,186 @@
 import { RevealOnScroll } from "../RevealOnScroll";
-export const About =() =>{
-    const frontendSkills =[
-        "React",
-        "Tailwind",
-        "TypeScript",
-    ];
-    const backendSkills =[
-        "Node.js",
-        "Django",
-        "Python",
-        "MongoDB"
-    ];
+import { SectionTitle } from "../ui/SectionTitle";
+import { SkillBadge } from "../ui/SkillBadge";
+import { ImageGallery } from "../ui/ImageGallery";
+import { getIcon } from "../../content/IconRegistry";
+import { useContent } from "../../content/ContentContext";
+import { resolveTheme } from "../../content/theme";
 
-    return (
-    <section 
-    id= "about">
-        <RevealOnScroll>
-        <div className="max-w-5xl mx-auto px4 mb-2 py-18 px-4">
-            <h2  className="text-3xl font-bold mb-8 bg-gradient-to-r from-blue-600 to-cyan-400 bg-clip-text text-transparent text-center">
-                {" "}
-                Acerca de mí
-            </h2>
+export const About = () => {
+  const { content } = useContent();
+  const about = content.about;
+  const theme = resolveTheme(content.theme);
+  const t = theme.about;
+  const EduIcon = getIcon(about.education.icon);
+  const ExpIcon = getIcon(about.experience.icon);
+  const FrontIcon = getIcon(about.skills.frontend.icon || "Monitor");
+  const BackIcon = getIcon(about.skills.backend.icon || "Server");
+  const hasImages = (about.images?.length ?? 0) > 0;
 
-            <div className="rounded-xl p-8 border-white/10 border ">
-                <p className="text-gray-300 mb-6 px-4">
-                    Descripcion................................
-                </p>
-                <div className="grid drid-cpls-1 md:grid-cols-2 gap-6  items-center justify-center">
-                    <div className="rounded-xl p-6 hover:translate-y-1 transition-all">
-                            <h3 className="text-xl font-bold mb-4">Frontend</h3>
-                            <div className="flex flex-wrap gap-2">
-                                {frontendSkills.map((tech, key)=>(
-                                    <span
-                                    key={key}
-                                    className="bg-blue-500/10 text-blue-500 py-1 px-3 rounded-full text-sm hover:bg-blue-500/20
-                                                    hover:shadow-[0_2px_8px_rgba(59,130,2246,0.2)] transition">
+  const panelStyle = {
+    borderColor: t.panelBorder,
+    backgroundColor: t.panelBg,
+  };
 
-                                        {tech}
-                                    </span>
-                                ))}
-                            </div>
-                        </div>
-                    <div className="rounded-xl p-6 hover:translate-y-1 transition-all">
-                        <h3 className="text-xl font-bold mb-4">Backend</h3>
-                        <div className="flex flex-wrap gap-2">
-                            {backendSkills.map((tech, key)=>(
-                                <span
-                                key={key}
-                                className="bg-blue-500/10 text-blue-500 py-1 px-3 rounded-full text-sm hover:bg-blue-500/20
-                                                hover:shadow-[0_2px_8px_rgba(59,130,2246,0.2)] transition">
+  const skillCard =
+    "relative z-0 hover:z-10 p-6 rounded-xl border hover:-translate-y-1 transition-transform duration-150";
 
-                                    {tech}
-                                </span>
-                            ))}
-                        </div>
-                    </div>
-                </div>
+  return (
+    <section id="about" className="py-24">
+      <RevealOnScroll>
+        <div className="max-w-5xl mx-auto px-4 mb-2">
+          <SectionTitle iconName={about.titleIcon} theme={theme}>
+            {about.title}
+          </SectionTitle>
+
+          <div
+            className={`rounded-xl border overflow-hidden ${hasImages ? "" : "p-8"}`}
+            style={panelStyle}
+          >
+            {hasImages && (
+              <div className="w-full">
+                <ImageGallery
+                  images={about.images}
+                  label="Acerca de mí"
+                  flush
+                />
+              </div>
+            )}
+
+            <div className={hasImages ? "p-8" : ""}>
+              <p
+                className="leading-relaxed text-pretty"
+                style={{ color: t.bodyText }}
+              >
+                {about.paragraph}
+              </p>
             </div>
-            <div className="grid drid-cols-1 md:grid-cols-2 gap-6 mt-8 justify-center">
-                <div className="p-6 rounded-xl border-white/10 border hover:-translate-y-1 transition-all">
-                    <h3 className="text-xl font-bold mb-4">📚 Educación</h3>
-                    <ul>
-                        <li>
-                            <strong> Bachiller Especializado en Homosexualidad </strong>
-                        </li>
-                        <li>
-                            Relavant Coursework
-                        </li>
-                    </ul>
+          </div>
 
-                </div>
-                <div className="p-6 rounded-xl border-white/10 border hover:-translate-y-1 transition-all">
-                    <h3 className="text-xl font-bold mb-4">💼 Experienza de Trabajo</h3>
-                    <div className="space-y-4 text-gray-300">
-                        <div>
-                            <h4 className="font-semibold">Software Engenieer at ABC COrp (2020 - Present)</h4>
-                            <p>
-                                Developed and maintained.
-                            </p>
-                        </div>
-                        <div>
-                            <h4>Inter at DEF Statups (2019)</h4>
-                            <p>
-                                Asissted in buildind front-end.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
+          {/* Skills fuera del panel (mismo estilo que Educación / Experiencia) */}
+          <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+            <div className={skillCard} style={panelStyle}>
+              <h3
+                className="text-xl font-semibold mb-4 tracking-tight inline-flex items-center gap-2"
+                style={{ color: t.strong }}
+              >
+                {FrontIcon ? (
+                  <FrontIcon
+                    aria-hidden="true"
+                    className="size-5"
+                    style={{ color: t.eduIcon }}
+                  />
+                ) : null}
+                {about.skills.frontend.label}
+              </h3>
+              <div className="flex flex-wrap gap-2">
+                {about.skills.frontend.items.map((tech) => (
+                  <SkillBadge key={tech} tone="blue" theme={theme}>
+                    {tech}
+                  </SkillBadge>
+                ))}
+              </div>
             </div>
-        </div>  
-    </RevealOnScroll> 
+            <div className={skillCard} style={panelStyle}>
+              <h3
+                className="text-xl font-semibold mb-4 tracking-tight inline-flex items-center gap-2"
+                style={{ color: t.strong }}
+              >
+                {BackIcon ? (
+                  <BackIcon
+                    aria-hidden="true"
+                    className="size-5"
+                    style={{ color: t.expIcon }}
+                  />
+                ) : null}
+                {about.skills.backend.label}
+              </h3>
+              <div className="flex flex-wrap gap-2">
+                {about.skills.backend.items.map((tech) => (
+                  <SkillBadge key={tech} tone="blue" theme={theme}>
+                    {tech}
+                  </SkillBadge>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+            <div
+              className="relative z-0 hover:z-10 p-6 rounded-xl border hover:-translate-y-1 transition-transform duration-150"
+              style={panelStyle}
+            >
+              <h3
+                className="text-xl font-semibold mb-4 tracking-tight inline-flex items-center gap-2"
+                style={{ color: t.strong }}
+              >
+                {EduIcon ? (
+                  <EduIcon
+                    aria-hidden="true"
+                    className="size-5"
+                    style={{ color: t.eduIcon }}
+                  />
+                ) : null}
+                {about.education.title}
+              </h3>
+              <ul
+                className="space-y-2 leading-relaxed"
+                style={{ color: t.bodyText }}
+              >
+                {about.education.items.map((item, i) => (
+                  <li key={`${item.strong}-${i}`}>
+                    <strong style={{ color: t.strong }}>{item.strong}</strong>
+                    {item.detail ? (
+                      <span className="block" style={{ color: t.muted }}>
+                        {item.detail}
+                      </span>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div
+              className="relative z-0 hover:z-10 p-6 rounded-xl border hover:-translate-y-1 transition-transform duration-150"
+              style={panelStyle}
+            >
+              <h3
+                className="text-xl font-semibold mb-4 tracking-tight inline-flex items-center gap-2"
+                style={{ color: t.strong }}
+              >
+                {ExpIcon ? (
+                  <ExpIcon
+                    aria-hidden="true"
+                    className="size-5"
+                    style={{ color: t.expIcon }}
+                  />
+                ) : null}
+                {about.experience.title}
+              </h3>
+              <div
+                className="space-y-4 leading-relaxed"
+                style={{ color: t.bodyText }}
+              >
+                {(about.experience.items?.length
+                  ? about.experience.items
+                  : [
+                      {
+                        heading: about.experience.heading,
+                        description: about.experience.description,
+                      },
+                    ]
+                ).map((item, i) => (
+                  <div key={`${item.heading || "exp"}-${i}`}>
+                    <h4 className="font-semibold" style={{ color: t.strong }}>
+                      {item.heading}
+                    </h4>
+                    <p style={{ color: t.muted }}>{item.description}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </RevealOnScroll>
     </section>
-    );
+  );
 };

@@ -1,0 +1,280 @@
+import { useState } from "react";
+import { getIcon, ICON_NAMES } from "../content/IconRegistry";
+
+const inputCls =
+  "w-full bg-white/5 border border-white/10 rounded px-3 py-2 text-sm text-white placeholder:text-gray-500 focus:outline-none focus:border-blue-500/50 focus-visible:ring-2 focus-visible:ring-blue-500/40";
+
+export function Field({ label, value, onChange, type = "text", ...rest }) {
+  return (
+    <label className="block space-y-1.5">
+      <span className="text-xs font-medium text-gray-400">{label}</span>
+      <input
+        type={type}
+        value={value ?? ""}
+        onChange={(e) => onChange(e.target.value)}
+        className={inputCls}
+        {...rest}
+      />
+    </label>
+  );
+}
+
+export function TextArea({ label, value, onChange, rows = 3 }) {
+  return (
+    <label className="block space-y-1.5">
+      <span className="text-xs font-medium text-gray-400">{label}</span>
+      <textarea
+        rows={rows}
+        value={value ?? ""}
+        onChange={(e) => onChange(e.target.value)}
+        className={`${inputCls} resize-y min-h-[4.5rem] leading-relaxed`}
+      />
+    </label>
+  );
+}
+
+export function SelectField({ label, value, onChange, options }) {
+  return (
+    <label className="block space-y-1.5">
+      <span className="text-xs font-medium text-gray-400">{label}</span>
+      <select
+        value={value ?? ""}
+        onChange={(e) => onChange(e.target.value)}
+        className={inputCls}
+      >
+        {options.map((opt) => (
+          <option key={opt.value} value={opt.value} className="bg-zinc-900">
+            {opt.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+export function IconPicker({ label, value, onChange }) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const selected = value || "";
+  const SelectedIcon = getIcon(selected);
+
+  const filtered = query.trim()
+    ? ICON_NAMES.filter((n) =>
+        n.toLowerCase().includes(query.trim().toLowerCase())
+      )
+    : ICON_NAMES;
+
+  return (
+    <div className="space-y-1.5">
+      <div className="space-y-1.5">
+        <span className="block text-xs font-medium text-gray-400">
+          {label}
+        </span>
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          className="inline-flex items-center gap-2 px-2 py-1.5 rounded border border-white/10 bg-white/5 text-xs text-gray-200 hover:bg-white/10 min-h-9 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+        >
+          <span
+            className="size-5 grid place-items-center rounded bg-cyan-500/15 text-cyan-300"
+            aria-hidden="true"
+          >
+            {SelectedIcon ? (
+              <SelectedIcon className="size-3.5" />
+            ) : (
+              <span className="text-[10px] text-gray-500">—</span>
+            )}
+          </span>
+          <span className="font-mono text-[10px] text-gray-400 max-w-[7rem] truncate">
+            {selected || "sin icono"}
+          </span>
+        </button>
+      </div>
+
+      {open && (
+        <div className="rounded-lg border border-white/10 bg-zinc-900/95 p-2 space-y-2 shadow-xl">
+          <div className="flex gap-2">
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Buscar icono…"
+              className={inputCls}
+              aria-label="Buscar icono"
+              autoFocus
+            />
+            <button
+              type="button"
+              onClick={() => {
+                onChange("");
+                setQuery("");
+              }}
+              className="text-xs px-2 rounded bg-white/5 text-gray-300 hover:bg-white/10 min-h-9 shrink-0"
+              title="Quitar icono"
+            >
+              Quitar
+            </button>
+          </div>
+
+          <div
+            role="listbox"
+            aria-label="Lista de iconos"
+            className="grid grid-cols-6 sm:grid-cols-8 gap-1.5 max-h-56 overflow-y-auto pr-1"
+          >
+            {filtered.map((name) => {
+              const Icon = getIcon(name);
+              const isActive = name === selected;
+              return (
+                <button
+                  key={name}
+                  type="button"
+                  role="option"
+                  aria-selected={isActive}
+                  title={name}
+                  onClick={() => {
+                    onChange(name);
+                    setOpen(false);
+                    setQuery("");
+                  }}
+                  className={`aspect-square grid place-items-center rounded border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 ${
+                    isActive
+                      ? "border-cyan-400 bg-cyan-500/20 text-cyan-200"
+                      : "border-white/10 bg-white/5 text-gray-300 hover:border-blue-400/50 hover:text-white"
+                  }`}
+                >
+                  {Icon ? <Icon className="size-4" aria-hidden="true" /> : null}
+                </button>
+              );
+            })}
+            {filtered.length === 0 && (
+              <p className="col-span-full text-xs text-gray-500 py-3 text-center">
+                Sin resultados
+              </p>
+            )}
+          </div>
+
+          <p className="text-[10px] text-gray-500">
+            {filtered.length} iconos · clic para seleccionar
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function ListEditor({
+  label,
+  items,
+  onChange,
+  renderItem,
+  onAdd,
+  addLabel = "+ Añadir",
+}) {
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+          {label}
+        </span>
+        <button
+          type="button"
+          onClick={onAdd}
+          className="text-xs px-2.5 py-1.5 rounded bg-blue-500/15 text-blue-300 hover:bg-blue-500/25 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 min-h-9"
+        >
+          {addLabel}
+        </button>
+      </div>
+      {items.map((item, index) => (
+        <div
+          key={item.id ?? index}
+          className="rounded-lg border border-white/10 bg-white/[0.03] p-3 space-y-3"
+        >
+          <div className="flex justify-end">
+            <button
+              type="button"
+              aria-label={`Eliminar ${label} ${index + 1}`}
+              onClick={() =>
+                onChange(items.filter((_, i) => i !== index))
+              }
+              className="text-xs text-red-400 hover:text-red-300 min-h-9 px-2 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
+            >
+              Eliminar
+            </button>
+          </div>
+          {renderItem(item, index, (next) => {
+            const copy = items.map((it, i) => (i === index ? next : it));
+            onChange(copy);
+          })}
+        </div>
+      ))}
+      {items.length === 0 && (
+        <p className="text-xs text-gray-500">Sin elementos todavía.</p>
+      )}
+    </div>
+  );
+}
+
+export function ArrayChips({ label, value = [], onChange }) {
+  const [draft, setDraft] = useState("");
+  return (
+    <div className="space-y-1.5">
+      <span className="text-xs font-medium text-gray-400">{label}</span>
+      <div className="flex flex-wrap gap-1.5 mb-1.5">
+        {value.map((item, i) => (
+          <span
+            key={`${item}-${i}`}
+            className="inline-flex items-center gap-1 text-xs bg-blue-500/10 text-blue-300 rounded-full px-2 py-1"
+          >
+            {item}
+            <button
+              type="button"
+              aria-label={`Quitar ${item}`}
+              onClick={() => onChange(value.filter((_, idx) => idx !== i))}
+              className="hover:text-white"
+            >
+              ×
+            </button>
+          </span>
+        ))}
+      </div>
+      <div className="flex gap-2">
+        <input
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              const v = draft.trim();
+              if (v && !value.includes(v)) onChange([...value, v]);
+              setDraft("");
+            }
+          }}
+          placeholder="Añadir y pulsar Enter"
+          className={inputCls}
+        />
+        <button
+          type="button"
+          onClick={() => {
+            const v = draft.trim();
+            if (v && !value.includes(v)) onChange([...value, v]);
+            setDraft("");
+          }}
+          className="text-xs px-2 rounded bg-white/5 text-gray-300 min-h-9"
+        >
+          +
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function AdminSection({ title, children }) {
+  return (
+    <section className="rounded-xl border border-white/10 bg-white/[0.03] p-4 space-y-4">
+      <h3 className="text-sm font-semibold text-cyan-300 tracking-wide">
+        {title}
+      </h3>
+      {children}
+    </section>
+  );
+}

@@ -1,0 +1,744 @@
+import { useEffect, useRef, useState } from "react";
+import {
+  AlertCircle,
+  Award,
+  CheckCircle2,
+  Download,
+  Eye,
+  FolderOpen,
+  GraduationCap,
+  Info,
+  Maximize2,
+  Menu,
+  Minimize2,
+  Save,
+  Share2,
+  SlidersHorizontal,
+  Trash2,
+  Upload,
+  X,
+} from "lucide-react";
+import { useContent, updatePath } from "../content/ContentContext";
+import { resolveTheme } from "../content/theme";
+import { ColorField } from "./ColorField";
+import { MasterDetailList } from "./MasterDetailList";
+import { ImageManager } from "./ImageManager";
+import { ThemePanel } from "./ThemePanel";
+import { HomePanel } from "./HomePanel";
+import { AboutPanel } from "./AboutPanel";
+import { ServicesPanel } from "./ServicesPanel";
+import {
+  AdminSection,
+  ArrayChips,
+  Field,
+  IconPicker,
+  TextArea,
+} from "./fields";
+
+const TABS = [
+  { id: "theme", label: "Tema" },
+  { id: "site", label: "Sitio / Nav" },
+  { id: "home", label: "Home" },
+  { id: "about", label: "Acerca" },
+  { id: "projects", label: "Proyectos" },
+  { id: "certificates", label: "Certificados" },
+  { id: "services", label: "Servicios" },
+  { id: "contact", label: "Contacto" },
+  { id: "footer", label: "Footer" },
+];
+
+const toolbarBtn =
+  "w-8 h-8 grid place-items-center rounded text-gray-200 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 shrink-0";
+
+const TOAST_META = {
+  saving: { text: "Guardando…", tone: "info", icon: Info },
+  saved: { text: "Guardado en disco ✓", tone: "ok", icon: CheckCircle2 },
+  error: {
+    text: "Error al guardar (¿npm run dev?)",
+    tone: "err",
+    icon: AlertCircle,
+  },
+  imported: { text: "JSON importado ✓", tone: "ok", icon: CheckCircle2 },
+  reset: { text: "Contenido restaurado", tone: "ok", icon: CheckCircle2 },
+};
+
+export function AdminPanel({ onClose }) {
+  const {
+    content,
+    updateContent,
+    saveToDisk,
+    exportJson,
+    importJson,
+    resetContent,
+    status,
+    lastSavedAt,
+  } = useContent();
+  const [tab, setTab] = useState("theme");
+  const [expanded, setExpanded] = useState(false);
+  const [toast, setToast] = useState(null);
+  const toastTimer = useRef(null);
+  const fileRef = useRef(null);
+  const theme = resolveTheme(content.theme);
+
+  const set = (path, value) =>
+    updateContent((prev) => updatePath(prev, path, value));
+
+  const setTheme = (path, value) => set(["theme", ...path], value);
+
+  useEffect(() => {
+    if (!status || status === "idle") return;
+    const meta = TOAST_META[status];
+    if (!meta) return;
+    setToast({ id: Date.now(), ...meta });
+    clearTimeout(toastTimer.current);
+    if (status !== "saving") {
+      toastTimer.current = setTimeout(() => setToast(null), 2800);
+    }
+    return () => clearTimeout(toastTimer.current);
+  }, [status, lastSavedAt]);
+
+  // Bloquea el scroll de la página de fondo mientras el panel está abierto
+  useEffect(() => {
+    const { body, documentElement } = document;
+    const scrollY = window.scrollY;
+    const prev = {
+      overflow: body.style.overflow,
+      position: body.style.position,
+      top: body.style.top,
+      width: body.style.width,
+      paddingRight: body.style.paddingRight,
+    };
+    const scrollbar =
+      window.innerWidth - documentElement.clientWidth;
+
+    body.style.overflow = "hidden";
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.left = "0";
+    body.style.right = "0";
+    body.style.width = "100%";
+    if (scrollbar > 0) body.style.paddingRight = `${scrollbar}px`;
+
+    return () => {
+      body.style.overflow = prev.overflow;
+      body.style.position = prev.position;
+      body.style.top = prev.top;
+      body.style.left = "";
+      body.style.right = "";
+      body.style.width = prev.width;
+      body.style.paddingRight = prev.paddingRight;
+      window.scrollTo(0, scrollY);
+    };
+  }, []);
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Panel de administración local"
+      className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex"
+      onWheel={(e) => {
+        // No dejar que la rueda scrollee el fondo (solo el panel interno)
+        if (e.target === e.currentTarget) e.preventDefault();
+      }}
+      onTouchMove={(e) => {
+        if (e.target === e.currentTarget) e.preventDefault();
+      }}
+    >
+      <div
+        className={`ml-auto h-full bg-zinc-950 border-l border-white/10 flex flex-col shadow-2xl transition-[width] duration-200 ${
+          expanded ? "w-full max-w-none" : "w-full max-w-2xl"
+        }`}
+      >
+        <header className="flex items-center justify-between gap-3 px-4 py-3 border-b border-white/10 bg-zinc-900/80">
+          <div className="flex items-center gap-2 min-w-0">
+            <SlidersHorizontal
+              aria-hidden="true"
+              className="size-4 text-cyan-400 shrink-0"
+            />
+            <div className="min-w-0">
+              <h2 className="font-semibold text-sm">Panel local</h2>
+              <p className="text-[11px] text-gray-500 truncate">
+                Textos · iconos · imágenes · tema
+                {lastSavedAt
+                  ? ` · ${lastSavedAt.toLocaleTimeString()}`
+                  : ""}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-1 flex-wrap justify-end">
+            <button
+              type="button"
+              onClick={saveToDisk}
+              className="inline-flex items-center gap-1.5 text-xs px-2.5 py-2 rounded bg-emerald-600 hover:bg-emerald-500 text-white min-h-9 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 shrink-0"
+            >
+              <Save aria-hidden="true" className="size-3.5" />
+              Guardar
+            </button>
+            <button
+              type="button"
+              onClick={exportJson}
+              className={toolbarBtn}
+              title="Exportar JSON"
+              aria-label="Exportar JSON"
+            >
+              <Download aria-hidden="true" className="size-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              className={toolbarBtn}
+              title="Importar JSON"
+              aria-label="Importar JSON"
+            >
+              <Upload aria-hidden="true" className="size-4" />
+            </button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="application/json,.json"
+              className="sr-only"
+              onChange={async (e) => {
+                const f = e.target.files?.[0];
+                if (f) await importJson(f);
+                e.target.value = "";
+              }}
+            />
+            <button
+              type="button"
+              onClick={() => {
+                if (confirm("¿Restaurar contenido por defecto?"))
+                  resetContent();
+              }}
+              className={toolbarBtn}
+              title="Restaurar"
+              aria-label="Restaurar contenido"
+            >
+              <Trash2 aria-hidden="true" className="size-4" />
+            </button>
+            <a
+              href="#home"
+              onClick={onClose}
+              className={toolbarBtn}
+              title="Ver página"
+              aria-label="Ver página"
+            >
+              <Eye aria-hidden="true" className="size-4" />
+            </a>
+            <button
+              type="button"
+              onClick={() => setExpanded((v) => !v)}
+              className={toolbarBtn}
+              title={expanded ? "Contraer panel" : "Expandir a pantalla completa"}
+              aria-label={expanded ? "Contraer panel" : "Expandir a pantalla completa"}
+              aria-pressed={expanded}
+            >
+              {expanded ? (
+                <Minimize2 aria-hidden="true" className="size-4" />
+              ) : (
+                <Maximize2 aria-hidden="true" className="size-4" />
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Cerrar panel"
+              className={toolbarBtn}
+            >
+              <X aria-hidden="true" className="size-4" />
+            </button>
+          </div>
+        </header>
+
+        <nav
+          aria-label="Secciones del panel"
+          className="flex gap-1 px-3 py-2 overflow-x-auto border-b border-white/10 shrink-0"
+        >
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setTab(t.id)}
+              className={`text-xs px-3 py-2 rounded whitespace-nowrap min-h-9 transition-colors ${
+                tab === t.id
+                  ? "bg-cyan-500/20 text-cyan-200"
+                  : "text-gray-400 hover:text-white hover:bg-white/5"
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </nav>
+
+        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          {tab === "theme" && (
+            <ThemePanel theme={theme} setTheme={setTheme} />
+          )}
+
+          {tab === "site" && (
+            <>
+              <AdminSection title="Meta">
+                <Field
+                  label="Título"
+                  value={content.meta.title}
+                  onChange={(v) => set(["meta", "title"], v)}
+                />
+                <TextArea
+                  label="Descripción"
+                  value={content.meta.description}
+                  onChange={(v) => set(["meta", "description"], v)}
+                />
+              </AdminSection>
+              <AdminSection title="Marca">
+                <div className="grid grid-cols-2 gap-3">
+                  <Field
+                    label="Prefijo"
+                    value={content.brand.prefix}
+                    onChange={(v) => set(["brand", "prefix"], v)}
+                  />
+                  <Field
+                    label="Medio"
+                    value={content.brand.middle}
+                    onChange={(v) => set(["brand", "middle"], v)}
+                  />
+                  <Field
+                    label="Sufijo"
+                    value={content.brand.suffix}
+                    onChange={(v) => set(["brand", "suffix"], v)}
+                  />
+                  <Field
+                    label="Tag"
+                    value={content.brand.tag}
+                    onChange={(v) => set(["brand", "tag"], v)}
+                  />
+                </div>
+              </AdminSection>
+              <MasterDetailList
+                title="Navegación"
+                icon={Menu}
+                items={content.nav}
+                onChange={(v) => set(["nav"], v)}
+                getItemId={(item, index) => item?.id ?? `${item.href}-${index}`}
+                getItemLabel={(item) => item?.label || "Sin label"}
+                createLabel="Añadir"
+                createPlaceholder="Label del enlace…"
+                emptyMessage="Sin enlaces de navegación. Crea el primero arriba."
+                onCreate={(label) => {
+                  const created = {
+                    id: `nav-${Date.now()}`,
+                    href: "#",
+                    label,
+                    color: theme.nav.base,
+                    hoverColor: theme.nav.base,
+                  };
+                  set(["nav"], [...content.nav, created]);
+                  return created;
+                }}
+                renderItem={(item, _, patch) => (
+                  <div className="grid gap-3">
+                    <Field
+                      label="Label"
+                      value={item.label}
+                      onChange={(v) => patch({ ...item, label: v })}
+                    />
+                    <Field
+                      label="Href"
+                      value={item.href}
+                      onChange={(v) => patch({ ...item, href: v })}
+                    />
+                    <ColorField
+                      label="Color"
+                      value={item.color || theme.nav.base}
+                      onChange={(v) => patch({ ...item, color: v })}
+                    />
+                    <ColorField
+                      label="Color hover (con alfa)"
+                      value={item.hoverColor || item.color || theme.nav.base}
+                      onChange={(v) => patch({ ...item, hoverColor: v })}
+                    />
+                  </div>
+                )}
+              />
+            </>
+          )}
+
+          {tab === "home" && (
+            <HomePanel content={content} set={set} />
+          )}
+
+          {tab === "about" && (
+            <AboutPanel content={content} set={set} />
+          )}
+
+          {tab === "projects" && (
+            <>
+              <AdminSection title="Cabecera">
+                <Field
+                  label="Título"
+                  value={content.projects.title}
+                  onChange={(v) => set(["projects", "title"], v)}
+                />
+                <IconPicker
+                  label="Icono"
+                  value={content.projects.titleIcon}
+                  onChange={(v) => set(["projects", "titleIcon"], v)}
+                />
+              </AdminSection>
+              <MasterDetailList
+                title="Proyectos"
+                icon={FolderOpen}
+                items={content.projects.items}
+                onChange={(v) => set(["projects", "items"], v)}
+                getItemId={(item, index) => item?.id ?? index}
+                getItemLabel={(item) => item?.title || "Sin título"}
+                createLabel="Añadir"
+                createPlaceholder="Nombre del nuevo proyecto…"
+                emptyMessage="Aún no hay proyectos. Crea el primero arriba."
+                onCreate={(label) => {
+                  const created = {
+                    id: `p-${Date.now()}`,
+                    title: label,
+                    description: "",
+                    techs: [],
+                    images: [],
+                    href: "",
+                    repo: false,
+                  };
+                  set(["projects", "items"], [
+                    ...content.projects.items,
+                    created,
+                  ]);
+                  return created;
+                }}
+                renderItem={(item, _, patch) => (
+                  <div className="grid gap-3">
+                    <Field
+                      label="Título"
+                      value={item.title}
+                      onChange={(v) => patch({ ...item, title: v })}
+                    />
+                    <TextArea
+                      label="Descripción"
+                      value={item.description}
+                      onChange={(v) => patch({ ...item, description: v })}
+                    />
+                    <ArrayChips
+                      label="Techs"
+                      value={item.techs || []}
+                      onChange={(v) => patch({ ...item, techs: v })}
+                    />
+                    <Field
+                      label="URL"
+                      value={item.href}
+                      onChange={(v) => patch({ ...item, href: v })}
+                    />
+                    <label className="flex items-center gap-2 text-xs text-gray-400">
+                      <input
+                        type="checkbox"
+                        checked={!!item.repo}
+                        onChange={(e) =>
+                          patch({ ...item, repo: e.target.checked })
+                        }
+                        className="size-4"
+                      />
+                      Icono enlace externo
+                    </label>
+                    <ImageManager
+                      label="Imágenes del proyecto"
+                      folder={`projects/${item.id || "misc"}`}
+                      images={item.images || []}
+                      onChange={(v) => patch({ ...item, images: v })}
+                    />
+                  </div>
+                )}
+              />
+            </>
+          )}
+
+          {tab === "certificates" && (
+            <>
+              <AdminSection title="Cabecera">
+                <Field
+                  label="Título"
+                  value={content.certificates.title}
+                  onChange={(v) => set(["certificates", "title"], v)}
+                />
+                <IconPicker
+                  label="Icono"
+                  value={content.certificates.titleIcon}
+                  onChange={(v) => set(["certificates", "titleIcon"], v)}
+                />
+                <TextArea
+                  label="Descripción"
+                  value={content.certificates.description}
+                  onChange={(v) => set(["certificates", "description"], v)}
+                />
+              </AdminSection>
+              <MasterDetailList
+                title="Certificados"
+                icon={Award}
+                items={content.certificates.items}
+                onChange={(v) => set(["certificates", "items"], v)}
+                getItemId={(item, index) => item?.id ?? index}
+                getItemLabel={(item) => item?.title || "Sin título"}
+                createLabel="Añadir"
+                createPlaceholder="Nombre del certificado…"
+                emptyMessage="Aún no hay certificados. Crea el primero arriba."
+                onCreate={(label) => {
+                  const created = {
+                    id: `c-${Date.now()}`,
+                    title: label,
+                    issuer: "",
+                    date: "",
+                    techs: [],
+                    images: [],
+                    href: "",
+                    icon: "Award",
+                  };
+                  set(["certificates", "items"], [
+                    ...content.certificates.items,
+                    created,
+                  ]);
+                  return created;
+                }}
+                renderItem={(item, _, patch) => (
+                  <div className="grid gap-3">
+                    <Field
+                      label="Título"
+                      value={item.title}
+                      onChange={(v) => patch({ ...item, title: v })}
+                    />
+                    <Field
+                      label="Emisor"
+                      value={item.issuer}
+                      onChange={(v) => patch({ ...item, issuer: v })}
+                    />
+                    <Field
+                      label="Fecha"
+                      value={item.date}
+                      onChange={(v) => patch({ ...item, date: v })}
+                    />
+                    <Field
+                      label="URL"
+                      value={item.href || ""}
+                      onChange={(v) => patch({ ...item, href: v })}
+                    />
+                    <IconPicker
+                      label="Icono"
+                      value={item.icon}
+                      onChange={(v) => patch({ ...item, icon: v })}
+                    />
+                    <ArrayChips
+                      label="Techs"
+                      value={item.techs || []}
+                      onChange={(v) => patch({ ...item, techs: v })}
+                    />
+                    <ImageManager
+                      label="Imágenes"
+                      folder="certificates"
+                      images={item.images || []}
+                      onChange={(v) => patch({ ...item, images: v })}
+                    />
+                  </div>
+                )}
+              />
+            </>
+          )}
+
+          {tab === "services" && (
+            <ServicesPanel content={content} set={set} />
+          )}
+
+          {tab === "contact" && (
+            <>
+              <AdminSection title="Cabecera">
+                <Field
+                  label="Título"
+                  value={content.contact.title}
+                  onChange={(v) => set(["contact", "title"], v)}
+                />
+                <IconPicker
+                  label="Icono"
+                  value={content.contact.titleIcon}
+                  onChange={(v) => set(["contact", "titleIcon"], v)}
+                />
+              </AdminSection>
+              <AdminSection title="Campos e iconos">
+                <div className="grid gap-3">
+                  <IconPicker
+                    label="Icono nombre"
+                    value={content.contact.fields.nameIcon}
+                    onChange={(v) => set(["contact", "fields", "nameIcon"], v)}
+                  />
+                  <IconPicker
+                    label="Icono email"
+                    value={content.contact.fields.emailIcon}
+                    onChange={(v) => set(["contact", "fields", "emailIcon"], v)}
+                  />
+                  <IconPicker
+                    label="Icono mensaje"
+                    value={content.contact.fields.messageIcon}
+                    onChange={(v) =>
+                      set(["contact", "fields", "messageIcon"], v)
+                    }
+                  />
+                  <IconPicker
+                    label="Icono enviar"
+                    value={content.contact.fields.submitIcon}
+                    onChange={(v) =>
+                      set(["contact", "fields", "submitIcon"], v)
+                    }
+                  />
+                  <Field
+                    label="Placeholder nombre"
+                    value={content.contact.fields.namePlaceholder}
+                    onChange={(v) =>
+                      set(["contact", "fields", "namePlaceholder"], v)
+                    }
+                  />
+                  <Field
+                    label="Placeholder email"
+                    value={content.contact.fields.emailPlaceholder}
+                    onChange={(v) =>
+                      set(["contact", "fields", "emailPlaceholder"], v)
+                    }
+                  />
+                  <Field
+                    label="Placeholder mensaje"
+                    value={content.contact.fields.messagePlaceholder}
+                    onChange={(v) =>
+                      set(["contact", "fields", "messagePlaceholder"], v)
+                    }
+                  />
+                  <Field
+                    label="Botón enviar"
+                    value={content.contact.fields.submitLabel}
+                    onChange={(v) =>
+                      set(["contact", "fields", "submitLabel"], v)
+                    }
+                  />
+                  <Field
+                    label="Éxito"
+                    value={content.contact.successMessage}
+                    onChange={(v) => set(["contact", "successMessage"], v)}
+                  />
+                  <Field
+                    label="Error"
+                    value={content.contact.errorMessage}
+                    onChange={(v) => set(["contact", "errorMessage"], v)}
+                  />
+                  <Field
+                    label="Enviando…"
+                    value={content.contact.sendingLabel}
+                    onChange={(v) => set(["contact", "sendingLabel"], v)}
+                  />
+                </div>
+              </AdminSection>
+            </>
+          )}
+
+          {tab === "footer" && (
+            <>
+              <AdminSection title="Textos">
+                <Field
+                  label="Copyright (nombre)"
+                  value={content.footer.copyrightName}
+                  onChange={(v) => set(["footer", "copyrightName"], v)}
+                />
+                <Field
+                  label="Aria nav pie"
+                  value={content.footer.linksLabel}
+                  onChange={(v) => set(["footer", "linksLabel"], v)}
+                />
+              </AdminSection>
+              <MasterDetailList
+                title="Redes"
+                icon={Share2}
+                items={content.footer.socials}
+                onChange={(v) => set(["footer", "socials"], v)}
+                getItemId={(item, index) => item?.id ?? `${item.href}-${index}`}
+                getItemLabel={(item) => item?.label || "Sin label"}
+                createLabel="Añadir"
+                createPlaceholder="Label de la red…"
+                emptyMessage="Sin redes sociales. Crea la primera arriba."
+                onCreate={(label) => {
+                  const created = {
+                    id: `social-${Date.now()}`,
+                    href: "https://",
+                    label,
+                    icon: "Link2",
+                  };
+                  set(["footer", "socials"], [
+                    ...content.footer.socials,
+                    created,
+                  ]);
+                  return created;
+                }}
+                renderItem={(item, _, patch) => (
+                  <div className="grid gap-3">
+                    <Field
+                      label="Label"
+                      value={item.label}
+                      onChange={(v) => patch({ ...item, label: v })}
+                    />
+                    <Field
+                      label="Href"
+                      value={item.href}
+                      onChange={(v) => patch({ ...item, href: v })}
+                    />
+                    <IconPicker
+                      label="Icono"
+                      value={item.icon}
+                      onChange={(v) => patch({ ...item, icon: v })}
+                    />
+                  </div>
+                )}
+              />
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* Toast flotante de estado */}
+      <div
+        aria-live="polite"
+        aria-atomic="true"
+        className="pointer-events-none fixed inset-x-0 bottom-6 z-[80] flex justify-center px-4"
+      >
+        {toast && (
+          <div
+            key={toast.id}
+            role="status"
+            className={`pointer-events-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border shadow-xl text-sm font-medium backdrop-blur-sm transition-all duration-200 ${
+              toast.tone === "err"
+                ? "border-red-500/40 bg-red-950/90 text-red-200"
+                : toast.tone === "ok"
+                  ? "border-emerald-500/40 bg-emerald-950/90 text-emerald-100"
+                  : "border-cyan-500/40 bg-zinc-900/95 text-cyan-100"
+            }`}
+          >
+            <toast.icon
+              aria-hidden="true"
+              className={`size-4 shrink-0 ${
+                toast.tone === "err"
+                  ? "text-red-400"
+                  : toast.tone === "ok"
+                    ? "text-emerald-400"
+                    : "text-cyan-400"
+              }`}
+            />
+            <span>{toast.text}</span>
+            <button
+              type="button"
+              onClick={() => setToast(null)}
+              aria-label="Cerrar aviso"
+              className="ml-1 p-0.5 rounded hover:bg-white/10 text-current/70 hover:text-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+            >
+              <X aria-hidden="true" className="size-3.5" />
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

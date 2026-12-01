@@ -1,59 +1,45 @@
-import { useEffect } from "react";
+import { X } from "lucide-react";
+import { NavLinks } from "./molecules/NavLinks";
+import { useContent } from "../content/ContentContext";
+import { resolveTheme } from "../content/theme";
 
 export const MobileMenu = ({ menuOpen, setMenuOpen }) => {
+  const { content } = useContent();
+  const theme = resolveTheme(content.theme);
+  const close = () => setMenuOpen(false);
+
   return (
     <div
-      className={`fixed top-0 left-0 w-full bg-[rgba(10,10,10,0.8)] z-40 flex flex-col items-center justify-center
-                     transition-all duration-300 ease-in-out ${
+      id="mobile-menu"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Menú de navegación"
+      className={`fixed top-0 left-0 w-full z-40 flex flex-col items-center justify-center
+                     transition-[height,opacity] duration-300 ease-in-out ${
                        menuOpen
                          ? "h-screen opacity-100 pointer-events-auto"
                          : "h-0 opacity-0 pointer-events-none"
                      }`}
+      style={{ backgroundColor: theme.nav.menuBg }}
     >
       <button
-        onClick={() => setMenuOpen(false)}
-        className="absolute top-6 right-6 text-white text-3xl focus:outline-none cursor-pointer"
-        aria-label="Close Menu"
+        type="button"
+        onClick={close}
+        aria-label="Cerrar menú"
+        className="absolute top-4 right-4 w-11 h-11 grid place-items-center text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 rounded cursor-pointer"
       >
-        &times;
+        <X aria-hidden="true" className="size-7" />
       </button>
 
-      <a
-        href="#home"
-        onClick={() => setMenuOpen(false)}
-        className={`text-2xl font-semibold text-gray-300 hover:text-blue-500 transition-colors my-4 transform transition-transform duration-300 ${
-          menuOpen ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
-        }`}
-      >
-        Inicio
-      </a>
-      <a
-        href="#about"
-        onClick={() => setMenuOpen(false)}
-        className={`text-2xl font-semibold text-gray-300 hover:text-white transition-colors my-4 transform transition-transform duration-300 ${
-          menuOpen ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
-        }`}
-      >
-        Acerca de mí
-      </a>
-      <a
-        href="#projects"
-        onClick={() => setMenuOpen(false)}
-        className={`text-2xl font-semibold text-gray-300 hover:text-blue-500 my-4 transform transition-transform duration-300 ${
-          menuOpen ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
-        }`}
-      >
-        Proyectos
-      </a>
-      <a
-        href="#contact"
-        onClick={() => setMenuOpen(false)}
-        className={`text-2xl font-semibold text-gray-300 hover:text-green-500 my-4 transform transition-transform duration-300 ${
-          menuOpen ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
-        }`}
-      >
-        Contáctame
-      </a>
+      <NavLinks
+        onNavigate={close}
+        className="text-2xl font-semibold text-gray-300 my-4 min-h-11 inline-flex items-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 rounded"
+        getStaggerClass={() =>
+          `transform transition-[transform,opacity] duration-300 ${
+            menuOpen ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
+          }`
+        }
+      />
     </div>
   );
 };
