@@ -1,7 +1,15 @@
-// Tab Tema: grupos de colores en MasterDetailList (lista fija, solo selección)
-import { Palette } from "lucide-react";
+// Tab Tema: presets de temporada + temas guardados + grupos de colores
+import { useEffect, useState } from "react";
+import { Palette, Save, Trash2 } from "lucide-react";
 import { MasterDetailList } from "./MasterDetailList";
 import { ColorField } from "./ColorField";
+import {
+  THEME_PRESETS,
+  applyThemePreset,
+  loadSavedThemes,
+  saveSavedThemes,
+} from "../content/themePresets";
+import { defaultTheme } from "../content/defaultTheme";
 
 const GROUPS = [
   { id: "page", label: "Página" },
@@ -198,25 +206,223 @@ function GroupFields({ id, theme, setTheme }) {
   }
 }
 
-export function ThemePanel({ theme, setTheme }) {
+function Swatch({ theme }) {
+  const bits = [
+    theme?.page?.background,
+    theme?.sectionTitle?.to,
+    theme?.brand?.middle,
+    theme?.home?.ctaSecondary?.bg,
+    theme?.certificates?.icon,
+  ].filter(Boolean);
   return (
-    <MasterDetailList
-      title="Tema"
-      icon={Palette}
-      items={GROUPS}
-      onChange={() => {}}
-      selectOnly
-      getItemId={(item) => item.id}
-      getItemLabel={(item) => item.label}
-      emptyMessage="Sin grupos de tema."
-      renderItem={(group) => (
-        <div>
-          <h4 className="text-sm font-semibold text-cyan-200 mb-3 tracking-tight">
-            {group.label}
-          </h4>
-          <GroupFields id={group.id} theme={theme} setTheme={setTheme} />
+    <span className="flex -space-x-1.5 shrink-0" aria-hidden="true">
+      {bits.map((c, i) => (
+        <span
+          key={i}
+          className="size-4 rounded-full border border-black/40"
+          style={{ backgroundColor: c }}
+        />
+      ))}
+    </span>
+  );
+}
+
+/** Presets de temporada + guardar/cargar temas personalizados */
+function ThemePresetsBar({ theme, applyFullTheme }) {
+  const [saved, setSaved] = useState(() => loadSavedThemes());
+  const [name, setName] = useState("");
+  const [msg, setMsg] = useState("");
+
+  useEffect(() => {
+    if (!msg) return;
+    const t = setTimeout(() => setMsg(""), 2200);
+    return () => clearTimeout(t);
+  }, [msg]);
+
+  const applyPreset = (preset) => {
+    applyFullTheme(applyThemePreset(preset));
+    setMsg(`Paleta «${preset.name}» aplicada`);
+  };
+
+  const saveCurrent = () => {
+    const label = name.trim();
+    if (!label) {
+      setMsg("Ponle un nombre al tema");
+      return;
+    }
+    const entry = {
+      id: `th-${Date.now()}`,
+      name: label,
+      theme: structuredClone(theme),
+      createdAt: new Date().toISOString(),
+    };
+    const next = [entry, ...saved];
+    if (saveSavedThemes(next)) {
+      setSaved(next);
+      setName("");
+      setMsg(`Tema «${label}» guardado`);
+    } else {
+      setMsg("No se pudo guardar (localStorage)");
+    }
+  };
+
+  const removeSaved = (id) => {
+    const next = saved.filter((t) => t.id !== id);
+    setSaved(next);
+    saveSavedThemes(next);
+    setMsg("Tema eliminado");
+  };
+
+  return (
+    <section className="rounded-xl border border-white/10 bg-white/[0.03] p-4 space-y-4">
+      <h3 className="text-sm font-semibold text-cyan-300 tracking-wide flex items-center gap-2">
+        <Palette aria-hidden="true" className="size-4" />
+        Paletas y temas guardados
+      </h3>
+
+      {/* Presets de temporada */}
+      <div className="space-y-2">
+        <p className="text-xs text-gray-500">
+          Temporada — reemplaza los colores actuales por la paleta (luego puedes
+          ajustar a mano y guardar).
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {THEME_PRESETS.map((p) => {
+            const preview = applyThemePreset(p);
+            return (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => applyPreset(p)}
+                title={p.hint}
+                className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-white/10 bg-white/[0.04] text-xs text-gray-200 hover:border-cyan-400/50 hover:text-white min-h-9 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
+              >
+                <Swatch theme={preview} />
+                <span className="font-medium">{p.name}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Guardar actual */}
+      <div className="space-y-2 border-t border-white/10 pt-3">
+        <p className="text-xs text-gray-500">
+          Guarda la configuración de colores actual para reutilizarla.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                saveCurrent();
+              }
+            }}
+            placeholder="Nombre (p. ej. «Mi marca azul»)"
+            className="flex-1 min-w-[12rem] bg-white/5 border border-white/10 rounded px-3 py-2 text-sm text-white placeholder:text-gray-500 focus:outline-none focus:border-blue-500/50 focus-visible:ring-2 focus-visible:ring-blue-500/40"
+          />
+          <button
+            type="button"
+            onClick={saveCurrent}
+            className="inline-flex items-center gap-1.5 text-xs px-3 py-2 rounded bg-cyan-600 hover:bg-cyan-500 text-white min-h-9 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+          >
+            <Save aria-hidden="true" className="size-3.5" />
+            Guardar actual
+          </button>
+        </div>
+        {msg ? (
+          <p className="text-xs text-cyan-300" role="status">
+            {msg}
+          </p>
+        ) : null}
+      </div>
+
+      {/* Lista de guardados */}
+      {saved.length > 0 && (
+        <div className="space-y-2 border-t border-white/10 pt-3">
+          <p className="text-xs text-gray-500">Tus temas ({saved.length})</p>
+          <ul className="space-y-2">
+            {saved.map((t) => (
+              <li
+                key={t.id}
+                className="flex flex-wrap items-center gap-2 rounded border border-white/10 bg-black/20 px-3 py-2"
+              >
+                <Swatch theme={t.theme} />
+                <span className="flex-1 min-w-[8rem] text-sm text-gray-200 truncate">
+                  {t.name}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    applyFullTheme(structuredClone(t.theme));
+                    setMsg(`Tema «${t.name}» aplicado`);
+                  }}
+                  className="text-xs px-2.5 py-1.5 rounded bg-cyan-500/15 text-cyan-200 hover:bg-cyan-500/25 min-h-8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
+                >
+                  Aplicar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => removeSaved(t.id)}
+                  aria-label={`Eliminar ${t.name}`}
+                  className="p-1.5 rounded text-gray-500 hover:text-red-400 min-h-8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400"
+                >
+                  <Trash2 aria-hidden="true" className="size-3.5" />
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
-    />
+
+      <div className="border-t border-white/10 pt-3">
+        <button
+          type="button"
+          onClick={() => {
+            applyFullTheme(structuredClone(defaultTheme));
+            setMsg("Restaurado el Default del sitio");
+          }}
+          className="text-xs text-gray-400 hover:text-white underline underline-offset-2 min-h-8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+        >
+          Restaurar paleta Default
+        </button>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * @param theme - tema actual (resuelto)
+ * @param setTheme - set(["theme", ...path], value) por color
+ * @param applyFullTheme - reemplaza theme completo
+ */
+export function ThemePanel({ theme, setTheme, applyFullTheme }) {
+  return (
+    <div className="space-y-4">
+      <ThemePresetsBar
+        theme={theme}
+        applyFullTheme={applyFullTheme || (() => {})}
+      />
+      <MasterDetailList
+        title="Tema"
+        icon={Palette}
+        items={GROUPS}
+        onChange={() => {}}
+        selectOnly
+        getItemId={(item) => item.id}
+        getItemLabel={(item) => item.label}
+        emptyMessage="Sin grupos de tema."
+        renderItem={(group) => (
+          <div>
+            <h4 className="text-sm font-semibold text-cyan-200 mb-3 tracking-tight">
+              {group.label}
+            </h4>
+            <GroupFields id={group.id} theme={theme} setTheme={setTheme} />
+          </div>
+        )}
+      />
+    </div>
   );
 }

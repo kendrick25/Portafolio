@@ -7,7 +7,11 @@ export const defaultContent = {
     title: "Portafolio | MailTo.Code",
     description:
       "Portafolio de Kendrick Alejandro Sánchez Beitia — desarrollo web y de escritorio con React, Node.js y stack moderno.",
+    /** Icono de la pestaña del navegador (ruta pública o URL) */
+    favicon: "/vite.svg",
   },
+  /** dark | light — preferencia de modo de color */
+  colorMode: "dark",
   theme: defaultTheme,
   services: defaultServices,
   brand: {
@@ -17,12 +21,6 @@ export const defaultContent = {
     tag: "</>",
   },
   nav: [
-    {
-      href: "#home",
-      label: "Inicio",
-      color: "#d1d5db",
-      hoverColor: "#3b82f6",
-    },
     {
       href: "#about",
       label: "Acerca de mí",
@@ -211,6 +209,138 @@ export const defaultContent = {
         icon: "Link2",
       },
     ],
+  },
+  /** Textos legales (modales desde el footer). Secciones = bloques h2 + párrafos/listas. */
+  legal: {
+    termsLabel: "Términos y Condiciones",
+    privacyLabel: "Política de Privacidad",
+    closeLabel: "Cerrar",
+    terms: {
+      title: "Términos y Condiciones",
+      sections: [
+        {
+          heading: "1. Objeto",
+          paragraphs: [
+            "Estos términos regulan el uso del sitio web MailTo.Code (el «Sitio»), operado por Kendrick Alejandro Sánchez Beitia. El Sitio es un portafolio profesional y un escaparate de servicios digitales; al navegarlo o enviar una consulta aceptas estas condiciones.",
+          ],
+        },
+        {
+          heading: "2. Servicios digitales",
+          paragraphs: [
+            "El Sitio ofrece información sobre servicios de consultoría estratégica, análisis de datos (BI), desarrollo web, plataformas web integrales y paquetes 360°. Los precios, planes y características publicados son informativos y pueden cambiar sin previo aviso; no constituyen una oferta vinculante hasta que se acuerden por escrito (correo u otro medio de contacto del Sitio).",
+            "La contratación, alcance, plazos y formas de pago de cada servicio se definen en una cotización o acuerdo específico entre las partes.",
+          ],
+        },
+        {
+          heading: "3. Uso del Sitio",
+          paragraphs: [
+            "Te comprometes a utilizar el Sitio de forma lícita y respetuosa. No está permitido: intentar acceder a áreas restringidas, interferir con su funcionamiento, introducir malware, suplantar identidades en formularios ni usar el contenido con fines ilícitos o que infrinjan derechos de terceros.",
+          ],
+        },
+        {
+          heading: "4. Propiedad intelectual",
+          paragraphs: [
+            "Los proyectos, certificados, textos, diseños, código de demostración, logotipo MailTo.Code y demás contenidos del Sitio pertenecen a Kendrick Alejandro Sánchez Beitia o se usan con autorización de sus titulares.",
+            "Los certificados emitidos por terceros (instituciones, plataformas de formación) se muestran como constancia de formación; sus marcas, logotipos y textos originales pertenecen a sus respectivos emisores.",
+            "No se permite copiar, reproducir, distribuir, modificar o explotar comercialmente el contenido del Sitio sin autorización previa y por escrito, salvo el derecho personal e intransferible a consultarlo para fines informativos.",
+          ],
+        },
+        {
+          heading: "5. Enlaces a sitios de terceros",
+          paragraphs: [
+            "El Sitio puede incluir enlaces a repositorios, redes profesionales u otros sitios externos. Esos enlaces se ofrecen por conveniencia; no controlamos su contenido ni sus políticas y no nos hacemos responsables de ellos.",
+          ],
+        },
+        {
+          heading: "6. Limitación de responsabilidad",
+          paragraphs: [
+            "El contenido del Sitio se ofrece «tal cual», sin garantías de exactitud permanente ni de idoneidad para un fin concreto. En la máxima medida permitida por la ley, Kendrick Alejandro Sánchez Beitia no será responsable por daños indirectos, lucro cesante o pérdida de datos derivados del uso (o imposibilidad de uso) del Sitio o de decisiones tomadas únicamente a partir de su información.",
+          ],
+        },
+        {
+          heading: "7. Modificaciones",
+          paragraphs: [
+            "Podemos actualizar estos términos en cualquier momento. La versión vigente será siempre la publicada en el Sitio. Si no estás de acuerdo con algún cambio, deja de usar el Sitio.",
+          ],
+        },
+        {
+          heading: "8. Contacto",
+          paragraphs: [
+            "Para dudas sobre estos términos usa la sección Contáctame del Sitio o escribe a los canales de contacto indicados en el pie de página.",
+          ],
+        },
+      ],
+    },
+    privacy: {
+      title: "Política de Privacidad",
+      sections: [
+        {
+          heading: "1. Responsable del tratamiento",
+          paragraphs: [
+            "Kendrick Alejandro Sánchez Beitia es responsable de los datos personales que se recaban a través de este Sitio (portafolio MailTo.Code).",
+          ],
+        },
+        {
+          heading: "2. Datos que tratamos",
+          paragraphs: [
+            "Solo solicitamos los datos necesarios para responderte cuando usas el formulario de contacto o escribes por los canales del Sitio, por ejemplo:",
+          ],
+          list: [
+            "Nombre",
+            "Correo electrónico",
+            "Contenido del mensaje (y datos opcionales que incluyas).",
+          ],
+        },
+        {
+          heading: "3. Finalidad y base legal",
+          paragraphs: [
+            "Tratamos tus datos para atender consultas, preparar cotizaciones de servicios digitales y mantener la comunicación profesional contigo. La base es tu consentimiento al contactarnos y, en su caso, la aplicación de medidas precontractuales a petición tuya.",
+          ],
+        },
+        {
+          heading: "4. Conservación",
+          paragraphs: [
+            "Los datos de contacto se conservan solo mientras sea necesario para gestionar la consulta o la relación profesional, y luego se eliminan o anonimizan, salvo obligación legal de conservarlos.",
+          ],
+        },
+        {
+          heading: "5. Destinatarios",
+          paragraphs: [
+            "No vendemos ni cedemos tus datos a terceros. Solo se accede a ellos para responder tu solicitud. Si usamos proveedores técnicos (por ejemplo, hosting o correo), ellos tratan los datos por cuenta nuestra con las garantías correspondientes.",
+          ],
+        },
+        {
+          heading: "6. Tus derechos",
+          paragraphs: [
+            "Puedes ejercer los derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad escribiéndonos por los canales del Sitio, acreditando tu identidad cuando sea necesario.",
+          ],
+        },
+        {
+          heading: "7. Cookies y almacenamiento local",
+          paragraphs: [
+            "El Sitio no usa cookies de publicidad ni de seguimiento de terceros. Puede emplear almacenamiento local del navegador para recordar preferencias técnicas de la interfaz (por ejemplo, contenido del panel local en desarrollo). Puedes borrarlo desde la configuración de tu navegador.",
+          ],
+        },
+        {
+          heading: "8. Contenido de terceros (certificados y proyectos)",
+          paragraphs: [
+            "Las imágenes de certificados y proyectos se publican como parte del portafolio profesional. Los certificados pueden incluir el nombre del titular y el logo del emisor; los derechos de emisión y de las marcas citadas pertenecen a sus titulares. No tratamos esos documentos como base de datos de usuarios finales.",
+          ],
+        },
+        {
+          heading: "9. Cambios en esta política",
+          paragraphs: [
+            "Podemos actualizar esta política para reflejar cambios legales o del Sitio. La versión vigente es la publicada aquí.",
+          ],
+        },
+        {
+          heading: "10. Contacto",
+          paragraphs: [
+            "Si tienes preguntas sobre privacidad o sobre el uso de tus datos, usa la sección Contáctame del Sitio.",
+          ],
+        },
+      ],
+    },
   },
 };
 

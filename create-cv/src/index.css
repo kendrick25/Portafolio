@@ -19,6 +19,23 @@ body {
   color: #fff;
 }
 
+/* Fade del overlay de transición de tema (claro ↔ oscuro) */
+@keyframes themeWipeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-blink,
+  .animate-loading-bar {
+    animation: none;
+  }
+}
+
 @layer utilities {
   @keyframes blink {
     0%,

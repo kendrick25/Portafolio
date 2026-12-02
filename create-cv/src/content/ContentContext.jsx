@@ -11,6 +11,7 @@ import siteContent from "./siteContent.json";
 
 const ContentContext = createContext(null);
 const STORAGE_KEY = "portafolio-content-v1";
+const MODE_KEY = "portafolio-color-mode";
 
 function deepMerge(base, patch) {
   if (Array.isArray(base) && Array.isArray(patch)) return patch;
@@ -25,19 +26,63 @@ function deepMerge(base, patch) {
   return patch === undefined ? base : patch;
 }
 
+function stripInicioNav(nav) {
+  if (!Array.isArray(nav)) return nav;
+  return nav.filter(
+    ({ href, label }) => href !== "#home" && label !== "Inicio"
+  );
+}
+
+/** Si falta el enlace a la sección de servicios, lo inserta antes de Contáctame */
+function ensureServicesNav(nav) {
+  if (!Array.isArray(nav)) return nav;
+  if (nav.some(({ href }) => href === "#services")) return nav;
+  const item = {
+    href: "#services",
+    label: "Servicios",
+    color: "#d1d5db",
+    hoverColor: "#22d3ee",
+  };
+  const contactIdx = nav.findIndex(({ href }) => href === "#contact");
+  if (contactIdx >= 0) {
+    return [...nav.slice(0, contactIdx), item, ...nav.slice(contactIdx)];
+  }
+  return [...nav, item];
+}
+
+function normalizeNav(nav) {
+  return ensureServicesNav(stripInicioNav(nav));
+}
+
+function readStoredMode(fallback) {
+  try {
+    const m = localStorage.getItem(MODE_KEY);
+    if (m === "light" || m === "dark") return m;
+  } catch {
+    /* ignore */
+  }
+  return fallback === "light" ? "light" : "dark";
+}
+
 function loadInitial() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
-      return deepMerge(
+      const merged = deepMerge(
         deepMerge(defaultContent, siteContent),
         JSON.parse(raw)
       );
+      if (merged.nav) merged.nav = normalizeNav(merged.nav);
+      merged.colorMode = readStoredMode(merged.colorMode);
+      return merged;
     }
   } catch {
     /* ignore corrupt draft */
   }
-  return deepMerge(defaultContent, siteContent);
+  const fresh = deepMerge(defaultContent, siteContent);
+  if (fresh.nav) fresh.nav = normalizeNav(fresh.nav);
+  fresh.colorMode = readStoredMode(fresh.colorMode);
+  return fresh;
 }
 
 export function ContentProvider({ children }) {
@@ -47,7 +92,9 @@ export function ContentProvider({ children }) {
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(content));
+      const toSave = { ...content };
+      if (toSave.nav) toSave.nav = normalizeNav(toSave.nav);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
     } catch {
       /* quota */
     }
@@ -59,13 +106,40 @@ export function ContentProvider({ children }) {
     );
   }, []);
 
+  /** Cambia dark ↔ light (persiste en localStorage + content) */
+  const setColorMode = useCallback((mode) => {
+    const next = mode === "light" ? "light" : "dark";
+    try {
+      localStorage.setItem(MODE_KEY, next);
+    } catch {
+      /* ignore */
+    }
+    setContent((prev) => ({ ...prev, colorMode: next }));
+  }, []);
+
+  const toggleColorMode = useCallback(() => {
+    setContent((prev) => {
+      const next = prev.colorMode === "light" ? "dark" : "light";
+      try {
+        localStorage.setItem(MODE_KEY, next);
+      } catch {
+        /* ignore */
+      }
+      return { ...prev, colorMode: next };
+    });
+  }, []);
+
+  const colorMode = content.colorMode === "light" ? "light" : "dark";
+
   const saveToDisk = useCallback(async () => {
     setStatus("saving");
     try {
+      const payload = { ...content };
+      if (payload.nav) payload.nav = normalizeNav(payload.nav);
       const res = await fetch("/__admin/content", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(content, null, 2),
+        body: JSON.stringify(payload, null, 2),
       });
       if (!res.ok) throw new Error(await res.text());
       setLastSavedAt(new Date());
@@ -102,6 +176,7 @@ export function ContentProvider({ children }) {
 
   const resetContent = useCallback(() => {
     const fresh = deepMerge(defaultContent, siteContent);
+    fresh.colorMode = readStoredMode(fresh.colorMode);
     setContent(fresh);
     setStatus("reset");
   }, []);
@@ -109,6 +184,9 @@ export function ContentProvider({ children }) {
   const value = useMemo(
     () => ({
       content,
+      colorMode,
+      setColorMode,
+      toggleColorMode,
       updateContent,
       saveToDisk,
       exportJson,
@@ -119,6 +197,9 @@ export function ContentProvider({ children }) {
     }),
     [
       content,
+      colorMode,
+      setColorMode,
+      toggleColorMode,
       updateContent,
       saveToDisk,
       exportJson,

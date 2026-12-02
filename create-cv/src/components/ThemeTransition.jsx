@@ -1,0 +1,94 @@
+import { useEffect, useRef, useState } from "react";
+import { useContent } from "../content/ContentContext";
+import { resolveTheme } from "../content/theme";
+
+/**
+ * Transición de tema claro ↔ oscuro: overlay con barra de progreso
+ * (misma estética que LoadingScreen, más corta).
+ */
+export function ThemeTransition({ mode }) {
+  const { content } = useContent();
+  const theme = resolveTheme(content);
+  const [progress, setProgress] = useState(0);
+  const doneRef = useRef(false);
+
+  useEffect(() => {
+    doneRef.current = false;
+    let raf = 0;
+    const start = performance.now();
+    const duration = 720;
+
+    const tick = (now) => {
+      if (doneRef.current) return;
+      const t = Math.min(1, (now - start) / duration);
+      // ease-out cubic
+      const eased = 1 - Math.pow(1 - t, 3);
+      setProgress(Math.round(eased * 100));
+      if (t < 1) {
+        raf = requestAnimationFrame(tick);
+      }
+    };
+
+    raf = requestAnimationFrame(tick);
+    return () => {
+      doneRef.current = true;
+      cancelAnimationFrame(raf);
+    };
+  }, [mode]);
+
+  const label =
+    mode === "light" ? "Cargando modo claro…" : "Cargando modo oscuro…";
+  const t = theme.loading;
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      aria-label={label}
+      className="fixed inset-0 z-[90] flex flex-col items-center justify-center pointer-events-none"
+      style={{
+        backgroundColor: t.bg,
+        color: t.text,
+        animation: "themeWipeIn 0.35s ease forwards",
+      }}
+    >
+      <div
+        className="mb-4 text-3xl font-mono font-bold tracking-tight"
+        aria-hidden="true"
+      >
+        <span style={{ color: t.text }}>Mail</span>
+        <span style={{ color: t.accent }}>To</span>
+        <span style={{ color: t.accent2 }}>.Code</span>
+        <span className="animate-blink ml-1" style={{ color: t.bar }}>
+          |
+        </span>
+      </div>
+
+      <div
+        className="w-[220px] h-1.5 rounded-full overflow-hidden"
+        aria-hidden="true"
+        style={{ backgroundColor: t.track }}
+        role="progressbar"
+        aria-valuenow={progress}
+        aria-valuemin={0}
+        aria-valuemax={100}
+      >
+        <div
+          className="h-full rounded-full transition-[width] duration-75 ease-out"
+          style={{
+            width: `${progress}%`,
+            backgroundColor: t.bar,
+            boxShadow: `0 0 12px ${t.bar}`,
+          }}
+        />
+      </div>
+      <p
+        className="mt-3 text-xs tabular-nums font-mono opacity-70"
+        aria-hidden="true"
+      >
+        {progress}%
+      </p>
+      <p className="mt-1 text-[11px] opacity-60">{label}</p>
+    </div>
+  );
+}
