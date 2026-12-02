@@ -9,7 +9,7 @@ import { resolveTheme } from "../../content/theme";
 export const About = () => {
   const { content } = useContent();
   const about = content.about;
-  const theme = resolveTheme(content.theme);
+  const theme = resolveTheme(content);
   const t = theme.about;
   const EduIcon = getIcon(about.education.icon);
   const ExpIcon = getIcon(about.experience.icon);
@@ -74,11 +74,20 @@ export const About = () => {
                 {about.skills.frontend.label}
               </h3>
               <div className="flex flex-wrap gap-2">
-                {about.skills.frontend.items.map((tech) => (
-                  <SkillBadge key={tech} tone="blue" theme={theme}>
-                    {tech}
-                  </SkillBadge>
-                ))}
+                {about.skills.frontend.items.map((tech, i) => {
+                  const t =
+                    typeof tech === "string" ? { name: tech, icon: "" } : tech;
+                  return (
+                    <SkillBadge
+                      key={t.name || i}
+                      tone="blue"
+                      theme={theme}
+                      tech={tech}
+                    >
+                      {t.name}
+                    </SkillBadge>
+                  );
+                })}
               </div>
             </div>
             <div className={skillCard} style={panelStyle}>
@@ -96,11 +105,20 @@ export const About = () => {
                 {about.skills.backend.label}
               </h3>
               <div className="flex flex-wrap gap-2">
-                {about.skills.backend.items.map((tech) => (
-                  <SkillBadge key={tech} tone="blue" theme={theme}>
-                    {tech}
-                  </SkillBadge>
-                ))}
+                {about.skills.backend.items.map((tech, i) => {
+                  const t =
+                    typeof tech === "string" ? { name: tech, icon: "" } : tech;
+                  return (
+                    <SkillBadge
+                      key={t.name || i}
+                      tone="blue"
+                      theme={theme}
+                      tech={tech}
+                    >
+                      {t.name}
+                    </SkillBadge>
+                  );
+                })}
               </div>
             </div>
           </div>

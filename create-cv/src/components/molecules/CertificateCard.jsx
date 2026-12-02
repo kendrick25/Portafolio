@@ -15,7 +15,7 @@ export const CertificateCard = ({
   icon = "Award",
 }) => {
   const { content } = useContent();
-  const theme = resolveTheme(content.theme);
+  const theme = resolveTheme(content);
   const t = theme.certificates;
   const isExternal = Boolean(href && href.startsWith("http"));
   const CardIcon = getIcon(icon);
@@ -58,17 +58,22 @@ export const CertificateCard = ({
             </h3>
             <p className="text-sm truncate" style={{ color: t.body }}>
               {issuer}
-              {date ? ` · ${date}` : ""}
+              {date ? ` Â· ${date}` : ""}
             </p>
           </div>
         </div>
 
         <div className="flex flex-wrap gap-2 mt-3 mb-4">
-          {techs.map((tech) => (
-            <SkillBadge key={tech} tone="green" theme={theme}>
-              {tech}
-            </SkillBadge>
-          ))}
+          {techs.map((tech, i) => {
+            const t =
+              typeof tech === "string" ? { name: tech, icon: "" } : tech;
+            const key = t.name || i;
+            return (
+              <SkillBadge key={key} tone="green" theme={theme} tech={tech}>
+                {t.name}
+              </SkillBadge>
+            );
+          })}
         </div>
 
         <div className="flex justify-end mt-auto">

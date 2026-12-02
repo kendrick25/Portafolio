@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { getIcon, ICON_NAMES } from "../content/IconRegistry";
+import { normalizeTech } from "../content/techs.jsx";
 
 const inputCls =
   "w-full bg-white/5 border border-white/10 rounded px-3 py-2 text-sm text-white placeholder:text-gray-500 focus:outline-none focus:border-blue-500/50 focus-visible:ring-2 focus-visible:ring-blue-500/40";
@@ -67,13 +68,16 @@ export function IconPicker({ label, value, onChange }) {
   return (
     <div className="space-y-1.5">
       <div className="space-y-1.5">
-        <span className="block text-xs font-medium text-gray-400">
-          {label}
-        </span>
+        {label ? (
+          <span className="block text-xs font-medium text-gray-400">
+            {label}
+          </span>
+        ) : null}
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
+          aria-label={label || "Elegir icono"}
           className="inline-flex items-center gap-2 px-2 py-1.5 rounded border border-white/10 bg-white/5 text-xs text-gray-200 hover:bg-white/10 min-h-9 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
         >
           <span
@@ -119,7 +123,7 @@ export function IconPicker({ label, value, onChange }) {
           <div
             role="listbox"
             aria-label="Lista de iconos"
-            className="grid grid-cols-6 sm:grid-cols-8 gap-1.5 max-h-56 overflow-y-auto pr-1"
+            className="grid grid-cols-6 sm:grid-cols-8 gap-1.5 max-h-56 overflow-y-auto pr-3 pl-1 pb-1"
           >
             {filtered.map((name) => {
               const Icon = getIcon(name);
@@ -142,7 +146,9 @@ export function IconPicker({ label, value, onChange }) {
                       : "border-white/10 bg-white/5 text-gray-300 hover:border-blue-400/50 hover:text-white"
                   }`}
                 >
-                  {Icon ? <Icon className="size-4" aria-hidden="true" /> : null}
+                  {Icon ? (
+                    <Icon className="size-5" aria-hidden="true" />
+                  ) : null}
                 </button>
               );
             })}
@@ -259,6 +265,109 @@ export function ArrayChips({ label, value = [], onChange }) {
             if (v && !value.includes(v)) onChange([...value, v]);
             setDraft("");
           }}
+          className="text-xs px-2 rounded bg-white/5 text-gray-300 min-h-9"
+        >
+          +
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Techs con icono opcional: string | { name, icon }.
+ * Cada chip permite elegir icono del registry.
+ */
+export function TechChips({ label, value = [], onChange }) {
+  const [draft, setDraft] = useState("");
+  const items = (value || []).map((t) =>
+    typeof t === "string" ? normalizeTech({ name: t }) : normalizeTech(t)
+  );
+
+  const commit = (next) => onChange(next);
+
+  const add = () => {
+    const name = draft.trim();
+    if (!name) return;
+    if (items.some((t) => t.name.toLowerCase() === name.toLowerCase())) {
+      setDraft("");
+      return;
+    }
+    commit([...items, normalizeTech({ name })]);
+    setDraft("");
+  };
+
+  const patchAt = (i, patch) => {
+    commit(items.map((t, idx) => (idx === i ? { ...t, ...patch } : t)));
+  };
+
+  const removeAt = (i) => {
+    commit(items.filter((_, idx) => idx !== i));
+  };
+
+  return (
+    <div className="space-y-2">
+      <span className="text-xs font-medium text-gray-400">{label}</span>
+
+      <div className="space-y-2">
+        {items.map((tech, i) => {
+          const Icon = tech.icon ? getIcon(tech.icon) : null;
+          return (
+            <div
+              key={`${tech.name}-${i}`}
+              className="flex flex-wrap items-center gap-2 rounded border border-white/10 bg-white/[0.03] px-2 py-1.5"
+            >
+              <span
+                className="size-7 grid place-items-center rounded bg-white/5 text-cyan-300 shrink-0"
+                aria-hidden="true"
+              >
+                {Icon ? <Icon className="size-4" /> : <span className="text-[10px] text-gray-500">—</span>}
+              </span>
+              <input
+                value={tech.name}
+                onChange={(e) => patchAt(i, { name: e.target.value })}
+                className={`${inputCls} flex-1 min-w-[7rem] !py-1.5`}
+                aria-label={`Nombre tech ${i + 1}`}
+              />
+              <div className="shrink-0">
+                <IconPicker
+                  label=""
+                  value={tech.icon || ""}
+                  onChange={(v) => patchAt(i, { icon: v })}
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => removeAt(i)}
+                aria-label={`Quitar ${tech.name}`}
+                className="text-gray-500 hover:text-red-400 px-1 min-h-9 text-sm"
+              >
+                ×
+              </button>
+            </div>
+          );
+        })}
+        {items.length === 0 && (
+          <p className="text-xs text-gray-500">Sin techs todavía.</p>
+        )}
+      </div>
+
+      <div className="flex gap-2">
+        <input
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              add();
+            }
+          }}
+          placeholder="Añadir tech y pulsar Enter"
+          className={inputCls}
+        />
+        <button
+          type="button"
+          onClick={add}
           className="text-xs px-2 rounded bg-white/5 text-gray-300 min-h-9"
         >
           +

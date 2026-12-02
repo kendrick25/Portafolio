@@ -23,6 +23,7 @@ import { resolveTheme } from "../content/theme";
 import { ColorField } from "./ColorField";
 import { MasterDetailList } from "./MasterDetailList";
 import { ImageManager } from "./ImageManager";
+import { FaviconField } from "./FaviconField";
 import { ThemePanel } from "./ThemePanel";
 import { HomePanel } from "./HomePanel";
 import { AboutPanel } from "./AboutPanel";
@@ -33,6 +34,7 @@ import {
   Field,
   IconPicker,
   TextArea,
+  TechChips,
 } from "./fields";
 
 const TABS = [
@@ -78,12 +80,15 @@ export function AdminPanel({ onClose }) {
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
   const fileRef = useRef(null);
-  const theme = resolveTheme(content.theme);
+  const theme = resolveTheme(content);
 
   const set = (path, value) =>
     updateContent((prev) => updatePath(prev, path, value));
 
   const setTheme = (path, value) => set(["theme", ...path], value);
+
+  /** Reemplaza el tema completo (presets / temas guardados) */
+  const applyFullTheme = (nextTheme) => set(["theme"], nextTheme);
 
   useEffect(() => {
     if (!status || status === "idle") return;
@@ -252,7 +257,7 @@ export function AdminPanel({ onClose }) {
 
         <nav
           aria-label="Secciones del panel"
-          className="flex gap-1 px-3 py-2 overflow-x-auto border-b border-white/10 shrink-0"
+          className="flex gap-1 px-3 pt-2 pb-3 overflow-x-auto border-b border-white/10 shrink-0"
         >
           {TABS.map((t) => (
             <button
@@ -270,9 +275,13 @@ export function AdminPanel({ onClose }) {
           ))}
         </nav>
 
-        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+        <div className="flex-1 overflow-y-auto p-4 pr-6 space-y-4">
           {tab === "theme" && (
-            <ThemePanel theme={theme} setTheme={setTheme} />
+            <ThemePanel
+              theme={theme}
+              setTheme={setTheme}
+              applyFullTheme={applyFullTheme}
+            />
           )}
 
           {tab === "site" && (
@@ -287,6 +296,10 @@ export function AdminPanel({ onClose }) {
                   label="Descripción"
                   value={content.meta.description}
                   onChange={(v) => set(["meta", "description"], v)}
+                />
+                <FaviconField
+                  value={content.meta.favicon || ""}
+                  onChange={(v) => set(["meta", "favicon"], v)}
                 />
               </AdminSection>
               <AdminSection title="Marca">
@@ -321,7 +334,7 @@ export function AdminPanel({ onClose }) {
                 getItemId={(item, index) => item?.id ?? `${item.href}-${index}`}
                 getItemLabel={(item) => item?.label || "Sin label"}
                 createLabel="Añadir"
-                createPlaceholder="Label del enlace…"
+                createPlaceholder="Label del enlace�?�"
                 emptyMessage="Sin enlaces de navegación. Crea el primero arriba."
                 onCreate={(label) => {
                   const created = {
@@ -392,7 +405,7 @@ export function AdminPanel({ onClose }) {
                 getItemId={(item, index) => item?.id ?? index}
                 getItemLabel={(item) => item?.title || "Sin título"}
                 createLabel="Añadir"
-                createPlaceholder="Nombre del nuevo proyecto…"
+                createPlaceholder="Nombre del nuevo proyecto�?�"
                 emptyMessage="Aún no hay proyectos. Crea el primero arriba."
                 onCreate={(label) => {
                   const created = {
@@ -422,7 +435,7 @@ export function AdminPanel({ onClose }) {
                       value={item.description}
                       onChange={(v) => patch({ ...item, description: v })}
                     />
-                    <ArrayChips
+                    <TechChips
                       label="Techs"
                       value={item.techs || []}
                       onChange={(v) => patch({ ...item, techs: v })}
@@ -482,7 +495,7 @@ export function AdminPanel({ onClose }) {
                 getItemId={(item, index) => item?.id ?? index}
                 getItemLabel={(item) => item?.title || "Sin título"}
                 createLabel="Añadir"
-                createPlaceholder="Nombre del certificado…"
+                createPlaceholder="Nombre del certificado�?�"
                 emptyMessage="Aún no hay certificados. Crea el primero arriba."
                 onCreate={(label) => {
                   const created = {
@@ -528,7 +541,7 @@ export function AdminPanel({ onClose }) {
                       value={item.icon}
                       onChange={(v) => patch({ ...item, icon: v })}
                     />
-                    <ArrayChips
+                    <TechChips
                       label="Techs"
                       value={item.techs || []}
                       onChange={(v) => patch({ ...item, techs: v })}
@@ -563,6 +576,63 @@ export function AdminPanel({ onClose }) {
                   onChange={(v) => set(["contact", "titleIcon"], v)}
                 />
               </AdminSection>
+
+              {/* Mismo bloque que Servicios �?' Contacto comercial (services.contact) */}
+              <AdminSection title="Datos de contacto">
+                <div className="grid gap-3">
+                  <Field
+                    label="Título del panel lateral"
+                    value={content.services?.contact?.title || ""}
+                    onChange={(v) => set(["services", "contact", "title"], v)}
+                  />
+                  <IconPicker
+                    label="Icono del título"
+                    value={content.services?.contact?.titleIcon || "Mail"}
+                    onChange={(v) =>
+                      set(["services", "contact", "titleIcon"], v)
+                    }
+                  />
+                  <Field
+                    label="Correo"
+                    value={content.services?.contact?.email || ""}
+                    onChange={(v) => set(["services", "contact", "email"], v)}
+                  />
+                  <IconPicker
+                    label="Icono correo"
+                    value={content.services?.contact?.emailIcon || "Mail"}
+                    onChange={(v) =>
+                      set(["services", "contact", "emailIcon"], v)
+                    }
+                  />
+                  <Field
+                    label="Teléfono / WhatsApp"
+                    value={content.services?.contact?.phone || ""}
+                    onChange={(v) => set(["services", "contact", "phone"], v)}
+                  />
+                  <IconPicker
+                    label="Icono teléfono"
+                    value={content.services?.contact?.phoneIcon || "MessageCircle"}
+                    onChange={(v) =>
+                      set(["services", "contact", "phoneIcon"], v)
+                    }
+                  />
+                  <IconPicker
+                    label="Icono ubicación"
+                    value={content.services?.contact?.locationIcon || "MapPin"}
+                    onChange={(v) =>
+                      set(["services", "contact", "locationIcon"], v)
+                    }
+                  />
+                  <Field
+                    label="Vigencia"
+                    value={content.services?.contact?.validity || ""}
+                    onChange={(v) =>
+                      set(["services", "contact", "validity"], v)
+                    }
+                  />
+                </div>
+              </AdminSection>
+
               <AdminSection title="Campos e iconos">
                 <div className="grid gap-3">
                   <IconPicker
@@ -618,7 +688,7 @@ export function AdminPanel({ onClose }) {
                     }
                   />
                   <Field
-                    label="Éxito"
+                    label="�?xito"
                     value={content.contact.successMessage}
                     onChange={(v) => set(["contact", "successMessage"], v)}
                   />
@@ -628,7 +698,7 @@ export function AdminPanel({ onClose }) {
                     onChange={(v) => set(["contact", "errorMessage"], v)}
                   />
                   <Field
-                    label="Enviando…"
+                    label="Enviando�?�"
                     value={content.contact.sendingLabel}
                     onChange={(v) => set(["contact", "sendingLabel"], v)}
                   />
@@ -659,7 +729,7 @@ export function AdminPanel({ onClose }) {
                 getItemId={(item, index) => item?.id ?? `${item.href}-${index}`}
                 getItemLabel={(item) => item?.label || "Sin label"}
                 createLabel="Añadir"
-                createPlaceholder="Label de la red…"
+                createPlaceholder="Label de la red�?�"
                 emptyMessage="Sin redes sociales. Crea la primera arriba."
                 onCreate={(label) => {
                   const created = {

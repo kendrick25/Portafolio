@@ -13,7 +13,7 @@ export const ProjectCard = ({
   repo,
 }) => {
   const { content } = useContent();
-  const theme = resolveTheme(content.theme);
+  const theme = resolveTheme(content);
   const t = theme.projects;
   const isExternal = href.startsWith("http");
 
@@ -49,11 +49,18 @@ export const ProjectCard = ({
           {description}
         </p>
         <div className="flex flex-wrap gap-2 mb-4">
-          {techs.map((tech) => (
-            <SkillBadge key={tech} theme={theme}>
-              {tech}
-            </SkillBadge>
-          ))}
+          {techs.map((tech, i) => {
+            const t =
+              typeof tech === "string"
+                ? { name: tech, icon: "" }
+                : tech;
+            const key = t.name || i;
+            return (
+              <SkillBadge key={key} theme={theme} tech={tech}>
+                {t.name}
+              </SkillBadge>
+            );
+          })}
         </div>
         <div className="flex justify-end items-center">
           <a

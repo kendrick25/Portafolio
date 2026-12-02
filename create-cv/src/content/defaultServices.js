@@ -547,9 +547,12 @@ export const defaultServices = {
   },
   contact: {
     title: "Datos de contacto",
-    person: "Kendrick Sánchez",
+    titleIcon: "Mail",
     email: "mailtocode3@gmail.com",
+    emailIcon: "Mail",
     phone: "+507 6592-1274",
+    phoneIcon: "MessageCircle",
+    locationIcon: "MapPin",
     validity: "Vigencia de la propuesta: 15 días calendario",
   },
 };

@@ -13,7 +13,7 @@ const INITIAL_FORM = { name: "", email: "", message: "" };
 export const Contact = () => {
   const { content } = useContent();
   const contact = content.contact;
-  const theme = resolveTheme(content.theme);
+  const theme = resolveTheme(content);
   const t = theme.contact;
   const fields = contact.fields;
   const services = content.services?.contact;
@@ -21,6 +21,11 @@ export const Contact = () => {
   const EmailIcon = getIcon(fields.emailIcon);
   const MessageIcon = getIcon(fields.messageIcon);
   const SubmitIcon = getIcon(fields.submitIcon);
+  const SideTitleIcon = getIcon(services?.titleIcon || "Mail") || Mail;
+  const SideEmailIcon = getIcon(services?.emailIcon || "Mail") || Mail;
+  const SidePhoneIcon =
+    getIcon(services?.phoneIcon || "MessageCircle") || MessageCircle;
+  const SideLocIcon = getIcon(services?.locationIcon || "MapPin") || MapPin;
 
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [status, setStatus] = useState("idle");
@@ -235,7 +240,7 @@ export const Contact = () => {
                   className="font-bold mb-4 flex items-center gap-2"
                   style={{ color: theme.projects.title }}
                 >
-                  <Mail
+                  <SideTitleIcon
                     aria-hidden="true"
                     className="size-4"
                     style={{ color: theme.sectionTitle.to }}
@@ -243,13 +248,6 @@ export const Contact = () => {
                   {services?.title || "Contacto directo"}
                 </h3>
                 <ul className="space-y-4 text-sm">
-                  {services?.person && (
-                    <li style={{ color: theme.projects.body }}>
-                      <strong style={{ color: theme.projects.title }}>
-                        {services.person}
-                      </strong>
-                    </li>
-                  )}
                   {services?.email && (
                     <li>
                       <a
@@ -257,7 +255,7 @@ export const Contact = () => {
                         className="inline-flex items-center gap-2 min-h-11"
                         style={{ color: theme.sectionTitle.to }}
                       >
-                        <Mail aria-hidden="true" className="size-4" />
+                        <SideEmailIcon aria-hidden="true" className="size-4" />
                         {services.email}
                       </a>
                     </li>
@@ -271,7 +269,7 @@ export const Contact = () => {
                         className="inline-flex items-center gap-2 min-h-11"
                         style={{ color: theme.sectionTitle.to }}
                       >
-                        <MessageCircle aria-hidden="true" className="size-4" />
+                        <SidePhoneIcon aria-hidden="true" className="size-4" />
                         {services.phone}
                       </a>
                       <br />
@@ -289,7 +287,7 @@ export const Contact = () => {
                     className="inline-flex items-start gap-2"
                     style={{ color: theme.projects.body }}
                   >
-                    <MapPin
+                    <SideLocIcon
                       aria-hidden="true"
                       className="size-4 mt-0.5 shrink-0"
                       style={{ color: theme.sectionTitle.to }}

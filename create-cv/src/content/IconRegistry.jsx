@@ -68,8 +68,23 @@ import {
   X,
   Zap,
 } from "lucide-react";
+import {
+  Cloudflare,
+  Django,
+  Github,
+  Javascript,
+  Linkedin,
+  Mongodb,
+  Nodejs,
+  Python,
+  ReactIcon,
+  Sql,
+  Tailwind,
+  Typescript,
+  WhatsApp,
+} from "./BrandIcons";
 
-/** Nombre de icono (en contenido) → componente Lucide. */
+/** Nombre de icono (en contenido) → componente Lucide o marca. */
 export const ICON_MAP = {
   ArrowLeft,
   ArrowRight,
@@ -139,6 +154,20 @@ export const ICON_MAP = {
   Workflow,
   X,
   Zap,
+  /* Marcas / tech (SVG propios) */
+  Github,
+  WhatsApp,
+  Linkedin,
+  Python,
+  React: ReactIcon,
+  Javascript,
+  Cloudflare,
+  Tailwind,
+  Typescript,
+  Mongodb,
+  Sql,
+  Django,
+  Nodejs,
 };
 
 export const ICON_NAMES = Object.keys(ICON_MAP).sort();
