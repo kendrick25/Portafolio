@@ -29,6 +29,11 @@ export function MasterDetailList({
   confirmDelete = true,
   /** Lista fija (p. ej. grupos de tema): sin alta, orden ni borrado */
   selectOnly = false,
+  /**
+   * Variante pública (sitio): sin badge, sin “Lista”, sin contraer/expandir.
+   * El panel local no usa esta flag y conserva su chrome.
+   */
+  minimal = false,
 }) {
   const [activeId, setActiveId] = useState(() =>
     items.length ? getItemId(items[0], 0) : null
@@ -141,9 +146,11 @@ export function MasterDetailList({
           <h3 className="text-xs font-bold uppercase tracking-wider text-gray-300 truncate">
             {title}
           </h3>
-          <span className="px-2 py-0.5 rounded text-[11px] font-mono bg-white/5 border border-white/10 text-gray-400 tabular-nums">
-            {items.length}
-          </span>
+          {!minimal && (
+            <span className="px-2 py-0.5 rounded text-[11px] font-mono bg-white/5 border border-white/10 text-gray-400 tabular-nums">
+              {items.length}
+            </span>
+          )}
         </div>
       </header>
 
@@ -155,7 +162,11 @@ export function MasterDetailList({
               collapsed ? "lg:col-span-1" : "lg:col-span-4"
             }`}
           >
-            <div className="flex items-center justify-between px-1 pb-2 shrink-0">
+            <div
+              className={`flex items-center justify-between px-1 pb-2 shrink-0 ${
+                minimal ? "hidden" : ""
+              }`}
+            >
               {!collapsed && (
                 <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500 flex items-center gap-1.5">
                   <Layers
@@ -180,7 +191,11 @@ export function MasterDetailList({
               </button>
             </div>
 
-            <div className="space-y-2 max-h-[70vh] overflow-y-auto pr-1">
+            {/*
+              Scroll interno: estilos globales de scrollbars.css (barra personalizada).
+              pr-5 = hueco para la barra (no se monta sobre las cards).
+            */}
+            <div className="space-y-2 max-h-[70vh] overflow-y-auto pr-5 pl-1">
               {items.map((item, idx) => {
                 const id = getItemId(item, idx);
                 const isSelected = id === activeId;

@@ -8,7 +8,7 @@ import { glowShadow } from "../../content/styleHelpers";
 export const Home = () => {
   const { content } = useContent();
   const home = content.home;
-  const theme = resolveTheme(content.theme);
+  const theme = resolveTheme(content);
   const t = theme.home;
   const PrimaryIcon = getIcon(home.ctaPrimary.icon);
   const PrimaryEnd = getIcon(home.ctaPrimary.endIcon);

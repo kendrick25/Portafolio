@@ -6,7 +6,7 @@ import { resolveTheme } from "../../content/theme";
 
 export function PageScrollbar() {
   const { content } = useContent();
-  const theme = resolveTheme(content.theme);
+  const theme = resolveTheme(content);
   const w = theme.widget;
   const thumbRef = useRef(null);
   const trackRef = useRef(null);
@@ -123,7 +123,7 @@ export function PageScrollbar() {
     <div
       className="pointer-events-none fixed top-16 right-1.5 bottom-4 z-40 flex w-[var(--sb-size,6px)] flex-col max-[641px]:hidden"
       aria-hidden="true"
-      data-sb-custom
+      data-sb-hide-native
     >
       <button
         type="button"

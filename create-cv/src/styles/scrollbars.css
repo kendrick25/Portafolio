@@ -1,4 +1,6 @@
-/* Barras de scroll personalizadas (port de MILORD styles/base/scrollbars.css) */
+/* Barras de scroll personalizadas (port de MILORD styles/base/scrollbars.css)
+   - Página (html/body): oculta la nativa → PageScrollbar
+   - Todo el resto con overflow: barra fina personalizada (WebKit + Firefox) */
 @layer base {
   :root {
     --sb-color: #22d3ee;
@@ -16,31 +18,27 @@
     --sb-page-step: 120px;
     --sb-outside: calc(var(--sb-size) + var(--sb-gap));
     --sb-edge: 8px;
+    /* Espacio útil junto a la barra para que no tape el contenido */
+    --sb-pad: 10px;
   }
 
-  @supports (-moz-appearance: none) {
-    * {
-      scrollbar-width: auto;
-      scrollbar-color: var(--sb-color-solid) var(--sb-track);
-    }
-    /* Solo una barra de página: la custom (PageScrollbar); la nativa del documento se oculta */
-    html {
-      scrollbar-width: none !important;
-    }
+  /* ── Firefox / todos: fina y con color del tema (no la nativa gruesa) ── */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--sb-color-solid) var(--sb-track);
   }
 
-  html::-webkit-scrollbar {
-    display: none !important;
-  }
-  body::-webkit-scrollbar {
-    display: none !important;
-  }
+  /* ── Solo la barra de página se oculta (la dibuja PageScrollbar) ── */
   html,
   body {
     scrollbar-width: none !important;
   }
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none !important;
+  }
 
-  /* Contenedores internos (panel, listas, modales): barra nativa estilizada */
+  /* ── WebKit / Chromium / Safari: barra personalizada en todo contenedor ── */
   ::-webkit-scrollbar {
     width: var(--sb-size);
     height: var(--sb-size);
@@ -53,6 +51,9 @@
     border: calc(var(--sb-thumb-inset) / 2) solid transparent;
     background-clip: content-box;
     border-radius: var(--sb-radius);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in srgb, var(--sb-color) 75%, white);
   }
   ::-webkit-scrollbar-corner {
     background: transparent;
@@ -106,12 +107,13 @@
       calc(var(--sb-arrow) / 2 - 2.5px) calc(var(--sb-size) / 2);
   }
 
+  /* Ocultar solo si se pide explícitamente (p. ej. overlay de página) */
   .scrollbar-none,
-  [data-sb-custom] {
+  [data-sb-hide-native] {
     scrollbar-width: none !important;
   }
   .scrollbar-none::-webkit-scrollbar,
-  [data-sb-custom]::-webkit-scrollbar {
+  [data-sb-hide-native]::-webkit-scrollbar {
     display: none !important;
   }
 }

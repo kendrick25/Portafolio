@@ -5,7 +5,7 @@ import { resolveTheme } from "../content/theme";
 
 export const MobileMenu = ({ menuOpen, setMenuOpen }) => {
   const { content } = useContent();
-  const theme = resolveTheme(content.theme);
+  const theme = resolveTheme(content);
   const close = () => setMenuOpen(false);
 
   return (

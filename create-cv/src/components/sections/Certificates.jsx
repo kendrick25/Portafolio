@@ -9,7 +9,7 @@ import { resolveTheme } from "../../content/theme";
 export const Certificates = () => {
   const { content } = useContent();
   const certs = content.certificates;
-  const theme = resolveTheme(content.theme);
+  const theme = resolveTheme(content);
   const trackRef = useRef(null);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(true);
@@ -98,7 +98,7 @@ export const Certificates = () => {
 
               <div
                 ref={trackRef}
-                className="flex-1 min-w-0 overflow-x-auto overscroll-x-contain snap-x snap-mandatory scrollbar-none"
+                className="flex-1 min-w-0 overflow-x-auto overscroll-x-contain snap-x snap-mandatory pb-2"
                 tabIndex={0}
                 aria-label="Carrusel de certificados"
               >

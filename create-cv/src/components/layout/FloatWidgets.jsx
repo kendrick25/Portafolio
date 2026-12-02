@@ -7,7 +7,7 @@ import { resolveTheme } from "../../content/theme";
 /** Barra fina de progreso de scroll en el borde superior del header (continua, sin transition). */
 export function ScrollProgress() {
   const { content } = useContent();
-  const theme = resolveTheme(content.theme);
+  const theme = resolveTheme(content);
   const w = theme.widget;
   const fillRef = useRef(null);
 
@@ -59,7 +59,7 @@ export function ScrollProgress() {
  */
 export function RightWidget() {
   const { content } = useContent();
-  const theme = resolveTheme(content.theme);
+  const theme = resolveTheme(content);
   const items = (content.nav || []).filter((n) => n?.href?.startsWith("#"));
   const [activeId, setActiveId] = useState(items[0]?.href || "");
   const [scrolling, setScrolling] = useState(false);

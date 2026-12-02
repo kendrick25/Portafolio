@@ -7,7 +7,7 @@ import { resolveTheme } from "../../content/theme";
 export const Projects = () => {
   const { content } = useContent();
   const projects = content.projects;
-  const theme = resolveTheme(content.theme);
+  const theme = resolveTheme(content);
 
   return (
     <section

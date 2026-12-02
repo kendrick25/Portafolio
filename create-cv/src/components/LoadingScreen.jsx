@@ -53,7 +53,7 @@ const styleSegments = (text, theme) => {
 
 export const LoadingScreen = ({ onComplete }) => {
   const { content } = useContent();
-  const theme = resolveTheme(content.theme);
+  const theme = resolveTheme(content);
   const fullText = content.loading?.fullText || "<MailTo.Code/>";
   const [text, setText] = useState("");
   const [progress, setProgress] = useState(0);

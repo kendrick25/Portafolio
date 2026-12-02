@@ -1,7 +1,7 @@
 // Tab Acerca: grupos fijos; ítems de educación/experiencia anidados en su grupo
 import { Briefcase, GraduationCap, User } from "lucide-react";
 import { MasterDetailList } from "./MasterDetailList";
-import { ArrayChips, Field, IconPicker, TextArea } from "./fields";
+import { ArrayChips, Field, IconPicker, TextArea, TechChips } from "./fields";
 import { ImageManager } from "./ImageManager";
 
 const GROUPS = [
@@ -132,7 +132,7 @@ function GroupFields({ id, content, set }) {
             value={about.skills.frontend.label}
             onChange={(v) => set(["about", "skills", "frontend", "label"], v)}
           />
-          <ArrayChips
+          <TechChips
             label="Frontend"
             value={about.skills.frontend.items}
             onChange={(v) => set(["about", "skills", "frontend", "items"], v)}
@@ -142,7 +142,7 @@ function GroupFields({ id, content, set }) {
             value={about.skills.backend.label}
             onChange={(v) => set(["about", "skills", "backend", "label"], v)}
           />
-          <ArrayChips
+          <TechChips
             label="Backend"
             value={about.skills.backend.items}
             onChange={(v) => set(["about", "skills", "backend", "items"], v)}

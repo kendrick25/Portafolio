@@ -10,39 +10,52 @@ import { resolveTheme } from "../../content/theme";
 
 function PlanCard({ plan, theme }) {
   const accent = theme.sectionTitle.to;
+  const featured = Boolean(plan.featured);
   return (
     <article
       className="relative z-0 hover:z-10 rounded-xl border p-5 flex flex-col h-full transition-transform duration-150 hover:-translate-y-1"
       style={{
-        borderColor: theme.projects.cardBorder,
+        borderColor: featured ? accent : theme.projects.cardBorder,
         backgroundColor: theme.projects.cardBg,
+        boxShadow: featured ? `0 0 0 1px ${accent}, 0 8px 28px ${accent}22` : undefined,
       }}
     >
-      <div className="flex items-start justify-between gap-3 mb-3 gap-x-3">
-        <h4
-          className="text-lg font-semibold tracking-tight"
-          style={{ color: theme.projects.title }}
-        >
-          {plan.name}
-        </h4>
+      {featured && (
         <span
-          className="shrink-0 text-xs font-bold px-2 py-1 rounded-full border"
+          className="absolute -top-2.5 left-4 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full"
           style={{
-            color: accent,
-            borderColor: accent,
-            backgroundColor: `${accent}1a`,
+            color: "#0a0a0a",
+            backgroundColor: accent,
           }}
         >
-          {plan.price}
+          Destacado
         </span>
-      </div>
-      {plan.priceNote && (
-        <p className="text-xs mb-3" style={{ color: theme.projects.body }}>
-          {plan.priceNote}
-        </p>
       )}
+
+      <h4
+        className="text-lg font-semibold tracking-tight mb-2"
+        style={{ color: theme.projects.title }}
+      >
+        {plan.name}
+      </h4>
+
+      {/* Precio destacado */}
+      <div className="mb-1">
+        <p
+          className="text-3xl font-extrabold tracking-tight leading-none tabular-nums"
+          style={{ color: accent }}
+        >
+          {plan.price}
+        </p>
+        {plan.priceNote && (
+          <p className="text-xs mt-1.5" style={{ color: theme.projects.body }}>
+            {plan.priceNote}
+          </p>
+        )}
+      </div>
+
       <p
-        className="text-sm mb-4 leading-relaxed"
+        className="text-sm mt-3 mb-4 leading-relaxed"
         style={{ color: theme.projects.body }}
       >
         <strong style={{ color: theme.projects.title }}>Ideal: </strong>
@@ -95,18 +108,23 @@ function ComboCard({ combo, theme }) {
       <p className="text-xs mb-3 flex-1" style={{ color: theme.projects.body }}>
         {combo.includes}
       </p>
-      <p className="text-xs mb-1" style={{ color: theme.projects.body }}>
+      <p className="text-xs mb-2" style={{ color: theme.projects.body }}>
         ⏱ {combo.timeline}
       </p>
-      <p className="font-bold" style={{ color: accent }}>
-        {combo.price}
-        <span
-          className="block text-[11px] font-normal"
+      <div className="mt-auto pt-2 border-t" style={{ borderColor: theme.projects.cardBorder }}>
+        <p
+          className="text-2xl font-extrabold tracking-tight leading-none tabular-nums"
+          style={{ color: accent }}
+        >
+          {combo.price}
+        </p>
+        <p
+          className="block text-[11px] font-normal mt-1"
           style={{ color: theme.projects.body }}
         >
           {combo.priceNote}
-        </span>
-      </p>
+        </p>
+      </div>
     </article>
   );
 }
@@ -195,7 +213,7 @@ function ServiceDetail({ section, theme }) {
             style={{ color: theme.projects.body }}
           >
             {section.custom.points?.map((p, i) => (
-              <li key={i}>• {p}</li>
+              <li key={i}>�?� {p}</li>
             ))}
           </ul>
           <p className="text-sm" style={{ color: theme.projects.body }}>
@@ -292,7 +310,7 @@ function InfoGroups({ s, theme }) {
               style={{ color: theme.projects.body }}
             >
               {s.notIncluded.items?.map((item, i) => (
-                <li key={i}>• {item}</li>
+                <li key={i}>�?� {item}</li>
               ))}
             </ul>
           </div>
@@ -354,7 +372,7 @@ function InfoGroups({ s, theme }) {
               style={{ color: theme.projects.body }}
             >
               {s.conditions.general?.map((g, i) => (
-                <li key={i}>• {g}</li>
+                <li key={i}>�?� {g}</li>
               ))}
             </ul>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -387,6 +405,7 @@ function InfoGroups({ s, theme }) {
       items={groups}
       onChange={() => {}}
       selectOnly
+      minimal
       getItemId={(item) => item.id}
       getItemLabel={(item) => item.label}
       emptyMessage="Sin información."
@@ -401,7 +420,7 @@ function InfoGroups({ s, theme }) {
 
 export const DigitalServices = () => {
   const { content } = useContent();
-  const theme = resolveTheme(content.theme);
+  const theme = resolveTheme(content);
   const s = content.services;
   const sections = s?.sections || [];
   const [activeId, setActiveId] = useState(sections[0]?.id || "consultoria");
@@ -531,7 +550,7 @@ export const DigitalServices = () => {
             ) : null}
           </div>
 
-          {/* Info final en lista maestro–detalle */}
+          {/* Info final en lista maestro�?"detalle */}
           <InfoGroups s={s} theme={theme} />
         </div>
       </RevealOnScroll>

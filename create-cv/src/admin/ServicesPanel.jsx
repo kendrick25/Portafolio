@@ -19,6 +19,25 @@ const GROUPS = [
 
 function PlansEditor({ section, set, path }) {
   const plans = section.plans || [];
+
+  const updatePlan = (i, patch) => {
+    const next = plans.map((p, idx) =>
+      idx === i ? { ...p, ...patch } : p
+    );
+    set([...path, "plans"], next);
+  };
+
+  /** Solo un plan destacado por sección */
+  const toggleFeatured = (i) => {
+    const target = plans[i];
+    const makeFeatured = !target.featured;
+    const next = plans.map((p, idx) => ({
+      ...p,
+      featured: makeFeatured && idx === i ? true : false,
+    }));
+    set([...path, "plans"], next);
+  };
+
   return (
     <div className="space-y-3">
       <p className="text-xs text-gray-500">
@@ -28,50 +47,43 @@ function PlansEditor({ section, set, path }) {
       {plans.map((plan, i) => (
         <div
           key={plan.id || i}
-          className="rounded-lg border border-white/10 p-3 space-y-2 bg-black/20"
+          className={`rounded-lg border p-3 space-y-2 bg-black/20 ${
+            plan.featured
+              ? "border-cyan-400/60 bg-cyan-500/5"
+              : "border-white/10"
+          }`}
         >
+          <label className="flex items-center gap-2 text-xs text-gray-300 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={Boolean(plan.featured)}
+              onChange={() => toggleFeatured(i)}
+              className="size-3.5 accent-cyan-400"
+            />
+            Plan destacado
+          </label>
           <div className="grid gap-2 sm:grid-cols-2">
             <Field
               label="Nombre"
               value={plan.name}
-              onChange={(v) => {
-                const next = plans.map((p, idx) =>
-                  idx === i ? { ...p, name: v } : p
-                );
-                set([...path, "plans"], next);
-              }}
+              onChange={(v) => updatePlan(i, { name: v })}
             />
             <Field
               label="Precio"
               value={plan.price}
-              onChange={(v) => {
-                const next = plans.map((p, idx) =>
-                  idx === i ? { ...p, price: v } : p
-                );
-                set([...path, "plans"], next);
-              }}
+              onChange={(v) => updatePlan(i, { price: v })}
             />
           </div>
           <Field
             label="Nota de precio"
             value={plan.priceNote || ""}
-            onChange={(v) => {
-              const next = plans.map((p, idx) =>
-                idx === i ? { ...p, priceNote: v } : p
-              );
-              set([...path, "plans"], next);
-            }}
+            onChange={(v) => updatePlan(i, { priceNote: v })}
           />
           <TextArea
             label="Ideal para"
             rows={2}
             value={plan.ideal || ""}
-            onChange={(v) => {
-              const next = plans.map((p, idx) =>
-                idx === i ? { ...p, ideal: v } : p
-              );
-              set([...path, "plans"], next);
-            }}
+            onChange={(v) => updatePlan(i, { ideal: v })}
           />
         </div>
       ))}
@@ -223,11 +235,6 @@ function SectionFields({ id, content, set }) {
     case "contact":
       return (
         <div className="grid gap-3">
-          <Field
-            label="Persona"
-            value={s.contact?.person || ""}
-            onChange={(v) => set(["services", "contact", "person"], v)}
-          />
           <Field
             label="Correo"
             value={s.contact?.email || ""}

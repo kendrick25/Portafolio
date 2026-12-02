@@ -8,11 +8,17 @@ export const NavLinks = ({
   getStaggerClass,
 }) => {
   const { content } = useContent();
-  const theme = resolveTheme(content.theme);
+  const theme = resolveTheme(content);
+
+  // «Inicio» no va en el menú: la marca del header lleva al home.
+  // Se filtra aquí por si el nav en localStorage aún lo trae.
+  const links = (content.nav || []).filter(
+    ({ href, label }) => href !== "#home" && label !== "Inicio"
+  );
 
   return (
     <>
-      {content.nav.map(({ href, label, color, hoverColor }) => {
+      {links.map(({ href, label, color, hoverColor }) => {
         const base = color || theme.nav.base;
         const hover = hoverColor || base;
         return (
