@@ -238,17 +238,14 @@ export const ImageGallery = ({ images = [], label = "galería", flush = false })
                   label={`${label} ${activeIndex + 1}: imagen no disponible`}
                 />
               ) : currentIsVideo ? (
-                <div className="group relative flex h-full min-w-0 items-center justify-center">
-                  <SegmentVideo
-                    key={`lb-${current.src}`}
-                    src={current.src}
-                    video={readVideo(current)}
-                    label={current.alt ?? `${label} ${activeIndex + 1}`}
-                    playToggle
-                    onError={() => markBroken(current.src)}
-                    className="max-w-full max-h-full object-contain"
-                  />
-                </div>
+                <SegmentVideo
+                  key={`lb-${current.src}`}
+                  src={current.src}
+                  video={readVideo(current)}
+                  label={current.alt ?? `${label} ${activeIndex + 1}`}
+                  onError={() => markBroken(current.src)}
+                  className="max-w-full max-h-full object-contain"
+                />
               ) : (
                 <img
                   key={`lb-${current.src}`}
