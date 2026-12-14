@@ -40,6 +40,8 @@ export function MasterDetailList({
    * { border, surface, panel, text, muted, accent, accentSoft }
    */
   palette = null,
+  /** Antepone el título de la lista en la cabecera del detalle («Lista · ítem») */
+  detailPrefix = true,
 }) {
   const p = palette;
   const [activeId, setActiveId] = useState(() =>
@@ -367,7 +369,9 @@ export function MasterDetailList({
                       className="text-[11px] font-bold uppercase tracking-wider text-gray-500"
                       style={p ? { color: p.muted } : undefined}
                     >
-                      {title} · {getItemLabel(item)}
+                      {detailPrefix
+                        ? `${title} · ${getItemLabel(item)}`
+                        : getItemLabel(item)}
                     </span>
                     {!selectOnly && (
                       <span className="font-mono text-[10px] text-gray-600 truncate max-w-[10rem]">

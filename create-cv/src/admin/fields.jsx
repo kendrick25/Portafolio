@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
 import { getIcon, ICON_NAMES } from "../content/IconRegistry";
 import { normalizeTech } from "../content/techs.jsx";
 
@@ -168,53 +169,108 @@ export function IconPicker({ label, value, onChange }) {
   );
 }
 
+const iconBtnCls =
+  "p-1 rounded text-gray-500 hover:text-white hover:bg-white/5 disabled:opacity-20 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500";
+
+/**
+ * Lista editable inline (textos u objetos): alta, orden ↑↓ y borrado.
+ * Para listas cortas dentro de un detalle; colecciones grandes → MasterDetailList.
+ */
 export function ListEditor({
   label,
-  items,
+  items = [],
   onChange,
   renderItem,
-  onAdd,
-  addLabel = "+ Añadir",
+  createItem,
+  addLabel = "Añadir",
+  itemLabel = (_, index) => `Elemento ${index + 1}`,
+  emptyMessage = "Sin elementos todavía.",
 }) {
+  const move = (from, to) => {
+    if (to < 0 || to >= items.length) return;
+    const next = [...items];
+    [next[from], next[to]] = [next[to], next[from]];
+    onChange(next);
+  };
+
+  const removeAt = (index) => {
+    if (!confirm(`¿Eliminar "${itemLabel(items[index], index)}"?`)) return;
+    onChange(items.filter((_, i) => i !== index));
+  };
+
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-semibold uppercase tracking-wide text-gray-500">
           {label}
+          <span className="ml-2 font-mono text-gray-600 tabular-nums">
+            {items.length}
+          </span>
         </span>
-        <button
-          type="button"
-          onClick={onAdd}
-          className="text-xs px-2.5 py-1.5 rounded bg-blue-500/15 text-blue-300 hover:bg-blue-500/25 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 min-h-9"
-        >
-          {addLabel}
-        </button>
+        {createItem && (
+          <button
+            type="button"
+            onClick={() => onChange([...items, createItem()])}
+            className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded bg-blue-500/15 text-blue-300 hover:bg-blue-500/25 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 min-h-9"
+          >
+            <Plus aria-hidden="true" className="size-3.5" />
+            {addLabel}
+          </button>
+        )}
       </div>
-      {items.map((item, index) => (
-        <div
-          key={item.id ?? index}
-          className="rounded-lg border border-white/10 bg-white/[0.03] p-3 space-y-3"
-        >
-          <div className="flex justify-end">
-            <button
-              type="button"
-              aria-label={`Eliminar ${label} ${index + 1}`}
-              onClick={() =>
-                onChange(items.filter((_, i) => i !== index))
-              }
-              className="text-xs text-red-400 hover:text-red-300 min-h-9 px-2 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
-            >
-              Eliminar
-            </button>
+      {items.map((item, index) => {
+        const name = itemLabel(item, index);
+        return (
+          // key por índice: los campos editan el propio ítem (sin remontar)
+          <div
+            key={item?.id ?? index}
+            className="rounded-lg border border-white/10 bg-white/[0.03] p-3 space-y-2"
+          >
+            <div className="flex items-center gap-2">
+              <span className="grid size-6 shrink-0 place-items-center rounded bg-white/10 font-mono text-[10px] font-bold text-gray-400">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <span className="flex-1 min-w-0 truncate text-xs text-gray-400">
+                {name}
+              </span>
+              <button
+                type="button"
+                onClick={() => move(index, index - 1)}
+                disabled={index === 0}
+                aria-label={`Subir ${name}`}
+                title="Subir"
+                className={iconBtnCls}
+              >
+                <ChevronUp aria-hidden="true" className="size-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => move(index, index + 1)}
+                disabled={index === items.length - 1}
+                aria-label={`Bajar ${name}`}
+                title="Bajar"
+                className={iconBtnCls}
+              >
+                <ChevronDown aria-hidden="true" className="size-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => removeAt(index)}
+                aria-label={`Eliminar ${name}`}
+                title="Eliminar"
+                className={`${iconBtnCls} hover:!text-red-400`}
+              >
+                <Trash2 aria-hidden="true" className="size-3.5" />
+              </button>
+            </div>
+            {renderItem(item, index, (next) =>
+              onChange(items.map((it, i) => (i === index ? next : it)))
+            )}
           </div>
-          {renderItem(item, index, (next) => {
-            const copy = items.map((it, i) => (i === index ? next : it));
-            onChange(copy);
-          })}
-        </div>
-      ))}
+        );
+      })}
       {items.length === 0 && (
-        <p className="text-xs text-gray-500">Sin elementos todavía.</p>
+        <p className="text-xs text-gray-500">{emptyMessage}</p>
       )}
     </div>
   );

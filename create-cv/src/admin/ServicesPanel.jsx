@@ -1,7 +1,8 @@
-// Tab Servicios: grupos fijos en MasterDetailList (catálogo de planes)
+// Tab Servicios: catálogo de planes + lista aparte de Información
 import { Rocket } from "lucide-react";
 import { MasterDetailList } from "./MasterDetailList";
 import { Field, TextArea } from "./fields";
+import { ServicesInfoPanel } from "./ServicesInfoPanel";
 
 const GROUPS = [
   { id: "cabecera", label: "Cabecera" },
@@ -11,9 +12,6 @@ const GROUPS = [
   { id: "web", label: "Desarrollo web" },
   { id: "plataformas", label: "Plataformas" },
   { id: "combos", label: "Combos 360°" },
-  { id: "notIncluded", label: "No incluido" },
-  { id: "process", label: "Proceso" },
-  { id: "conditions", label: "Condiciones" },
   { id: "contact", label: "Contacto comercial" },
 ];
 
@@ -168,70 +166,6 @@ function SectionFields({ id, content, set }) {
           ))}
         </div>
       );
-    case "notIncluded":
-      return (
-        <div className="grid gap-3">
-          <Field
-            label="Título"
-            value={s.notIncluded?.title || ""}
-            onChange={(v) => set(["services", "notIncluded", "title"], v)}
-          />
-          <TextArea
-            label="Descripción"
-            rows={2}
-            value={s.notIncluded?.description || ""}
-            onChange={(v) => set(["services", "notIncluded", "description"], v)}
-          />
-        </div>
-      );
-    case "process":
-      return (
-        <div className="grid gap-3">
-          <Field
-            label="Título"
-            value={s.process?.title || ""}
-            onChange={(v) => set(["services", "process", "title"], v)}
-          />
-          {(s.process?.steps || []).map((step, i) => (
-            <div key={step.n || i} className="rounded border border-white/10 p-2 bg-black/20 space-y-2">
-              <Field
-                label={`Paso ${i + 1} · título`}
-                value={step.title}
-                onChange={(v) => {
-                  const steps = s.process.steps.map((x, idx) =>
-                    idx === i ? { ...x, title: v } : x
-                  );
-                  set(["services", "process", "steps"], steps);
-                }}
-              />
-              <Field
-                label="Texto"
-                value={step.text}
-                onChange={(v) => {
-                  const steps = s.process.steps.map((x, idx) =>
-                    idx === i ? { ...x, text: v } : x
-                  );
-                  set(["services", "process", "steps"], steps);
-                }}
-              />
-            </div>
-          ))}
-        </div>
-      );
-    case "conditions":
-      return (
-        <div className="grid gap-3">
-          <Field
-            label="Título"
-            value={s.conditions?.title || ""}
-            onChange={(v) => set(["services", "conditions", "title"], v)}
-          />
-          <p className="text-xs text-gray-500">
-            Condiciones generales y por servicio: editar en el JSON del
-            contenido (`services.conditions`) para listas largas.
-          </p>
-        </div>
-      );
     case "contact":
       return (
         <div className="grid gap-3">
@@ -277,23 +211,26 @@ function SectionFields({ id, content, set }) {
 
 export function ServicesPanel({ content, set }) {
   return (
-    <MasterDetailList
-      title="Servicios"
-      icon={Rocket}
-      items={GROUPS}
-      onChange={() => {}}
-      selectOnly
-      getItemId={(item) => item.id}
-      getItemLabel={(item) => item.label}
-      emptyMessage="Sin grupos de servicios."
-      renderItem={(group) => (
-        <div>
-          <h4 className="text-sm font-semibold text-cyan-200 mb-3 tracking-tight">
-            {group.label}
-          </h4>
-          <SectionFields id={group.id} content={content} set={set} />
-        </div>
-      )}
-    />
+    <>
+      <MasterDetailList
+        title="Servicios"
+        icon={Rocket}
+        items={GROUPS}
+        onChange={() => {}}
+        selectOnly
+        getItemId={(item) => item.id}
+        getItemLabel={(item) => item.label}
+        emptyMessage="Sin grupos de servicios."
+        renderItem={(group) => (
+          <div>
+            <h4 className="text-sm font-semibold text-cyan-200 mb-3 tracking-tight">
+              {group.label}
+            </h4>
+            <SectionFields id={group.id} content={content} set={set} />
+          </div>
+        )}
+      />
+      <ServicesInfoPanel content={content} set={set} />
+    </>
   );
 }

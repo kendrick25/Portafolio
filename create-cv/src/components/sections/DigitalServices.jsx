@@ -8,6 +8,7 @@ import { getIcon } from "../../content/IconRegistry";
 import { useContent } from "../../content/ContentContext";
 import { resolveTheme } from "../../content/theme";
 import { withAlpha } from "../../content/colorUtils";
+import { SERVICE_INFO_GROUPS } from "../../content/servicesInfo";
 
 function PlanCard({ plan, theme }) {
   const accent = theme.sectionTitle.to;
@@ -279,12 +280,6 @@ function ServiceDetail({ section, theme }) {
 function InfoGroups({ s, theme }) {
   const accent = theme.sectionTitle.to;
 
-  const groups = [
-    { id: "notIncluded", label: "¿Qué no está incluido?" },
-    { id: "process", label: "¿Cómo trabajamos?" },
-    { id: "conditions", label: "Condiciones comerciales" },
-  ];
-
   const renderGroup = (id) => {
     switch (id) {
       case "notIncluded":
@@ -377,9 +372,9 @@ function InfoGroups({ s, theme }) {
               ))}
             </ul>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {s.conditions.byService?.map((c) => (
+              {s.conditions.byService?.map((c, i) => (
                 <div
-                  key={c.service}
+                  key={`${c.service}-${i}`}
                   className="rounded-lg border p-3 text-sm"
                   style={{
                     borderColor: theme.projects.cardBorder,
@@ -403,10 +398,11 @@ function InfoGroups({ s, theme }) {
     <MasterDetailList
       title="Información"
       icon={Target}
-      items={groups}
+      items={SERVICE_INFO_GROUPS}
       onChange={() => {}}
       selectOnly
       minimal
+      detailPrefix={false}
       palette={{
         border: theme.projects.cardBorder,
         surface: theme.projects.cardBg,
