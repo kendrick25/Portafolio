@@ -193,8 +193,15 @@ const Lightbox = ({ items, index, onIndexChange, onClose, label, isBroken, markB
  * los medios de todas las tarjetas (p. ej. todos los certificados):
  * `{ items, offset, onClose? }` — `offset` = posición de la 1.ª imagen de esta
  * tarjeta en `items`; `onClose(i)` recibe el último elemento visto.
+ * `fullscreen={false}` quita el botón de pantalla completa (p. ej. «Acerca de mí»).
  */
-export const ImageGallery = ({ images = [], label = "galería", flush = false, collection }) => {
+export const ImageGallery = ({
+  images = [],
+  label = "galería",
+  flush = false,
+  collection,
+  fullscreen = true,
+}) => {
   const [index, setIndex] = useState(0);
   /** Posición abierta en el modal (null = cerrado) */
   const [lightboxIndex, setLightboxIndex] = useState(null);
@@ -265,7 +272,7 @@ export const ImageGallery = ({ images = [], label = "galería", flush = false, c
           />
         )}
         {/* Ampliar: transparente fuera de hover; borde superior derecho (no aplica a imagen rota) */}
-        {!currentBroken && (
+        {fullscreen && !currentBroken && (
         <button
           type="button"
           onClick={openLightbox}

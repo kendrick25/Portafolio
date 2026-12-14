@@ -42,6 +42,7 @@ export const About = () => {
                   images={about.images}
                   label={about.title}
                   flush
+                  fullscreen={false}
                 />
               </div>
             )}
