@@ -33,6 +33,7 @@ export const Navbar = ({ menuOpen, setMenuOpen }) => {
           <div className="flex items-center gap-1">
             <div className="hidden md:flex items-center space-x-8 mr-2">
               <NavLinks
+                wipe
                 className="min-h-11 inline-flex items-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 rounded"
                 itemClassName="py-2"
               />

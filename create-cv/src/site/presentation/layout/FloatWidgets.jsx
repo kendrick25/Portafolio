@@ -24,8 +24,11 @@ export function ScrollProgress() {
     >
       <div
         ref={fillRef}
-        className="h-full w-full origin-left scale-x-0 will-change-transform"
+        // Escala inicial inline: la clase `scale-x-0` de Tailwind 4 usa la propiedad
+        // `scale`, que se multiplica con este `transform` y dejaba la barra a 0
+        className="h-full w-full origin-left will-change-transform"
         style={{
+          transform: "scaleX(0)",
           background: `linear-gradient(90deg, ${w.progressFrom}, ${w.progressTo})`,
         }}
       />
