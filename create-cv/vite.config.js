@@ -11,13 +11,15 @@ import {
   buildSitemap,
 } from "./src/cms/infrastructure/seo.js";
 import { handleContact } from "./worker/contact.js";
-import { IMAGE_EXTENSIONS, VIDEO_EXTENSIONS } from "./src/shared/application/media.js";
+import { DOCUMENT_EXTENSIONS, IMAGE_EXTENSIONS, VIDEO_EXTENSIONS } from "./src/shared/application/media.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const contentFile = path.join(__dirname, "src", "cms", "infrastructure", "siteContent.json");
 const publicImages = path.join(__dirname, "public", "images");
-/** Imágenes y vídeos de la biblioteca (public/images, aunque se llame así) */
-const ALLOWED_EXT = new Set([...IMAGE_EXTENSIONS, ...VIDEO_EXTENSIONS].map((e) => `.${e}`));
+/** Imágenes, vídeos y PDF de la biblioteca (public/images, aunque se llame así) */
+const ALLOWED_EXT = new Set(
+  [...IMAGE_EXTENSIONS, ...VIDEO_EXTENSIONS, ...DOCUMENT_EXTENSIONS].map((e) => `.${e}`)
+);
 
 const MAX_BODY_BYTES = 15 * 1024 * 1024;
 /** Cloudflare (Workers static assets) no sirve archivos de más de 25 MiB */

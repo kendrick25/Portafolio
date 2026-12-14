@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   Check,
   ClipboardPaste,
+  FileText,
   Film,
   Globe,
   Image as ImageIcon,
@@ -15,7 +16,7 @@ import {
 import { adminFetch } from "../infrastructure/adminApi";
 import { useContent } from "../application";
 import { knownAlt } from "../domain/mediaLibrary";
-import { isVideoSrc } from "../../shared/application/media";
+import { isDocumentSrc, isVideoSrc } from "../../shared/application/media";
 import { useBodyScrollLock } from "../../shared/presentation/hooks/scroll";
 import { handleTablistKeyDown, useModalFocus } from "../../shared/presentation/hooks/focus";
 
@@ -23,12 +24,21 @@ import { handleTablistKeyDown, useModalFocus } from "../../shared/presentation/h
 const MAX_UPLOAD_MB = 25;
 
 /**
- * Qué admite cada selector: "media" (imágenes y vídeos) o "image" (favicon…).
+ * Qué admite cada selector: "media" (imágenes y vídeos), "image" (favicon…)
+ * o "document" (PDF o imagen: el CV).
  * `noun` se usa en los textos de la interfaz.
  */
 const KINDS = {
   media: { accept: "image/*,video/*", prefixes: ["image/", "video/"], noun: "imagen o vídeo", formats: "PNG, JPG, WEBP, GIF, SVG, MP4, WEBM, MOV" },
   image: { accept: "image/*", prefixes: ["image/"], noun: "imagen", formats: "PNG, JPG, WEBP, GIF, SVG" },
+  document: { accept: "application/pdf,image/*", prefixes: ["application/pdf", "image/"], noun: "PDF o imagen", formats: "PDF, PNG, JPG, WEBP" },
+};
+
+/** Qué archivos de la biblioteca se ofrecen en cada selector */
+const FITS_KIND = {
+  media: (src) => !isDocumentSrc(src),
+  image: (src) => !isDocumentSrc(src) && !isVideoSrc(src),
+  document: (src) => !isVideoSrc(src),
 };
 
 const EXT_BY_TYPE = {
@@ -42,6 +52,7 @@ const EXT_BY_TYPE = {
   "video/webm": ".webm",
   "video/quicktime": ".mov",
   "video/ogg": ".ogv",
+  "application/pdf": ".pdf",
 };
 
 const accepts = (kind, file) => KINDS[kind].prefixes.some((p) => file?.type?.startsWith(p));
@@ -79,6 +90,7 @@ export function MediaThumb({ src, alt = "", className = "", start = 0 }) {
   const status = load.src === src ? load.status : "loading";
   const setStatus = (next) => setLoad({ src, status: next });
   const video = isVideoSrc(src);
+  const doc = isDocumentSrc(src);
   const mediaCls = `absolute inset-0 w-full h-full object-cover m-0 p-0 border-0 block transition-transform duration-300 ${
     status === "ok" ? "group-hover:scale-105" : "invisible"
   }`;
@@ -87,7 +99,14 @@ export function MediaThumb({ src, alt = "", className = "", start = 0 }) {
     <span
       className={`relative block overflow-hidden bg-black m-0 p-0 ${className}`}
     >
-      {status === "error" || !src ? (
+      {doc ? (
+        <span className="absolute inset-0 grid place-items-center bg-zinc-900 text-red-300">
+          <span className="flex flex-col items-center gap-1">
+            <FileText className="size-8" aria-hidden="true" />
+            <span className="font-mono text-[10px] font-bold text-gray-400">PDF</span>
+          </span>
+        </span>
+      ) : status === "error" || !src ? (
         <span className="absolute inset-0 grid place-items-center text-gray-500">
           <ImageOff className="size-8 opacity-50" aria-hidden="true" />
         </span>
@@ -119,7 +138,7 @@ export function MediaThumb({ src, alt = "", className = "", start = 0 }) {
           <span className="sr-only">Vídeo</span>
         </span>
       ) : null}
-      {status === "loading" && src && (
+      {status === "loading" && src && !doc && (
         <span className="absolute inset-0 grid place-items-center">
           <Loader2 className="size-5 animate-spin text-gray-400" aria-hidden="true" />
         </span>
@@ -245,7 +264,7 @@ export function MediaPicker({
 
   const visibleAssets = assets.filter((src) => {
     const video = isVideoSrc(src);
-    if (kind === "image" && video) return false;
+    if (!FITS_KIND[kind](src)) return false;
     if (typeFilter === "image") return !video;
     if (typeFilter === "video") return video;
     return true;

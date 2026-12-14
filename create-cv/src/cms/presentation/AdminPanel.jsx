@@ -362,16 +362,40 @@ export function AdminPanel({ onClose }) {
                       value={item.href}
                       onChange={(v) => patch({ ...item, href: v })}
                     />
-                    <ColorField
-                      label="Color"
-                      value={item.color || theme.nav.base}
-                      onChange={(v) => patch({ ...item, color: v })}
-                    />
-                    <ColorField
-                      label="Color hover (con alfa)"
-                      value={item.hoverColor || item.color || theme.nav.base}
-                      onChange={(v) => patch({ ...item, hoverColor: v })}
-                    />
+                    <label className="flex cursor-pointer items-start gap-2 text-xs text-gray-300">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(item.button)}
+                        onChange={(e) => patch({ ...item, button: e.target.checked })}
+                        className="mt-0.5 size-3.5 shrink-0 accent-cyan-400"
+                      />
+                      <span>
+                        Mostrar como botón
+                        <span className="block text-[11px] text-gray-500">
+                          Mismo estilo que los botones del hero (colores: Tema → Inicio → CTA2).
+                        </span>
+                      </span>
+                    </label>
+                    {item.button ? (
+                      <IconPicker
+                        label="Icono del botón"
+                        value={item.icon || ""}
+                        onChange={(v) => patch({ ...item, icon: v })}
+                      />
+                    ) : (
+                      <>
+                        <ColorField
+                          label="Color"
+                          value={item.color || theme.nav.base}
+                          onChange={(v) => patch({ ...item, color: v })}
+                        />
+                        <ColorField
+                          label="Color hover (con alfa)"
+                          value={item.hoverColor || item.color || theme.nav.base}
+                          onChange={(v) => patch({ ...item, hoverColor: v })}
+                        />
+                      </>
+                    )}
                   </div>
                 )}
               />

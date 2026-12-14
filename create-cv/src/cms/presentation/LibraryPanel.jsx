@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   ExternalLink,
+  FileText,
   FolderOpen,
   Image as ImageIcon,
   Loader2,
@@ -29,7 +30,7 @@ import {
 import { MediaPicker, MediaThumb } from "./MediaPicker";
 import { AdminSection } from "./fields";
 import { inputCls } from "../../shared/presentation/ui/formStyles";
-import { isVideoSrc } from "../../shared/application/media";
+import { isDocumentSrc, isVideoSrc } from "../../shared/application/media";
 
 const FILTERS = [
   { id: "all", label: "Todas" },
@@ -142,7 +143,19 @@ function FileDetail({ file, refs, content, updateContent, commitContent, onRenam
   return (
     <AdminSection title="Detalle">
       <div className="overflow-hidden rounded-lg border border-white/10 bg-[repeating-conic-gradient(#1f1f23_0_25%,#16161a_0_50%)] bg-[length:16px_16px]">
-        {isVideoSrc(file.src) ? (
+        {isDocumentSrc(file.src) ? (
+          <a
+            href={file.src}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex flex-col items-center gap-2 py-8 text-sm text-gray-200 hover:text-cyan-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
+          >
+            <FileText aria-hidden="true" className="size-12 text-red-300" />
+            <span className="inline-flex items-center gap-1">
+              Abrir PDF <ExternalLink aria-hidden="true" className="size-3.5" />
+            </span>
+          </a>
+        ) : isVideoSrc(file.src) ? (
           <video
             key={file.src}
             src={file.src}

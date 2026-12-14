@@ -1,8 +1,9 @@
-import { ArrowRight, Mail } from "lucide-react";
+import { ArrowRight, Download } from "lucide-react";
 import { RevealOnScroll } from "../../../shared/presentation/ui/RevealOnScroll";
 import { getIcon } from "../../../shared/presentation/icons/IconRegistry";
 import { useContent } from "../../../cms/application";
-import { glowShadow } from "../../../shared/application/theme/styleHelpers";
+import { CtaLink } from "../molecules/CtaLink";
+import { downloadLinkProps } from "../../domain/links";
 import { InkReveal } from "../../../shared/presentation/ui/InkReveal";
 import { CONTAINER } from "../../../shared/presentation/ui/layout";
 import { clampNumber } from "../../../shared/application/number";
@@ -51,24 +52,6 @@ const HeroInkLayer = ({ image, options = {}, brand, colors }) => {
   );
 };
 
-/** CTA del hero: colores normal/hover del tema (panel local → Tema → Inicio) vía variables CSS */
-const CtaLink = ({ href, tokens, children }) => (
-  <a
-    href={href}
-    className="relative inline-flex min-h-11 items-center gap-2 overflow-hidden rounded border px-6 py-3 font-medium transition-[transform,box-shadow,background-color,color] duration-150 [background-color:var(--cta-bg)] [color:var(--cta-text)] hover:-translate-y-0.5 hover:[background-color:var(--cta-hbg)] hover:[color:var(--cta-htext)] hover:[box-shadow:var(--cta-glow)] focus-visible:[background-color:var(--cta-hbg)] focus-visible:[color:var(--cta-htext)] focus-visible:outline-2 focus-visible:outline-offset-2 active:translate-y-0"
-    style={{
-      "--cta-bg": tokens.bg,
-      "--cta-text": tokens.text,
-      "--cta-hbg": tokens.hoverBg,
-      "--cta-htext": tokens.hoverText || tokens.text,
-      "--cta-glow": glowShadow(tokens.bg).boxShadow,
-      borderColor: tokens.border,
-    }}
-  >
-    {children}
-  </a>
-);
-
 export const Home = () => {
   const { content, theme } = useContent();
   const home = content.home;
@@ -76,6 +59,7 @@ export const Home = () => {
   const PrimaryIcon = getIcon(home.ctaPrimary.icon);
   const PrimaryEnd = getIcon(home.ctaPrimary.endIcon);
   const SecondaryIcon = getIcon(home.ctaSecondary.icon);
+  const cvHref = home.ctaSecondary.href?.trim();
 
   return (
     <section
@@ -163,14 +147,17 @@ export const Home = () => {
               )}
             </CtaLink>
 
-            <CtaLink href={home.ctaSecondary.href} tokens={t.ctaSecondary}>
-              {SecondaryIcon ? (
-                <SecondaryIcon aria-hidden="true" className="size-5" />
-              ) : (
-                <Mail aria-hidden="true" className="size-5" />
-              )}
-              {home.ctaSecondary.label}
-            </CtaLink>
+            {/* Descargar CV: sin archivo ni enlace elegido en el panel no se muestra */}
+            {cvHref ? (
+              <CtaLink {...downloadLinkProps(cvHref)} tokens={t.ctaSecondary}>
+                {SecondaryIcon ? (
+                  <SecondaryIcon aria-hidden="true" className="size-5" />
+                ) : (
+                  <Download aria-hidden="true" className="size-5" />
+                )}
+                {home.ctaSecondary.label}
+              </CtaLink>
+            ) : null}
           </div>
         </div>
       </RevealOnScroll>

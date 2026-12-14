@@ -54,6 +54,9 @@ export const defaultContent = {
       label: "Contáctame",
       color: "#d1d5db",
       hoverColor: "#22c55e",
+      /** Botón con el estilo de los CTA del hero */
+      button: true,
+      icon: "Mail",
     },
   ],
   loading: {
@@ -71,10 +74,11 @@ export const defaultContent = {
       icon: "FolderOpen",
       endIcon: "ArrowRight",
     },
+    /** Botón «Descargar CV»: `href` = PDF/imagen de la biblioteca o URL; vacío = oculto */
     ctaSecondary: {
-      label: "Contáctame",
-      href: "#contact",
-      icon: "Mail",
+      label: "Descargar CV",
+      href: "",
+      icon: "Download",
     },
     /** Fondo del hero que se revela a tinta con el cursor */
     inkReveal: {

@@ -5,13 +5,19 @@ import { clampNumber } from "./number";
 
 export const IMAGE_EXTENSIONS = ["png", "jpg", "jpeg", "webp", "gif", "svg", "avif"];
 export const VIDEO_EXTENSIONS = ["mp4", "webm", "mov", "m4v", "ogv"];
+/** Documentos descargables (p. ej. el CV del hero) */
+export const DOCUMENT_EXTENSIONS = ["pdf"];
 
 const extRe = (list) => new RegExp(`\\.(${list.join("|")})([?#].*)?$`, "i");
 const VIDEO_RE = extRe(VIDEO_EXTENSIONS);
-export const MEDIA_RE = extRe([...IMAGE_EXTENSIONS, ...VIDEO_EXTENSIONS]);
+const DOCUMENT_RE = extRe(DOCUMENT_EXTENSIONS);
+export const MEDIA_RE = extRe([...IMAGE_EXTENSIONS, ...VIDEO_EXTENSIONS, ...DOCUMENT_EXTENSIONS]);
 
 /** ¿La ruta o URL apunta a un vídeo? (por la extensión) */
 export const isVideoSrc = (src) => typeof src === "string" && VIDEO_RE.test(src);
+
+/** ¿La ruta o URL apunta a un documento (PDF)? */
+export const isDocumentSrc = (src) => typeof src === "string" && DOCUMENT_RE.test(src);
 
 /**
  * Reproducción por defecto: como un GIF (silenciado, automático y en bucle, sin controles).

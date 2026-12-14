@@ -38,6 +38,7 @@ export const MobileMenu = ({ menuOpen, setMenuOpen }) => {
 
       <NavLinks
         onNavigate={close}
+        buttonSize="lg"
         className="text-2xl font-semibold my-4 min-h-11 inline-flex items-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 rounded"
         getStaggerClass={() =>
           `transform transition-[transform,opacity] duration-300 ${

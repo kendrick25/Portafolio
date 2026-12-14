@@ -7,7 +7,7 @@ import { MediaField } from "./MediaField";
 const GROUPS = [
   { id: "textos", label: "Textos" },
   { id: "ctaPrimary", label: "CTA primario" },
-  { id: "ctaSecondary", label: "CTA secundario" },
+  { id: "ctaSecondary", label: "Botón CV" },
   { id: "images", label: "Fondo" },
 ];
 
@@ -80,11 +80,18 @@ function GroupFields({ id, content, set }) {
             value={home.ctaSecondary.label}
             onChange={(v) => set(["home", "ctaSecondary", "label"], v)}
           />
-          <Field
-            label="Href"
-            value={home.ctaSecondary.href}
+          <MediaField
+            label="CV (archivo o enlace)"
+            kind="document"
+            folder="cv"
+            placeholder="/images/cv/mi-cv.pdf o https://…"
+            value={home.ctaSecondary.href || ""}
             onChange={(v) => set(["home", "ctaSecondary", "href"], v)}
           />
+          <p className="text-xs text-gray-500">
+            Un archivo propio se descarga al pulsar el botón; un enlace externo (Drive, LinkedIn…)
+            se abre en otra pestaña. Sin CV, el botón no se muestra.
+          </p>
           <IconPicker
             label="Icono"
             value={home.ctaSecondary.icon}
