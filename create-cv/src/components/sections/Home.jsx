@@ -2,13 +2,11 @@ import { ArrowRight, Mail } from "lucide-react";
 import { RevealOnScroll } from "../RevealOnScroll";
 import { getIcon } from "../../content/IconRegistry";
 import { useContent } from "../../content/ContentContext";
-import { resolveTheme } from "../../content/theme";
 import { glowShadow } from "../../content/styleHelpers";
 
 export const Home = () => {
-  const { content } = useContent();
+  const { content, theme } = useContent();
   const home = content.home;
-  const theme = resolveTheme(content);
   const t = theme.home;
   const PrimaryIcon = getIcon(home.ctaPrimary.icon);
   const PrimaryEnd = getIcon(home.ctaPrimary.endIcon);

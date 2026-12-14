@@ -2,12 +2,10 @@ import { RevealOnScroll } from "../RevealOnScroll";
 import { SectionTitle } from "../ui/SectionTitle";
 import { ProjectCard } from "../molecules/ProjectCard";
 import { useContent } from "../../content/ContentContext";
-import { resolveTheme } from "../../content/theme";
 
 export const Projects = () => {
-  const { content } = useContent();
+  const { content, theme } = useContent();
   const projects = content.projects;
-  const theme = resolveTheme(content);
 
   return (
     <section

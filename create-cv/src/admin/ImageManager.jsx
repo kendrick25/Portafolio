@@ -10,9 +10,8 @@ import {
   Upload,
 } from "lucide-react";
 import { MediaPicker, MediaThumb } from "./MediaPicker";
+import { inputCls } from "./fields";
 
-const inputCls =
-  "w-full bg-white/5 border border-white/10 rounded px-3 py-2 text-sm text-white placeholder:text-gray-500 focus:outline-none focus:border-blue-500/50 focus-visible:ring-2 focus-visible:ring-blue-500/40";
 
 const ACTION_BTN =
   "grid place-items-center size-6 rounded-full bg-black/80 border border-white/15 text-white shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-cyan-400 disabled:opacity-30 disabled:cursor-not-allowed";

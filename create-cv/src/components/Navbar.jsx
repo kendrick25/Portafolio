@@ -2,13 +2,11 @@ import { useEffect } from "react";
 import { Menu, Moon, Sun } from "lucide-react";
 import { NavLinks } from "./molecules/NavLinks";
 import { useContent } from "../content/ContentContext";
-import { resolveTheme } from "../content/theme";
 import { goHome } from "../utils/navigate";
 
 export const Navbar = ({ menuOpen, setMenuOpen }) => {
-  const { content, colorMode, toggleColorMode } = useContent();
+  const { content, colorMode, toggleColorMode, theme } = useContent();
   const brand = content.brand;
-  const theme = resolveTheme(content);
   const b = theme.brand;
 
   useEffect(() => {

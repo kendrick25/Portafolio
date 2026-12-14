@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useContent } from "../content/ContentContext";
-import { resolveTheme } from "../content/theme";
 
 const styleSegments = (text, theme) => {
   const segments = [];
@@ -52,8 +51,7 @@ const styleSegments = (text, theme) => {
 };
 
 export const LoadingScreen = ({ onComplete }) => {
-  const { content } = useContent();
-  const theme = resolveTheme(content);
+  const { content, theme } = useContent();
   const fullText = content.loading?.fullText || "<MailTo.Code/>";
   const [text, setText] = useState("");
   const [progress, setProgress] = useState(0);

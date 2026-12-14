@@ -2,9 +2,8 @@
 import { useState } from "react";
 import { Image as ImageIcon, Trash2, Upload } from "lucide-react";
 import { MediaPicker, MediaThumb } from "./MediaPicker";
+import { inputCls } from "./fields";
 
-const inputCls =
-  "w-full bg-white/5 border border-white/10 rounded px-3 py-2 text-sm text-white placeholder:text-gray-500 focus:outline-none focus:border-blue-500/50 focus-visible:ring-2 focus-visible:ring-blue-500/40";
 
 export function FaviconField({ label = "Icono de pestaña (favicon)", value = "", onChange }) {
   const [pickerOpen, setPickerOpen] = useState(false);

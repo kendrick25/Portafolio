@@ -1,9 +1,8 @@
 import { ExternalLink } from "lucide-react";
 import { ImageGallery } from "../ui/ImageGallery";
-import { SkillBadge } from "../ui/SkillBadge";
+import { SkillBadgeList } from "../ui/SkillBadge";
 import { getIcon } from "../../content/IconRegistry";
 import { useContent } from "../../content/ContentContext";
-import { resolveTheme } from "../../content/theme";
 
 export const CertificateCard = ({
   title,
@@ -14,8 +13,7 @@ export const CertificateCard = ({
   href,
   icon = "Award",
 }) => {
-  const { content } = useContent();
-  const theme = resolveTheme(content);
+  const { theme } = useContent();
   const t = theme.certificates;
   const isExternal = Boolean(href && href.startsWith("http"));
   const CardIcon = getIcon(icon);
@@ -63,18 +61,7 @@ export const CertificateCard = ({
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-2 mt-3 mb-4">
-          {techs.map((tech, i) => {
-            const t =
-              typeof tech === "string" ? { name: tech, icon: "" } : tech;
-            const key = t.name || i;
-            return (
-              <SkillBadge key={key} tone="green" theme={theme} tech={tech}>
-                {t.name}
-              </SkillBadge>
-            );
-          })}
-        </div>
+        <SkillBadgeList techs={techs} tone="green" theme={theme} className="flex flex-wrap gap-2 mt-3 mb-4" />
 
         <div className="flex justify-end mt-auto">
           {href ? (

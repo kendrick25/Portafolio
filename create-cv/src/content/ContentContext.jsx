@@ -9,6 +9,8 @@ import {
 import defaultContent from "./defaultContent";
 import siteContent from "./siteContent.json";
 import { adminFetch } from "../utils/adminApi";
+import { deepMerge } from "../utils/object";
+import { resolveTheme } from "./theme";
 
 const ContentContext = createContext(null);
 const DRAFT_KEY = "portafolio-content-draft-v2";
@@ -59,19 +61,6 @@ function writeDraft(content) {
   } catch {
     /* quota */
   }
-}
-
-function deepMerge(base, patch) {
-  if (Array.isArray(base) && Array.isArray(patch)) return patch;
-  if (base && patch && typeof base === "object" && typeof patch === "object") {
-    const out = { ...base };
-    for (const key of Object.keys(patch)) {
-      out[key] =
-        key in base ? deepMerge(base[key], patch[key]) : patch[key];
-    }
-    return out;
-  }
-  return patch === undefined ? base : patch;
 }
 
 function stripInicioNav(nav) {
@@ -162,6 +151,11 @@ export function ContentProvider({ children }) {
   }, []);
 
   const colorMode = content.colorMode === "light" ? "light" : "dark";
+  /** Tema resuelto una sola vez por cambio (antes: deepMerge + clone en ~20 componentes por render) */
+  const theme = useMemo(
+    () => resolveTheme(content.theme, colorMode),
+    [content.theme, colorMode]
+  );
 
   const saveToDisk = useCallback(async () => {
     setStatus("saving");
@@ -216,6 +210,7 @@ export function ContentProvider({ children }) {
   const value = useMemo(
     () => ({
       content,
+      theme,
       colorMode,
       setColorMode,
       toggleColorMode,
@@ -229,6 +224,7 @@ export function ContentProvider({ children }) {
     }),
     [
       content,
+      theme,
       colorMode,
       setColorMode,
       toggleColorMode,

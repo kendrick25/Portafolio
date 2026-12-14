@@ -1,24 +1,12 @@
 import { defaultTheme } from "./defaultTheme";
+import { withAlpha } from "./colorUtils";
+import { deepMerge } from "../utils/object";
 
 /**
- * Fusión defensiva + modo claro/oscuro.
- * Acepta el tema completo (content.theme) o el objeto content
- * ({ theme, colorMode }) para que resolveTheme(content) funcione en todos lados.
+ * Fusión defensiva sobre defaultTheme + modo claro/oscuro.
+ * Se resuelve una vez en ContentProvider y se consume con useContent().theme.
  */
-export function resolveTheme(themeOrContent, maybeMode) {
-  let raw = themeOrContent;
-  let mode = maybeMode;
-
-  if (
-    themeOrContent &&
-    typeof themeOrContent === "object" &&
-    themeOrContent.theme &&
-    "colorMode" in themeOrContent
-  ) {
-    raw = themeOrContent.theme;
-    mode = themeOrContent.colorMode;
-  }
-
+export function resolveTheme(raw, mode) {
   const normalizedMode = mode === "light" ? "light" : "dark";
   const base =
     !raw || typeof raw !== "object"
@@ -41,25 +29,6 @@ export function toLightTheme(dark) {
   const progressTo = d.widget.progressTo;
   const sectionTo = d.sectionTitle.to;
   const sectionFrom = d.sectionTitle.from;
-
-  const rgba = (hex, a) => {
-    if (!hex) return `rgba(15, 23, 42, ${a})`;
-    if (hex.startsWith("rgba") || hex.startsWith("rgb")) return hex;
-    const h = hex.replace("#", "");
-    const full =
-      h.length === 3
-        ? h
-            .split("")
-            .map((c) => c + c)
-            .join("")
-        : h.slice(0, 6);
-    const n = parseInt(full, 16);
-    if (Number.isNaN(n)) return `rgba(15, 23, 42, ${a})`;
-    const r = (n >> 16) & 255;
-    const g = (n >> 8) & 255;
-    const b = n & 255;
-    return `rgba(${r}, ${g}, ${b}, ${a})`;
-  };
 
   return {
     ...d,
@@ -111,21 +80,21 @@ export function toLightTheme(dark) {
     },
     badge: {
       blue: {
-        bg: rgba(mid, 0.12),
+        bg: withAlpha(mid, 0.12),
         text: mid,
-        hoverBg: rgba(mid, 0.2),
+        hoverBg: withAlpha(mid, 0.2),
       },
       green: {
-        bg: rgba(soft, 0.12),
+        bg: withAlpha(soft, 0.12),
         text: soft,
-        hoverBg: rgba(soft, 0.2),
+        hoverBg: withAlpha(soft, 0.2),
       },
     },
     projects: {
       ...d.projects,
       cardBorder: "rgba(15, 23, 42, 0.08)",
       cardBg: "rgba(255, 255, 255, 0.85)",
-      hoverBorder: rgba(mid, 0.4),
+      hoverBorder: withAlpha(mid, 0.4),
       title: "#0f172a",
       body: "#475569",
       link: "#64748b",
@@ -135,8 +104,8 @@ export function toLightTheme(dark) {
       ...d.certificates,
       cardBorder: "rgba(15, 23, 42, 0.08)",
       cardBg: "rgba(255, 255, 255, 0.85)",
-      hoverBorder: rgba(cert, 0.45),
-      iconBg: rgba(cert, 0.14),
+      hoverBorder: withAlpha(cert, 0.45),
+      iconBg: withAlpha(cert, 0.14),
       icon: cert,
       title: "#0f172a",
       body: "#475569",
@@ -149,8 +118,8 @@ export function toLightTheme(dark) {
       inputBorder: "rgba(15, 23, 42, 0.12)",
       inputText: "#0f172a",
       placeholder: "#94a3b8",
-      focusBorder: rgba(mid, 0.55),
-      focusRing: rgba(mid, 0.35),
+      focusBorder: withAlpha(mid, 0.55),
+      focusRing: withAlpha(mid, 0.35),
       icon: "#64748b",
       buttonBg: mid,
       buttonText: "#ffffff",
@@ -170,8 +139,8 @@ export function toLightTheme(dark) {
       socialBorder: "rgba(15, 23, 42, 0.12)",
       socialText: "#334155",
       socialHover: "#0f172a",
-      socialHoverBorder: rgba(mid, 0.45),
-      socialHoverBg: rgba(mid, 0.1),
+      socialHoverBorder: withAlpha(mid, 0.45),
+      socialHoverBg: withAlpha(mid, 0.1),
     },
     loading: {
       ...d.loading,
@@ -192,16 +161,4 @@ export function toLightTheme(dark) {
       dotIdle: "rgba(15, 23, 42, 0.25)",
     },
   };
-}
-
-function deepMerge(base, patch) {
-  if (Array.isArray(base) && Array.isArray(patch)) return patch;
-  if (base && patch && typeof base === "object" && typeof patch === "object") {
-    const out = { ...base };
-    for (const key of Object.keys(patch)) {
-      out[key] = key in base ? deepMerge(base[key], patch[key]) : patch[key];
-    }
-    return out;
-  }
-  return patch === undefined ? base : patch;
 }

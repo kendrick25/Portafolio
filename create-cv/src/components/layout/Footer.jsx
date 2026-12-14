@@ -1,16 +1,14 @@
 import { useState } from "react";
 import { getIcon } from "../../content/IconRegistry";
 import { useContent } from "../../content/ContentContext";
-import { resolveTheme } from "../../content/theme";
 import { LegalModal } from "../ui/LegalModal";
 import { goHome } from "../../utils/navigate";
 
 export const Footer = () => {
-  const { content } = useContent();
+  const { content, theme } = useContent();
   const footer = content.footer;
   const brand = content.brand;
   const legal = content.legal || {};
-  const theme = resolveTheme(content);
   const t = theme.footer;
   const b = theme.brand;
 

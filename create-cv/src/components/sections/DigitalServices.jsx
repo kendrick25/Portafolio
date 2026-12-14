@@ -6,7 +6,6 @@ import { SectionTitle } from "../ui/SectionTitle";
 import { MasterDetailList } from "../../admin/MasterDetailList";
 import { getIcon } from "../../content/IconRegistry";
 import { useContent } from "../../content/ContentContext";
-import { resolveTheme } from "../../content/theme";
 import { withAlpha } from "../../content/colorUtils";
 import { SERVICE_INFO_GROUPS } from "../../content/servicesInfo";
 
@@ -39,7 +38,7 @@ function PlanCard({ plan, theme }) {
       style={{
         borderColor: featured ? accent : theme.projects.cardBorder,
         backgroundColor: theme.projects.cardBg,
-        boxShadow: featured ? `0 0 0 1px ${accent}, 0 8px 28px ${accent}22` : undefined,
+        boxShadow: featured ? `0 0 0 1px ${accent}, 0 8px 28px ${withAlpha(accent, 0.13)}` : undefined,
       }}
     >
       {featured && (
@@ -160,11 +159,11 @@ function ServiceDetail({ section, theme }) {
           <span
             className="size-9 rounded-lg grid place-items-center shrink-0 mt-0.5"
             style={{
-              backgroundColor: `${theme.sectionTitle.to}22`,
+              backgroundColor: withAlpha(theme.sectionTitle.to, 0.13),
               color: theme.sectionTitle.to,
             }}
           >
-            <Icon aria-hidden="true" className="size-4.5 size-5" />
+            <Icon aria-hidden="true" className="size-5" />
           </span>
         ) : null}
         <div>
@@ -415,8 +414,7 @@ function InfoGroups({ s, theme }) {
 }
 
 export const DigitalServices = () => {
-  const { content } = useContent();
-  const theme = resolveTheme(content);
+  const { content, theme } = useContent();
   const s = content.services;
   const sections = s?.sections || [];
   const [activeId, setActiveId] = useState(sections[0]?.id || "consultoria");

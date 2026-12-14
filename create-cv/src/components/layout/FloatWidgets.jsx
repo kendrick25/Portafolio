@@ -2,12 +2,11 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUp } from "lucide-react";
 import { useContent } from "../../content/ContentContext";
-import { resolveTheme } from "../../content/theme";
+import { withAlpha } from "../../content/colorUtils";
 
 /** Barra fina de progreso de scroll en el borde superior del header (continua, sin transition). */
 export function ScrollProgress() {
-  const { content } = useContent();
-  const theme = resolveTheme(content);
+  const { theme } = useContent();
   const w = theme.widget;
   const fillRef = useRef(null);
 
@@ -58,8 +57,7 @@ export function ScrollProgress() {
  * botón volver arriba con anillo de progreso circular.
  */
 export function RightWidget() {
-  const { content } = useContent();
-  const theme = resolveTheme(content);
+  const { content, theme } = useContent();
   const items = (content.nav || []).filter((n) => n?.href?.startsWith("#"));
   const [activeId, setActiveId] = useState(items[0]?.href || "");
   const [scrolling, setScrolling] = useState(false);
@@ -154,7 +152,7 @@ export function RightWidget() {
                 borderColor: accent,
                 backgroundColor: isActive ? accent : "transparent",
                 boxShadow: isActive
-                  ? `0 0 0 3px ${accent}44`
+                  ? `0 0 0 3px ${withAlpha(accent, 0.27)}`
                   : "none",
               }}
             />

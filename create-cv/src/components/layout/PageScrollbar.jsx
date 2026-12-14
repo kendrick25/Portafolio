@@ -2,11 +2,9 @@
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useContent } from "../../content/ContentContext";
-import { resolveTheme } from "../../content/theme";
 
 export function PageScrollbar() {
-  const { content } = useContent();
-  const theme = resolveTheme(content);
+  const { theme } = useContent();
   const w = theme.widget;
   const thumbRef = useRef(null);
   const trackRef = useRef(null);

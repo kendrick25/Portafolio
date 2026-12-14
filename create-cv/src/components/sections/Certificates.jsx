@@ -4,12 +4,10 @@ import { RevealOnScroll } from "../RevealOnScroll";
 import { SectionTitle } from "../ui/SectionTitle";
 import { CertificateCard } from "../molecules/CertificateCard";
 import { useContent } from "../../content/ContentContext";
-import { resolveTheme } from "../../content/theme";
 
 export const Certificates = () => {
-  const { content } = useContent();
+  const { content, theme } = useContent();
   const certs = content.certificates;
-  const theme = resolveTheme(content);
   const trackRef = useRef(null);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(true);

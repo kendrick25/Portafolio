@@ -1,11 +1,9 @@
 import { X } from "lucide-react";
 import { NavLinks } from "./molecules/NavLinks";
 import { useContent } from "../content/ContentContext";
-import { resolveTheme } from "../content/theme";
 
 export const MobileMenu = ({ menuOpen, setMenuOpen }) => {
-  const { content } = useContent();
-  const theme = resolveTheme(content);
+  const { theme } = useContent();
   const close = () => setMenuOpen(false);
 
   return (

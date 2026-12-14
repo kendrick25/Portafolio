@@ -1,5 +1,4 @@
 import { useContent } from "../../content/ContentContext";
-import { resolveTheme } from "../../content/theme";
 
 export const NavLinks = ({
   onNavigate,
@@ -7,8 +6,7 @@ export const NavLinks = ({
   itemClassName = "",
   getStaggerClass,
 }) => {
-  const { content, colorMode } = useContent();
-  const theme = resolveTheme(content);
+  const { content, colorMode, theme } = useContent();
   const isLight = colorMode === "light";
 
   // «Inicio» ya se filtra en ContentContext (normalizeNav): la marca lleva al home.

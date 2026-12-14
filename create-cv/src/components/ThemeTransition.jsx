@@ -1,14 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { useContent } from "../content/ContentContext";
-import { resolveTheme } from "../content/theme";
 
 /**
  * Transición de tema claro ↔ oscuro: overlay con barra de progreso
  * (misma estética que LoadingScreen, más corta).
  */
 export function ThemeTransition({ mode }) {
-  const { content } = useContent();
-  const theme = resolveTheme(content);
+  const { theme } = useContent();
   const [progress, setProgress] = useState(0);
   const doneRef = useRef(false);
 

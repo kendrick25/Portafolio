@@ -1,8 +1,7 @@
 import { ArrowRight, ExternalLink } from "lucide-react";
 import { ImageGallery } from "../ui/ImageGallery";
-import { SkillBadge } from "../ui/SkillBadge";
+import { SkillBadgeList } from "../ui/SkillBadge";
 import { useContent } from "../../content/ContentContext";
-import { resolveTheme } from "../../content/theme";
 
 export const ProjectCard = ({
   title,
@@ -12,8 +11,7 @@ export const ProjectCard = ({
   href = "#",
   repo,
 }) => {
-  const { content } = useContent();
-  const theme = resolveTheme(content);
+  const { theme } = useContent();
   const t = theme.projects;
   const isExternal = href.startsWith("http");
 
@@ -48,20 +46,7 @@ export const ProjectCard = ({
         >
           {description}
         </p>
-        <div className="flex flex-wrap gap-2 mb-4">
-          {techs.map((tech, i) => {
-            const t =
-              typeof tech === "string"
-                ? { name: tech, icon: "" }
-                : tech;
-            const key = t.name || i;
-            return (
-              <SkillBadge key={key} theme={theme} tech={tech}>
-                {t.name}
-              </SkillBadge>
-            );
-          })}
-        </div>
+        <SkillBadgeList techs={techs} tone="blue" theme={theme} className="flex flex-wrap gap-2 mb-4" />
         <div className="flex justify-end items-center">
           <a
             href={href}

@@ -2,7 +2,6 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import "./index.css";
 import "./styles/scrollbars.css";
 import { ContentProvider, useContent } from "./content/ContentContext";
-import { resolveTheme } from "./content/theme";
 import { LoadingScreen } from "./components/LoadingScreen";
 import { ThemeTransition } from "./components/ThemeTransition";
 import { Navbar } from "./components/Navbar";
@@ -25,8 +24,7 @@ const AdminLauncher = import.meta.env.DEV
   : null;
 
 function Site() {
-  const { content, colorMode } = useContent();
-  const theme = resolveTheme(content);
+  const { content, colorMode, theme } = useContent();
   const [isLoaded, setIsLoaded] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [themeWipe, setThemeWipe] = useState(false);

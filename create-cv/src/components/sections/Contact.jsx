@@ -5,15 +5,13 @@ import { RevealOnScroll } from "../RevealOnScroll";
 import { SectionTitle } from "../ui/SectionTitle";
 import { getIcon } from "../../content/IconRegistry";
 import { useContent } from "../../content/ContentContext";
-import { resolveTheme } from "../../content/theme";
 import { glowShadow } from "../../content/styleHelpers";
 
 const INITIAL_FORM = { name: "", email: "", message: "" };
 
 export const Contact = () => {
-  const { content } = useContent();
+  const { content, theme } = useContent();
   const contact = content.contact;
-  const theme = resolveTheme(content);
   const t = theme.contact;
   const fields = contact.fields;
   const services = content.services?.contact;
@@ -26,6 +24,7 @@ export const Contact = () => {
   const SidePhoneIcon =
     getIcon(services?.phoneIcon || "MessageCircle") || MessageCircle;
   const SideLocIcon = getIcon(services?.locationIcon || "MapPin") || MapPin;
+  const phoneDigits = services?.phone?.replace(/\D/g, "") || "";
 
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [status, setStatus] = useState("idle");
@@ -263,7 +262,7 @@ export const Contact = () => {
                   {services?.phone && (
                     <li>
                       <a
-                        href={`https://wa.me/${services.phone.replace(/[^\d]/g, "")}`}
+                        href={`https://wa.me/${phoneDigits}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-2 min-h-11"
@@ -274,7 +273,7 @@ export const Contact = () => {
                       </a>
                       <br />
                       <a
-                        href={`tel:${services.phone.replace(/[^\d]/g, "")}`}
+                        href={`tel:${phoneDigits}`}
                         className="inline-flex items-center gap-2 min-h-11"
                         style={{ color: theme.sectionTitle.to }}
                       >

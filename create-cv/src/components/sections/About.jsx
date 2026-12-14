@@ -1,15 +1,13 @@
 import { RevealOnScroll } from "../RevealOnScroll";
 import { SectionTitle } from "../ui/SectionTitle";
-import { SkillBadge } from "../ui/SkillBadge";
+import { SkillBadgeList } from "../ui/SkillBadge";
 import { ImageGallery } from "../ui/ImageGallery";
 import { getIcon } from "../../content/IconRegistry";
 import { useContent } from "../../content/ContentContext";
-import { resolveTheme } from "../../content/theme";
 
 export const About = () => {
-  const { content } = useContent();
+  const { content, theme } = useContent();
   const about = content.about;
-  const theme = resolveTheme(content);
   const t = theme.about;
   const EduIcon = getIcon(about.education.icon);
   const ExpIcon = getIcon(about.experience.icon);
@@ -73,22 +71,7 @@ export const About = () => {
                 ) : null}
                 {about.skills.frontend.label}
               </h3>
-              <div className="flex flex-wrap gap-2">
-                {about.skills.frontend.items.map((tech, i) => {
-                  const t =
-                    typeof tech === "string" ? { name: tech, icon: "" } : tech;
-                  return (
-                    <SkillBadge
-                      key={t.name || i}
-                      tone="blue"
-                      theme={theme}
-                      tech={tech}
-                    >
-                      {t.name}
-                    </SkillBadge>
-                  );
-                })}
-              </div>
+              <SkillBadgeList techs={about.skills.frontend.items} tone="blue" theme={theme} />
             </div>
             <div className={skillCard} style={panelStyle}>
               <h3
@@ -104,22 +87,7 @@ export const About = () => {
                 ) : null}
                 {about.skills.backend.label}
               </h3>
-              <div className="flex flex-wrap gap-2">
-                {about.skills.backend.items.map((tech, i) => {
-                  const t =
-                    typeof tech === "string" ? { name: tech, icon: "" } : tech;
-                  return (
-                    <SkillBadge
-                      key={t.name || i}
-                      tone="blue"
-                      theme={theme}
-                      tech={tech}
-                    >
-                      {t.name}
-                    </SkillBadge>
-                  );
-                })}
-              </div>
+              <SkillBadgeList techs={about.skills.backend.items} tone="blue" theme={theme} />
             </div>
           </div>
 

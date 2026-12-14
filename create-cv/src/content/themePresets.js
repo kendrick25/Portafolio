@@ -3,24 +3,13 @@
  * «Default» = defaultTheme (el actual del sitio).
  */
 import { defaultTheme } from "./defaultTheme";
-
-/** Deep merge defensivo (mismo criterio que theme.js) */
-function merge(base, patch) {
-  if (Array.isArray(base) && Array.isArray(patch)) return patch;
-  if (base && patch && typeof base === "object" && typeof patch === "object") {
-    const out = { ...base };
-    for (const key of Object.keys(patch)) {
-      out[key] = key in base ? merge(base[key], patch[key]) : patch[key];
-    }
-    return out;
-  }
-  return patch === undefined ? base : patch;
-}
+import { withAlpha } from "./colorUtils";
+import { deepMerge } from "../utils/object";
 
 export function applyThemePreset(preset) {
   if (!preset) return structuredClone(defaultTheme);
   const partial = preset.theme || preset;
-  return merge(structuredClone(defaultTheme), partial);
+  return deepMerge(structuredClone(defaultTheme), partial);
 }
 
 /** Acentos compartidos para no repetir toda la estructura en cada preset */
@@ -36,7 +25,6 @@ function accents({
   cta2,
   cta2Border,
   cta2Hover,
-  greetText,
 }) {
   return {
     brand: {
@@ -58,14 +46,14 @@ function accents({
       ctaPrimary: {
         bg: mid,
         text: "#ffffff",
-        border: `${mid}80`,
-        hoverBg: `${mid}1a`,
+        border: withAlpha(mid, 0.5),
+        hoverBg: withAlpha(mid, 0.1),
       },
       ctaSecondary: {
         bg: cta2,
         text: "#ffffff",
-        border: cta2Border || `${cta2}80`,
-        hoverBg: cta2Hover || `${cta2}1a`,
+        border: cta2Border || withAlpha(cta2, 0.5),
+        hoverBg: cta2Hover || withAlpha(cta2, 0.1),
       },
     },
     about: {
@@ -74,31 +62,31 @@ function accents({
     },
     badge: {
       blue: {
-        bg: `${mid}1a`,
+        bg: withAlpha(mid, 0.1),
         text: mid,
-        hoverBg: `${mid}33`,
+        hoverBg: withAlpha(mid, 0.2),
       },
       green: {
-        bg: `${soft}1a`,
+        bg: withAlpha(soft, 0.1),
         text: soft,
-        hoverBg: `${soft}33`,
+        hoverBg: withAlpha(soft, 0.2),
       },
     },
     projects: {
-      hoverBorder: `${mid}4d`,
+      hoverBorder: withAlpha(mid, 0.3),
       link: "#9ca3af",
       linkHover: "#ffffff",
     },
     certificates: {
-      hoverBorder: `${cert}4d`,
-      iconBg: `${cert}1a`,
+      hoverBorder: withAlpha(cert, 0.3),
+      iconBg: withAlpha(cert, 0.1),
       icon: certIcon || cert,
       link: "#9ca3af",
       linkHover: "#ffffff",
     },
     contact: {
-      focusBorder: `${mid}80`,
-      focusRing: `${mid}66`,
+      focusBorder: withAlpha(mid, 0.5),
+      focusRing: withAlpha(mid, 0.4),
       buttonBg: mid,
       success: soft,
       error: "#f87171",
@@ -106,8 +94,8 @@ function accents({
     footer: {
       brandMiddle: mid,
       brandSuffix: soft,
-      socialHoverBorder: `${mid}66`,
-      socialHoverBg: `${mid}1a`,
+      socialHoverBorder: withAlpha(mid, 0.4),
+      socialHoverBg: withAlpha(mid, 0.1),
     },
     loading: {
       accent: mid,
@@ -119,8 +107,6 @@ function accents({
       progressFrom: mid,
       progressTo: widget || bright,
     },
-    // saludo extra si se pasa
-    ...(greetText ? { home: { greetingFrom: greetText } } : {}),
   };
 }
 

@@ -19,7 +19,6 @@ import {
   X,
 } from "lucide-react";
 import { useContent, updatePath } from "../content/ContentContext";
-import { resolveTheme } from "../content/theme";
 import { ColorField } from "./ColorField";
 import { MasterDetailList } from "./MasterDetailList";
 import { ImageManager } from "./ImageManager";
@@ -74,13 +73,13 @@ export function AdminPanel({ onClose }) {
     resetContent,
     status,
     lastSavedAt,
+    theme,
   } = useContent();
   const [tab, setTab] = useState("theme");
   const [expanded, setExpanded] = useState(false);
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
   const fileRef = useRef(null);
-  const theme = resolveTheme(content);
 
   const set = (path, value) =>
     updateContent((prev) => updatePath(prev, path, value));

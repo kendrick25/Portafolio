@@ -34,3 +34,22 @@ export const SkillBadge = ({
     </span>
   );
 };
+
+/** Lista de badges a partir de techs (string | { name, icon }) */
+export const SkillBadgeList = ({
+  techs = [],
+  tone = "blue",
+  theme,
+  className = "flex flex-wrap gap-2",
+}) => (
+  <div className={className}>
+    {techs.map((tech, i) => {
+      const { name } = normalizeTech(tech);
+      return (
+        <SkillBadge key={`${name}-${i}`} tone={tone} theme={theme} tech={tech}>
+          {name}
+        </SkillBadge>
+      );
+    })}
+  </div>
+);

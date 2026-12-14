@@ -10,9 +10,8 @@ import {
   Plus,
   Trash2,
 } from "lucide-react";
+import { inputCls } from "./fields";
 
-const inputCls =
-  "w-full bg-white/5 border border-white/10 rounded px-3 py-2 text-sm text-white placeholder:text-gray-500 focus:outline-none focus:border-blue-500/50 focus-visible:ring-2 focus-visible:ring-blue-500/40";
 
 export function MasterDetailList({
   title = "Elementos",
