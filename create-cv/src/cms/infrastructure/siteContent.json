@@ -697,14 +697,14 @@
       "color": "rgba(209, 213, 219, 0.88)"
     },
     {
-      "href": "#projects",
-      "label": "Proyectos",
-      "hover": "hover:text-blue-500"
-    },
-    {
       "href": "#certificates",
       "label": "Certificados",
       "hover": "hover:text-emerald-500"
+    },
+    {
+      "href": "#projects",
+      "label": "Proyectos",
+      "hover": "hover:text-blue-500"
     },
     {
       "href": "#services",
@@ -715,7 +715,9 @@
     {
       "href": "#contact",
       "label": "Contáctame",
-      "hover": "hover:text-green-500"
+      "hover": "hover:text-green-500",
+      "button": true,
+      "icon": "Mail"
     }
   ],
   "loading": {
@@ -733,14 +735,15 @@
       "endIcon": "ArrowRight"
     },
     "ctaSecondary": {
-      "label": "Contáctame",
-      "href": "#contact",
-      "icon": "Mail"
+      "label": "Descargar CV",
+      "href": "/images/cv/HV---KENDRICK-S--NCHEZ.pdf",
+      "icon": "Download"
     },
     "inkReveal": {
       "enabled": true,
       "layer": "image",
-      "image": "/images/favicon/MAILTOCODE.svg",
+      "image": "/images/hero/imagen.png",
+      "imageOptions": {},
       "brushSize": 50,
       "duration": 500
     }
@@ -748,33 +751,185 @@
   "about": {
     "title": "Acerca de mí",
     "titleIcon": "User",
-    "paragraph": "Disfruto construir interfaces limpias y backend escalable. Me interesa el detalle visual, el rendimiento y que cada proyecto sea fácil de mantener a largo plazo.",
-    "skills": {
-      "frontend": {
+    "paragraph": "Soy un desarrollador al que le gusta crear aplicaciones de escritorio y sitios web limpios y escalables. Mi objetivo es desarrollar soluciones que ofrezcan un rendimiento óptimo y una experiencia de usuario excepcional. A continuación, presento algunos de los conocimientos y habilidades que he adquirido a lo largo de mi trayectoria:",
+    "skills": [
+      {
+        "id": "frontend",
         "label": "Frontend",
+        "icon": "Monitor",
         "items": [
-          "React",
-          "Tailwind",
-          "TypeScript"
+          {
+            "name": "HTML",
+            "icon": "Html"
+          },
+          {
+            "name": "CSS",
+            "icon": "Css"
+          },
+          {
+            "name": "JavaScript",
+            "icon": "Javascript"
+          },
+          {
+            "name": "TypeScript",
+            "icon": "Typescript"
+          },
+          {
+            "name": "React",
+            "icon": "React"
+          },
+          {
+            "name": "Vue",
+            "icon": "Vue"
+          },
+          {
+            "name": "Tailwind",
+            "icon": "Tailwind"
+          }
         ]
       },
-      "backend": {
+      {
+        "id": "backend",
         "label": "Backend",
+        "icon": "Server",
         "items": [
-          "Node.js",
-          "Django",
-          "Python",
-          "MongoDB"
+          {
+            "name": "Node.js",
+            "icon": "Nodejs"
+          },
+          {
+            "name": "Python",
+            "icon": "Python"
+          },
+          {
+            "name": "Django",
+            "icon": "Django"
+          }
+        ]
+      },
+      {
+        "id": "skill-lenguajes",
+        "label": "Lenguajes",
+        "icon": "Braces",
+        "items": [
+          {
+            "name": "Java",
+            "icon": "Java"
+          },
+          {
+            "name": "Kotlin",
+            "icon": "Kotlin"
+          },
+          {
+            "name": "C/C++",
+            "icon": "Cpp"
+          }
+        ]
+      },
+      {
+        "id": "skill-mxn1cjcg",
+        "label": "Bases de datos y nube",
+        "icon": "Database",
+        "items": [
+          {
+            "name": "SQL",
+            "icon": "Sql"
+          },
+          {
+            "name": "MongoDB",
+            "icon": "Mongodb"
+          },
+          {
+            "name": "Firebase",
+            "icon": "Firebase"
+          },
+          {
+            "name": "Cloudflare D1/R2",
+            "icon": "Cloudflare"
+          }
+        ]
+      },
+      {
+        "id": "skill-mxn1c4p5",
+        "label": "Control de versiones y CI/CD",
+        "icon": "GitBranch",
+        "items": [
+          {
+            "name": "Git",
+            "icon": "Git"
+          },
+          {
+            "name": "GitHub Desktop",
+            "icon": "Github"
+          },
+          {
+            "name": "GitKraken",
+            "icon": "Gitkraken"
+          },
+          {
+            "name": "GitHub Actions",
+            "icon": "GithubActions"
+          }
+        ]
+      },
+      {
+        "id": "skill-mxn1aska",
+        "label": "Editores e IDE",
+        "icon": "SquareCode",
+        "items": [
+          {
+            "name": "Visual Studio Code",
+            "icon": "Vscode"
+          },
+          {
+            "name": "Visual Studio",
+            "icon": "VisualStudio"
+          }
+        ]
+      },
+      {
+        "id": "skill-mxn1bgvs",
+        "label": "IA",
+        "icon": "Sparkles",
+        "items": [
+          {
+            "name": "Claude Code",
+            "icon": "Claude"
+          },
+          {
+            "name": "Gemini",
+            "icon": "Gemini"
+          },
+          {
+            "name": "Xiaomi MiMo",
+            "icon": "Xiaomi"
+          }
+        ]
+      },
+      {
+        "id": "skill-mxn1bl82",
+        "label": "Análisis de datos",
+        "icon": "ChartColumn",
+        "items": [
+          {
+            "name": "Power BI",
+            "icon": "PowerBi"
+          }
         ]
       }
-    },
+    ],
     "education": {
       "title": "Educación",
       "icon": "GraduationCap",
       "items": [
         {
-          "strong": "Bachiller especializado",
-          "detail": "Cursowork relevante pendiente"
+          "id": "edu-1797240046464",
+          "strong": "LICENCIATURA EN INGIENERÍA DE SISTEMAS Y COMPUTACIÓN",
+          "detail": "2026 Universidad Tecnológica de Panamá"
+        },
+        {
+          "strong": "BACHILLER INDUSTRIAL EN ELECTRÓNICA",
+          "detail": "2018 Instituto Profesional y Técnico de David"
         }
       ]
     },
@@ -783,9 +938,14 @@
       "icon": "Briefcase",
       "items": [
         {
+          "id": "exp-1797240354257",
+          "heading": "Práctica Profesional",
+          "description": "Practicante de TI en INSLAB, Inspections and Laboratory Services Panamá"
+        },
+        {
           "id": "exp-1",
-          "heading": "Experiencia laboral",
-          "description": "Detalle de puestos pendiente de completar."
+          "heading": "Práctica Profesional",
+          "description": "Realice práctica profesional, instalacion de equipos de seguridad en Genetic Computer."
         }
       ],
       "heading": "Experiencia laboral",
@@ -793,8 +953,8 @@
     },
     "images": [
       {
-        "src": "/images/projects/dfacescan-1/RedZone_2.webp",
-        "alt": "RedZone_2"
+        "src": "/images/projects/Services_v2.mp4",
+        "alt": "Services_v2"
       }
     ]
   },
@@ -809,12 +969,7 @@
         "techs": [
           "Python"
         ],
-        "images": [
-          {
-            "src": "/images/projectsdfacescan-1/RedZone_2.webp",
-            "alt": "RedZone_2"
-          }
-        ],
+        "images": [],
         "href": "https://github.com/kendrick25/dfacescan",
         "repo": true
       },
@@ -861,29 +1016,34 @@
     "items": [
       {
         "id": "cert-placeholder-1",
-        "title": "Certificado pendiente",
-        "issuer": "Emisor por definir",
-        "date": "",
+        "title": "AWS ACADEMY CLOUD FOUNDATIONS",
+        "issuer": "AWS - ACADEMY GRADUATE",
+        "date": "2026-07-13",
         "techs": [
-          "React",
-          "Node.js"
+          {
+            "name": "AWS",
+            "icon": "Aws"
+          }
         ],
         "images": [
           {
             "src": "/images/certificates/AWS_Academy_Graduate___AWS_Academy_Cloud_Foundat.png",
-            "alt": "AWS_Academy_Graduate___AWS_Academy_Cloud_Foundat"
+            "alt": "AWS_Academy_Graduate_AWS_Academy_Cloud_Foundat"
           }
         ],
-        "href": "",
+        "href": "https://www.credly.com/go/4kjmqBre",
         "icon": "Award"
       },
       {
         "id": "cert-placeholder-2",
-        "title": "Certificado pendiente",
-        "issuer": "Emisor por definir",
-        "date": "",
+        "title": "DATA ANALYTICS  ESSENTIALS",
+        "issuer": "CISCO - Networking Academy",
+        "date": "2024-09-21",
         "techs": [
-          "Python"
+          {
+            "name": "CISCO",
+            "icon": "Cisco"
+          }
         ],
         "images": [
           {
@@ -891,36 +1051,101 @@
             "alt": "Data_Analytics_Essentials_Badge20240921-7-zpybtc"
           }
         ],
-        "href": "",
+        "href": "https://www.credly.com/badges/1c62f4cc-9da5-40e5-a670-bb3af69a389b/print",
         "icon": "Award"
       },
       {
         "id": "c-1796101028632",
-        "title": "Certificado pendiente",
-        "issuer": "",
-        "date": "",
-        "techs": [],
-        "images": [],
-        "href": "",
+        "title": "INTRODUCTION TO DATA SCIENCE",
+        "issuer": "CISCO - Networking Academy",
+        "date": "2024-09-01",
+        "techs": [
+          {
+            "name": "CISCO",
+            "icon": "Cisco"
+          }
+        ],
+        "images": [
+          {
+            "src": "/images/certificates/Introduction_to_Data_Science_Badge20240901-7-b6w.png",
+            "alt": "Introduction_to_Data_Science_Badge20240901-7-b6w"
+          }
+        ],
+        "href": "https://www.credly.com/go/5VgbBk0y",
         "icon": "Award"
       },
       {
         "id": "c-1796101030905",
-        "title": "Certificado pendiente",
-        "issuer": "",
-        "date": "",
-        "techs": [],
-        "images": [],
+        "title": "NDG LINUX ESSENTIALS",
+        "issuer": "CISCO - Networking Academy",
+        "date": "2024-05-22",
+        "techs": [
+          {
+            "name": "CISCO",
+            "icon": "Cisco"
+          }
+        ],
+        "images": [
+          {
+            "src": "/images/certificates/KendrickS--nchez-NDG-Linux-Essent-certificate.png",
+            "alt": "KendrickS--nchez-NDG-Linux-Essent-certificate"
+          }
+        ],
         "href": "",
         "icon": "Award"
       },
       {
         "id": "c-1796101032324",
-        "title": "Certificado pendiente",
-        "issuer": "",
-        "date": "",
+        "title": "NDG LINUX UNHATCHED",
+        "issuer": "CISCO - Networking Academy",
+        "date": "2024-04-06",
+        "techs": [
+          {
+            "name": "CISCO",
+            "icon": "Cisco"
+          }
+        ],
+        "images": [
+          {
+            "src": "/images/certificates/KendrickS--nchez-NDG-Linux-Unhatc-certificate.png",
+            "alt": "KendrickS--nchez-NDG-Linux-Unhatc-certificate"
+          }
+        ],
+        "href": "",
+        "icon": "Award"
+      },
+      {
+        "id": "c-1797244472864",
+        "title": "PLATAFORMA EON-XR",
+        "issuer": "EON REALITY",
+        "date": "2022-04-22",
+        "techs": [
+          {
+            "name": "EON REALITY",
+            "icon": "Glasses"
+          }
+        ],
+        "images": [
+          {
+            "src": "/images/certificates/Kendrick-S--nchez-Modelado-3D-Eon.png",
+            "alt": "Kendrick-S--nchez-Modelado-3D-Eon"
+          }
+        ],
+        "href": "",
+        "icon": "Award"
+      },
+      {
+        "id": "c-1797244474543",
+        "title": "MOOC TÉCNICO CERTIFICATE - FISICA EXPERIMENTAL ES",
+        "issuer": "TÉCNICO LISBOA",
+        "date": "2020-06-10",
         "techs": [],
-        "images": [],
+        "images": [
+          {
+            "src": "/images/certificates/MOOCs-feX-Certificate-_-MOOC-T--cnico.png",
+            "alt": "MOOCs-feX-Certificate-_-MOOC-T--cnico"
+          }
+        ],
         "href": "",
         "icon": "Award"
       }
@@ -939,6 +1164,13 @@
       "phonePlaceholder": "Teléfono (opcional)",
       "subjectIcon": "Briefcase",
       "subjectLabel": "Servicio de interés",
+      "planIcon": "Layers",
+      "planLabel": "Plan",
+      "planNone": "Aún no lo sé (recomiéndame uno)",
+      "acceptAllLabel": "Acepto todo",
+      "acceptTermsPrefix": "He leído y acepto los",
+      "acceptPrivacyPrefix": "He leído y acepto la",
+      "consentError": "Para enviar el mensaje debes aceptar los Términos y Condiciones y la Política de Privacidad.",
       "messagePlaceholder": "Mensaje…",
       "submitLabel": "Enviar mensaje",
       "submitIcon": "Send"
