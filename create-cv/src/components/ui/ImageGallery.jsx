@@ -132,15 +132,14 @@ export const ImageGallery = ({ images = [], label = "galería", flush = false })
 
             <div
               className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5"
-              role="tablist"
+              role="group"
               aria-label="Seleccionar imagen"
             >
               {images.map((img, i) => (
                 <button
                   key={img.src + i}
                   type="button"
-                  role="tab"
-                  aria-selected={i === activeIndex}
+                  aria-current={i === activeIndex ? "true" : undefined}
                   aria-label={`Ir a imagen ${i + 1}`}
                   onClick={() => setIndex(i)}
                   className={`size-2 rounded-full transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 ${

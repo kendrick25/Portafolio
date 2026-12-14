@@ -7,6 +7,7 @@ import { MasterDetailList } from "../../admin/MasterDetailList";
 import { getIcon } from "../../content/IconRegistry";
 import { useContent } from "../../content/ContentContext";
 import { withAlpha } from "../../content/colorUtils";
+import { handleTablistKeyDown } from "../../utils/focus";
 import { SERVICE_INFO_GROUPS } from "../../content/servicesInfo";
 
 /** Sub-tarjeta legible en claro y oscuro: superficie de página + acento a la izquierda */
@@ -461,6 +462,7 @@ export const DigitalServices = () => {
           <div
             role="tablist"
             aria-label="Servicios digitales"
+            onKeyDown={(e) => handleTablistKeyDown(e, setActiveId)}
             className="flex flex-wrap gap-2 justify-center mb-6"
           >
             {tabs.map((tab) => {
@@ -471,7 +473,11 @@ export const DigitalServices = () => {
                   key={tab.id}
                   type="button"
                   role="tab"
+                  id={`services-tab-${tab.id}`}
+                  data-tab={tab.id}
                   aria-selected={isActive}
+                  aria-controls="services-tabpanel"
+                  tabIndex={isActive ? 0 : -1}
                   onClick={() => setActiveId(tab.id)}
                   className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full border text-sm font-medium min-h-11 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 ${
                     isActive ? "" : "[color:var(--tab-c)] hover:[color:var(--tab-ch)]"
@@ -500,6 +506,9 @@ export const DigitalServices = () => {
           {/* Contenido del tab activo */}
           <div
             role="tabpanel"
+            id="services-tabpanel"
+            aria-labelledby={`services-tab-${activeId}`}
+            tabIndex={0}
             className="rounded-xl border p-6 mb-8"
             style={{
               borderColor: theme.projects.cardBorder,

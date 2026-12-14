@@ -66,10 +66,6 @@ export function ThemeTransition({ mode }) {
         className="w-[220px] h-1.5 rounded-full overflow-hidden"
         aria-hidden="true"
         style={{ backgroundColor: t.track }}
-        role="progressbar"
-        aria-valuenow={progress}
-        aria-valuemin={0}
-        aria-valuemax={100}
       >
         <div
           className="h-full w-full origin-left rounded-full transition-transform duration-75 ease-out"

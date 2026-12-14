@@ -228,16 +228,7 @@ export function MasterDetailList({
                 return (
                   <div
                     key={String(id)}
-                    role="button"
-                    tabIndex={0}
-                    aria-pressed={isSelected}
                     onClick={() => setActiveId(id)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        setActiveId(id);
-                      }
-                    }}
                     title={
                       collapsed ? `${title} ${number}: ${label}` : undefined
                     }
@@ -251,7 +242,7 @@ export function MasterDetailList({
                           }
                         : undefined
                     }
-                    className={`flex items-center rounded-lg border cursor-pointer transition-[border-color,background-color,box-shadow] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 ${
+                    className={`flex items-center rounded-lg border cursor-pointer transition-[border-color,background-color,box-shadow] ${
                       collapsed ? "p-2 justify-center" : "gap-2 p-2.5"
                     } ${
                       isSelected
@@ -259,6 +250,16 @@ export function MasterDetailList({
                         : "bg-white/[0.02] border-white/10 hover:border-white/25"
                     }`}
                   >
+                    <button
+                      type="button"
+                      aria-pressed={isSelected}
+                      aria-label={collapsed ? label : undefined}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setActiveId(id);
+                      }}
+                      className={`flex min-w-0 flex-1 items-center gap-2 rounded text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 ${collapsed ? "justify-center" : ""}`}
+                    >
                     {!(selectOnly && minimal) && (
                     <div
                       className={`flex size-8 shrink-0 items-center justify-center rounded-md font-mono text-[11px] font-black ${
@@ -273,7 +274,6 @@ export function MasterDetailList({
                     )}
 
                     {!collapsed && (
-                      <>
                         <span
                           className="flex-1 min-w-0 font-bold text-xs text-gray-200 truncate"
                           style={
@@ -282,7 +282,11 @@ export function MasterDetailList({
                         >
                           {label}
                         </span>
+                    )}
+                    </button>
 
+                    {!collapsed && (
+                      <>
                         {!selectOnly && (
                           <>
                             <div className="flex flex-col shrink-0">

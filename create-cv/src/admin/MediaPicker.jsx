@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { adminFetch } from "../utils/adminApi";
 import { useBodyScrollLock } from "../utils/scroll";
-import { useModalFocus } from "../utils/focus";
+import { handleTablistKeyDown, useModalFocus } from "../utils/focus";
 
 const ACCEPT = "image/*";
 
@@ -53,6 +53,7 @@ function SegmentedTabs({ value, onChange, tabs }) {
     <div
       role="tablist"
       aria-label="Origen del archivo"
+      onKeyDown={(e) => handleTablistKeyDown(e, onChange)}
       className="inline-flex rounded-lg border border-white/10 bg-black/30 p-0.5 gap-0.5"
     >
       {tabs.map((tab) => (
@@ -60,7 +61,9 @@ function SegmentedTabs({ value, onChange, tabs }) {
           key={tab.key}
           type="button"
           role="tab"
+          data-tab={tab.key}
           aria-selected={value === tab.key}
+          tabIndex={value === tab.key ? 0 : -1}
           onClick={() => onChange(tab.key)}
           className={`text-[11px] font-semibold px-2.5 py-1.5 rounded-md min-h-8 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 ${
             value === tab.key
@@ -93,14 +96,12 @@ export function MediaPicker({
   const [isLoading, setIsLoading] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [directUrl, setDirectUrl] = useState("");
-  const [urlStatus, setUrlStatus] = useState("idle");
   const [error, setError] = useState("");
 
   useEffect(() => {
     if (!isOpen) return;
     setTab("gallery");
     setDirectUrl("");
-    setUrlStatus("idle");
     setError("");
   }, [isOpen]);
 
@@ -124,11 +125,6 @@ export function MediaPicker({
       active = false;
     };
   }, [isOpen, tab]);
-
-  useEffect(() => {
-    const url = directUrl.trim();
-    setUrlStatus(url ? "loading" : "idle");
-  }, [directUrl]);
 
   const dialogRef = useRef(null);
   useBodyScrollLock(isOpen);
@@ -166,7 +162,7 @@ export function MediaPicker({
     }
   };
 
-  const useDirectUrl = () => {
+  const applyDirectUrl = () => {
     const url = directUrl.trim();
     if (!url) return;
     pick(url);
@@ -305,7 +301,7 @@ export function MediaPicker({
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
                       e.preventDefault();
-                      useDirectUrl();
+                      applyDirectUrl();
                     }
                   }}
                   placeholder="https://ejemplo.com/imagen.jpg"
@@ -334,7 +330,7 @@ export function MediaPicker({
               )}
               <button
                 type="button"
-                onClick={useDirectUrl}
+                onClick={applyDirectUrl}
                 disabled={!directUrl.trim()}
                 className="w-full inline-flex items-center justify-center gap-2 text-sm px-4 py-2.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white min-h-11 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
               >

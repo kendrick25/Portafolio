@@ -95,10 +95,6 @@ export const LoadingScreen = ({ onComplete }) => {
         className="w-[220px] h-1.5 rounded-full overflow-hidden"
         aria-hidden="true"
         style={{ backgroundColor: theme.loading.track }}
-        role="progressbar"
-        aria-valuenow={Math.round(progress)}
-        aria-valuemin={0}
-        aria-valuemax={100}
       >
         <div
           className="h-full w-full origin-left rounded-full transition-transform duration-150 ease-out"

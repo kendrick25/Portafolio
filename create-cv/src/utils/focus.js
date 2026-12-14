@@ -92,3 +92,28 @@ export function useModalFocus(ref, active, onClose) {
     };
   }, [active, ref]);
 }
+
+/**
+ * Navegación de teclado para un `role="tablist"` (patrón WAI-ARIA, activación automática):
+ * ←/→ (y ↑/↓), Inicio y Fin mueven el foco y seleccionan. Cada tab necesita `data-tab`.
+ * @param {React.KeyboardEvent<HTMLElement>} e evento del contenedor tablist
+ * @param {(key: string) => void} onSelect
+ */
+export function handleTablistKeyDown(e, onSelect) {
+  const tabs = [...e.currentTarget.querySelectorAll('[role="tab"]:not([disabled])')];
+  const current = tabs.indexOf(document.activeElement);
+  if (current === -1) return;
+  const target = {
+    ArrowRight: current + 1,
+    ArrowDown: current + 1,
+    ArrowLeft: current - 1,
+    ArrowUp: current - 1,
+    Home: 0,
+    End: tabs.length - 1,
+  }[e.key];
+  if (target === undefined) return;
+  e.preventDefault();
+  const next = tabs[(target + tabs.length) % tabs.length];
+  next.focus();
+  onSelect(next.dataset.tab);
+}
