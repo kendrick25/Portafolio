@@ -1,0 +1,445 @@
+import { useState } from "react";
+import { ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
+import { getIcon, ICON_NAMES } from "../../shared/presentation/icons/IconRegistry";
+import { normalizeTech } from "../../shared/presentation/icons/techs.jsx";
+import { inputCls } from "../../shared/presentation/ui/formStyles";
+
+
+export function Field({ label, value, onChange, type = "text", ...rest }) {
+  return (
+    <label className="block space-y-1.5">
+      <span className="text-xs font-medium text-gray-400">{label}</span>
+      <input
+        type={type}
+        value={value ?? ""}
+        onChange={(e) => onChange(e.target.value)}
+        className={inputCls}
+        {...rest}
+      />
+    </label>
+  );
+}
+
+export function TextArea({ label, value, onChange, rows = 3 }) {
+  return (
+    <label className="block space-y-1.5">
+      <span className="text-xs font-medium text-gray-400">{label}</span>
+      <textarea
+        rows={rows}
+        value={value ?? ""}
+        onChange={(e) => onChange(e.target.value)}
+        className={`${inputCls} resize-y min-h-[4.5rem] leading-relaxed`}
+      />
+    </label>
+  );
+}
+
+export function SelectField({ label, value, onChange, options }) {
+  return (
+    <label className="block space-y-1.5">
+      <span className="text-xs font-medium text-gray-400">{label}</span>
+      <select
+        value={value ?? ""}
+        onChange={(e) => onChange(e.target.value)}
+        className={inputCls}
+      >
+        {options.map((opt) => (
+          <option key={opt.value} value={opt.value} className="bg-zinc-900">
+            {opt.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+export function IconPicker({ label, value, onChange }) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const selected = value || "";
+  const SelectedIcon = getIcon(selected);
+
+  const filtered = query.trim()
+    ? ICON_NAMES.filter((n) =>
+        n.toLowerCase().includes(query.trim().toLowerCase())
+      )
+    : ICON_NAMES;
+
+  return (
+    <div className="space-y-1.5">
+      <div className="space-y-1.5">
+        {label ? (
+          <span className="block text-xs font-medium text-gray-400">
+            {label}
+          </span>
+        ) : null}
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-label={label || "Elegir icono"}
+          className="inline-flex items-center gap-2 px-2 py-1.5 rounded border border-white/10 bg-white/5 text-xs text-gray-200 hover:bg-white/10 min-h-9 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+        >
+          <span
+            className="size-5 grid place-items-center rounded bg-cyan-500/15 text-cyan-300"
+            aria-hidden="true"
+          >
+            {SelectedIcon ? (
+              <SelectedIcon className="size-3.5" />
+            ) : (
+              <span className="text-[10px] text-gray-500">—</span>
+            )}
+          </span>
+          <span className="font-mono text-[10px] text-gray-400 max-w-[7rem] truncate">
+            {selected || "sin icono"}
+          </span>
+        </button>
+      </div>
+
+      {open && (
+        <div className="rounded-lg border border-white/10 bg-zinc-900/95 p-2 space-y-2 shadow-xl">
+          <div className="flex gap-2">
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Buscar icono…"
+              className={inputCls}
+              aria-label="Buscar icono"
+              autoFocus
+            />
+            <button
+              type="button"
+              onClick={() => {
+                onChange("");
+                setQuery("");
+              }}
+              className="text-xs px-2 rounded bg-white/5 text-gray-300 hover:bg-white/10 min-h-9 shrink-0"
+              title="Quitar icono"
+            >
+              Quitar
+            </button>
+          </div>
+
+          <div
+            role="listbox"
+            aria-label="Lista de iconos"
+            className="grid grid-cols-6 sm:grid-cols-8 gap-1.5 max-h-56 overflow-y-auto pr-3 pl-1 pb-1"
+          >
+            {filtered.map((name) => {
+              const Icon = getIcon(name);
+              const isActive = name === selected;
+              return (
+                <button
+                  key={name}
+                  type="button"
+                  role="option"
+                  aria-selected={isActive}
+                  title={name}
+                  onClick={() => {
+                    onChange(name);
+                    setOpen(false);
+                    setQuery("");
+                  }}
+                  className={`aspect-square grid place-items-center rounded border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 ${
+                    isActive
+                      ? "border-cyan-400 bg-cyan-500/20 text-cyan-200"
+                      : "border-white/10 bg-white/5 text-gray-300 hover:border-blue-400/50 hover:text-white"
+                  }`}
+                >
+                  {Icon ? (
+                    <Icon className="size-5" aria-hidden="true" />
+                  ) : null}
+                </button>
+              );
+            })}
+            {filtered.length === 0 && (
+              <p className="col-span-full text-xs text-gray-500 py-3 text-center">
+                Sin resultados
+              </p>
+            )}
+          </div>
+
+          <p className="text-[10px] text-gray-500">
+            {filtered.length} iconos · clic para seleccionar
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const iconBtnCls =
+  "p-1 rounded text-gray-500 hover:text-white hover:bg-white/5 disabled:opacity-20 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500";
+
+/**
+ * Lista editable inline (textos u objetos): alta, orden ↑↓ y borrado.
+ * Para listas cortas dentro de un detalle; colecciones grandes → MasterDetailList.
+ */
+export function ListEditor({
+  label,
+  items = [],
+  onChange,
+  renderItem,
+  createItem,
+  addLabel = "Añadir",
+  itemLabel = (_, index) => `Elemento ${index + 1}`,
+  emptyMessage = "Sin elementos todavía.",
+}) {
+  const move = (from, to) => {
+    if (to < 0 || to >= items.length) return;
+    const next = [...items];
+    [next[from], next[to]] = [next[to], next[from]];
+    onChange(next);
+  };
+
+  const removeAt = (index) => {
+    if (!confirm(`¿Eliminar "${itemLabel(items[index], index)}"?`)) return;
+    onChange(items.filter((_, i) => i !== index));
+  };
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+          {label}
+          <span className="ml-2 font-mono text-gray-600 tabular-nums">
+            {items.length}
+          </span>
+        </span>
+        {createItem && (
+          <button
+            type="button"
+            onClick={() => onChange([...items, createItem()])}
+            className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded bg-blue-500/15 text-blue-300 hover:bg-blue-500/25 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 min-h-9"
+          >
+            <Plus aria-hidden="true" className="size-3.5" />
+            {addLabel}
+          </button>
+        )}
+      </div>
+      {items.map((item, index) => {
+        const name = itemLabel(item, index);
+        return (
+          // key por índice: los campos editan el propio ítem (sin remontar)
+          <div
+            key={item?.id ?? index}
+            className="rounded-lg border border-white/10 bg-white/[0.03] p-3 space-y-2"
+          >
+            <div className="flex items-center gap-2">
+              <span className="grid size-6 shrink-0 place-items-center rounded bg-white/10 font-mono text-[10px] font-bold text-gray-400">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <span className="flex-1 min-w-0 truncate text-xs text-gray-400">
+                {name}
+              </span>
+              <button
+                type="button"
+                onClick={() => move(index, index - 1)}
+                disabled={index === 0}
+                aria-label={`Subir ${name}`}
+                title="Subir"
+                className={iconBtnCls}
+              >
+                <ChevronUp aria-hidden="true" className="size-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => move(index, index + 1)}
+                disabled={index === items.length - 1}
+                aria-label={`Bajar ${name}`}
+                title="Bajar"
+                className={iconBtnCls}
+              >
+                <ChevronDown aria-hidden="true" className="size-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => removeAt(index)}
+                aria-label={`Eliminar ${name}`}
+                title="Eliminar"
+                className={`${iconBtnCls} hover:!text-red-400`}
+              >
+                <Trash2 aria-hidden="true" className="size-3.5" />
+              </button>
+            </div>
+            {renderItem(item, index, (next) =>
+              onChange(items.map((it, i) => (i === index ? next : it)))
+            )}
+          </div>
+        );
+      })}
+      {items.length === 0 && (
+        <p className="text-xs text-gray-500">{emptyMessage}</p>
+      )}
+    </div>
+  );
+}
+
+export function ArrayChips({ label, value = [], onChange }) {
+  const [draft, setDraft] = useState("");
+  return (
+    <div className="space-y-1.5">
+      <span className="text-xs font-medium text-gray-400">{label}</span>
+      <div className="flex flex-wrap gap-1.5 mb-1.5">
+        {value.map((item, i) => (
+          <span
+            key={`${item}-${i}`}
+            className="inline-flex items-center gap-1 text-xs bg-blue-500/10 text-blue-300 rounded-full px-2 py-1"
+          >
+            {item}
+            <button
+              type="button"
+              aria-label={`Quitar ${item}`}
+              onClick={() => onChange(value.filter((_, idx) => idx !== i))}
+              className="hover:text-white"
+            >
+              ×
+            </button>
+          </span>
+        ))}
+      </div>
+      <div className="flex gap-2">
+        <input
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              const v = draft.trim();
+              if (v && !value.includes(v)) onChange([...value, v]);
+              setDraft("");
+            }
+          }}
+          placeholder="Añadir y pulsar Enter"
+          className={inputCls}
+        />
+        <button
+          type="button"
+          onClick={() => {
+            const v = draft.trim();
+            if (v && !value.includes(v)) onChange([...value, v]);
+            setDraft("");
+          }}
+          className="text-xs px-2 rounded bg-white/5 text-gray-300 min-h-9"
+        >
+          +
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Techs con icono opcional: string | { name, icon }.
+ * Cada chip permite elegir icono del registry.
+ */
+export function TechChips({ label, value = [], onChange }) {
+  const [draft, setDraft] = useState("");
+  const items = (value || []).map((t) =>
+    typeof t === "string" ? normalizeTech({ name: t }) : normalizeTech(t)
+  );
+
+  const commit = (next) => onChange(next);
+
+  const add = () => {
+    const name = draft.trim();
+    if (!name) return;
+    if (items.some((t) => t.name.toLowerCase() === name.toLowerCase())) {
+      setDraft("");
+      return;
+    }
+    commit([...items, normalizeTech({ name })]);
+    setDraft("");
+  };
+
+  const patchAt = (i, patch) => {
+    commit(items.map((t, idx) => (idx === i ? { ...t, ...patch } : t)));
+  };
+
+  const removeAt = (i) => {
+    commit(items.filter((_, idx) => idx !== i));
+  };
+
+  return (
+    <div className="space-y-2">
+      <span className="text-xs font-medium text-gray-400">{label}</span>
+
+      <div className="space-y-2">
+        {items.map((tech, i) => {
+          const Icon = tech.icon ? getIcon(tech.icon) : null;
+          return (
+            // key por índice: el nombre se edita en el propio input (remontaría y perdería foco)
+            <div
+              key={i}
+              className="flex flex-wrap items-center gap-2 rounded border border-white/10 bg-white/[0.03] px-2 py-1.5"
+            >
+              <span
+                className="size-7 grid place-items-center rounded bg-white/5 text-cyan-300 shrink-0"
+                aria-hidden="true"
+              >
+                {Icon ? <Icon className="size-4" /> : <span className="text-[10px] text-gray-500">—</span>}
+              </span>
+              <input
+                value={tech.name}
+                onChange={(e) => patchAt(i, { name: e.target.value })}
+                className={`${inputCls} flex-1 min-w-[7rem] !py-1.5`}
+                aria-label={`Nombre tech ${i + 1}`}
+              />
+              <div className="shrink-0">
+                <IconPicker
+                  label=""
+                  value={tech.icon || ""}
+                  onChange={(v) => patchAt(i, { icon: v })}
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => removeAt(i)}
+                aria-label={`Quitar ${tech.name}`}
+                className="text-gray-500 hover:text-red-400 px-1 min-h-9 text-sm"
+              >
+                ×
+              </button>
+            </div>
+          );
+        })}
+        {items.length === 0 && (
+          <p className="text-xs text-gray-500">Sin techs todavía.</p>
+        )}
+      </div>
+
+      <div className="flex gap-2">
+        <input
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              add();
+            }
+          }}
+          placeholder="Añadir tech y pulsar Enter"
+          className={inputCls}
+        />
+        <button
+          type="button"
+          onClick={add}
+          className="text-xs px-2 rounded bg-white/5 text-gray-300 min-h-9"
+        >
+          +
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function AdminSection({ title, children }) {
+  return (
+    <section className="rounded-xl border border-white/10 bg-white/[0.03] p-4 space-y-4">
+      <h3 className="text-sm font-semibold text-cyan-300 tracking-wide">
+        {title}
+      </h3>
+      {children}
+    </section>
+  );
+}

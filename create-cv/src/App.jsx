@@ -1,25 +1,25 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import "./index.css";
-import "./styles/scrollbars.css";
-import { ContentProvider, useContent } from "./content/ContentContext";
-import { LoadingScreen } from "./components/LoadingScreen";
-import { ThemeTransition } from "./components/ThemeTransition";
-import { Navbar } from "./components/Navbar";
-import { MobileMenu } from "./components/MobileMenu";
-import { Footer } from "./components/layout/Footer";
-import { RightWidget, ScrollProgress } from "./components/layout/FloatWidgets";
-import { PageScrollbar } from "./components/layout/PageScrollbar";
-import { Home } from "./components/sections/Home";
-import { About } from "./components/sections/About";
-import { Projects } from "./components/sections/Projects";
-import { Certificates } from "./components/sections/Certificates";
-import { DigitalServices } from "./components/sections/DigitalServices";
-import { Contact } from "./components/sections/Contact";
+import "./shared/presentation/styles/scrollbars.css";
+import { ContentProvider, useContent } from "./cms/application";
+import { LoadingScreen } from "./site/presentation/layout/LoadingScreen";
+import { ThemeTransition } from "./site/presentation/layout/ThemeTransition";
+import { Navbar } from "./site/presentation/layout/Navbar";
+import { MobileMenu } from "./site/presentation/layout/MobileMenu";
+import { Footer } from "./site/presentation/layout/Footer";
+import { RightWidget, ScrollProgress } from "./site/presentation/layout/FloatWidgets";
+import { PageScrollbar } from "./site/presentation/layout/PageScrollbar";
+import { Home } from "./site/presentation/sections/Home";
+import { About } from "./site/presentation/sections/About";
+import { Projects } from "./site/presentation/sections/Projects";
+import { Certificates } from "./site/presentation/sections/Certificates";
+import { DigitalServices } from "./site/presentation/sections/DigitalServices";
+import { Contact } from "./site/presentation/sections/Contact";
 
 // Panel local solo en dev: en build la rama se elimina y el admin no entra al bundle
 const AdminLauncher = import.meta.env.DEV
   ? lazy(() =>
-      import("./admin/AdminLauncher").then((m) => ({ default: m.AdminLauncher }))
+      import("./cms/presentation/AdminLauncher").then((m) => ({ default: m.AdminLauncher }))
     )
   : null;
 

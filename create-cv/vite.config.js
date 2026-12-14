@@ -4,10 +4,10 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import { ADMIN_API_HEADER } from "./src/utils/adminApi.js";
+import { ADMIN_API_HEADER } from "./src/cms/infrastructure/adminApi.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const contentFile = path.join(__dirname, "src", "content", "siteContent.json");
+const contentFile = path.join(__dirname, "src", "cms", "infrastructure", "siteContent.json");
 const publicImages = path.join(__dirname, "public", "images");
 const ALLOWED_EXT = new Set([
   ".png",
