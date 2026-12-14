@@ -1,7 +1,9 @@
 // Tab Acerca: grupos fijos; ítems de educación/experiencia anidados en su grupo
 import { Briefcase, GraduationCap, User } from "lucide-react";
 import { MasterDetailList } from "../../shared/presentation/ui/MasterDetailList";
-import { ArrayChips, Field, IconPicker, TextArea, TechChips } from "./fields";
+import { Field, IconPicker, TextArea } from "./fields";
+import { SkillGroupsEditor } from "./SkillGroupsEditor";
+import { toSkillGroups } from "../domain/skills";
 import { ImageManager } from "./ImageManager";
 
 const GROUPS = [
@@ -126,28 +128,10 @@ function GroupFields({ id, content, set }) {
       );
     case "skills":
       return (
-        <div className="grid gap-3">
-          <Field
-            label="Frontend label"
-            value={about.skills.frontend.label}
-            onChange={(v) => set(["about", "skills", "frontend", "label"], v)}
-          />
-          <TechChips
-            label="Frontend"
-            value={about.skills.frontend.items}
-            onChange={(v) => set(["about", "skills", "frontend", "items"], v)}
-          />
-          <Field
-            label="Backend label"
-            value={about.skills.backend.label}
-            onChange={(v) => set(["about", "skills", "backend", "label"], v)}
-          />
-          <TechChips
-            label="Backend"
-            value={about.skills.backend.items}
-            onChange={(v) => set(["about", "skills", "backend", "items"], v)}
-          />
-        </div>
+        <SkillGroupsEditor
+          groups={toSkillGroups(about.skills)}
+          onChange={(v) => set(["about", "skills"], v)}
+        />
       );
     case "educacion":
       return (

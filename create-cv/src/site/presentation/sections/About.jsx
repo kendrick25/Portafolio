@@ -5,6 +5,7 @@ import { ImageGallery } from "../../../shared/presentation/ui/ImageGallery";
 import { getIcon } from "../../../shared/presentation/icons/IconRegistry";
 import { useContent } from "../../../cms/application";
 import { CONTAINER } from "../../../shared/presentation/ui/layout";
+import { toSkillGroups } from "../../../cms/domain/skills";
 
 export const About = () => {
   const { content, theme } = useContent();
@@ -12,8 +13,7 @@ export const About = () => {
   const t = theme.about;
   const EduIcon = getIcon(about.education.icon);
   const ExpIcon = getIcon(about.experience.icon);
-  const FrontIcon = getIcon(about.skills.frontend.icon || "Monitor");
-  const BackIcon = getIcon(about.skills.backend.icon || "Server");
+  const skillGroups = toSkillGroups(about.skills);
   const hasImages = (about.images?.length ?? 0) > 0;
 
   const panelStyle = {
@@ -57,40 +57,32 @@ export const About = () => {
           </div>
 
           {/* Skills fuera del panel (mismo estilo que Educación / Experiencia) */}
-          <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
-            <div className={skillCard} style={panelStyle}>
-              <h3
-                className="text-xl font-semibold mb-4 tracking-tight inline-flex items-center gap-2"
-                style={{ color: t.strong }}
-              >
-                {FrontIcon ? (
-                  <FrontIcon
-                    aria-hidden="true"
-                    className="size-5"
-                    style={{ color: t.eduIcon }}
-                  />
-                ) : null}
-                {about.skills.frontend.label}
-              </h3>
-              <SkillBadgeList techs={about.skills.frontend.items} tone="blue" theme={theme} />
+          {skillGroups.length ? (
+            <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+              {skillGroups.map((group, i) => {
+                const GroupIcon = getIcon(group.icon);
+                return (
+                  <div key={group.id} className={skillCard} style={panelStyle}>
+                    <h3
+                      className="text-xl font-semibold mb-4 tracking-tight inline-flex items-center gap-2"
+                      style={{ color: t.strong }}
+                    >
+                      {GroupIcon ? (
+                        <GroupIcon
+                          aria-hidden="true"
+                          className="size-5"
+                          // Alterna los dos acentos del tema (antes: Frontend / Backend)
+                          style={{ color: i % 2 ? t.expIcon : t.eduIcon }}
+                        />
+                      ) : null}
+                      {group.label}
+                    </h3>
+                    <SkillBadgeList techs={group.items} tone="blue" theme={theme} />
+                  </div>
+                );
+              })}
             </div>
-            <div className={skillCard} style={panelStyle}>
-              <h3
-                className="text-xl font-semibold mb-4 tracking-tight inline-flex items-center gap-2"
-                style={{ color: t.strong }}
-              >
-                {BackIcon ? (
-                  <BackIcon
-                    aria-hidden="true"
-                    className="size-5"
-                    style={{ color: t.expIcon }}
-                  />
-                ) : null}
-                {about.skills.backend.label}
-              </h3>
-              <SkillBadgeList techs={about.skills.backend.items} tone="blue" theme={theme} />
-            </div>
-          </div>
+          ) : null}
 
           <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
             <div

@@ -91,13 +91,11 @@ export const defaultContent = {
     titleIcon: "User",
     paragraph:
       "Disfruto construir interfaces limpias y backend escalable. Me interesa el detalle visual, el rendimiento y que cada proyecto sea fácil de mantener a largo plazo.",
-    skills: {
-      frontend: { label: "Frontend", items: ["React", "Tailwind", "TypeScript"] },
-      backend: {
-        label: "Backend",
-        items: ["Node.js", "Django", "Python", "MongoDB"],
-      },
-    },
+    /** Grupos de skills (cuantos se quieran, en este orden); ver domain/skills.js */
+    skills: [
+      { id: "frontend", label: "Frontend", icon: "Monitor", items: ["React", "Tailwind", "TypeScript"] },
+      { id: "backend", label: "Backend", icon: "Server", items: ["Node.js", "Django", "Python", "MongoDB"] },
+    ],
     education: {
       title: "Educación",
       icon: "GraduationCap",

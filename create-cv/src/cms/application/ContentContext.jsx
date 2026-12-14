@@ -10,6 +10,7 @@ import defaultContent from "../domain/defaultContent";
 import siteContent from "../infrastructure/siteContent.json";
 import { adminFetch } from "../infrastructure/adminApi";
 import { deepMerge } from "../../shared/application/object";
+import { toSkillGroups } from "../domain/skills";
 import { resolveTheme } from "../../shared/application/theme/theme";
 
 const ContentContext = createContext(null);
@@ -122,12 +123,19 @@ function withoutColorMode(data) {
   return rest;
 }
 
+/** Contenido listo para usar, venga del disco, de un borrador o de un JSON importado */
+function normalizeContent(data) {
+  const out = withoutColorMode(data);
+  if (out.nav) out.nav = normalizeNav(out.nav);
+  // Formato antiguo { frontend, backend } → lista de grupos
+  if (out.about) out.about = { ...out.about, skills: toSkillGroups(out.about.skills) };
+  return out;
+}
+
 function loadInitial() {
   const base = deepMerge(defaultContent, siteContent);
   const draft = readDraft();
-  const initial = withoutColorMode(draft ? deepMerge(base, draft) : base);
-  if (initial.nav) initial.nav = normalizeNav(initial.nav);
-  return initial;
+  return normalizeContent(draft ? deepMerge(base, draft) : base);
 }
 
 export function ContentProvider({ children }) {
@@ -220,14 +228,14 @@ export function ContentProvider({ children }) {
     async (file) => {
       const text = await file.text();
       const data = JSON.parse(text);
-      setContent((prev) => deepMerge(prev, withoutColorMode(data)));
+      setContent((prev) => normalizeContent(deepMerge(prev, withoutColorMode(data))));
       setStatus("imported");
     },
     []
   );
 
   const resetContent = useCallback(() => {
-    setContent(withoutColorMode(deepMerge(defaultContent, siteContent)));
+    setContent(normalizeContent(deepMerge(defaultContent, siteContent)));
     setStatus("reset");
   }, []);
 
