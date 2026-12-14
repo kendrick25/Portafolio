@@ -27,6 +27,7 @@ import { ImageManager } from "./ImageManager";
 import { MediaField } from "./MediaField";
 import { ThemePanel } from "./ThemePanel";
 import { HomePanel } from "./HomePanel";
+import { LibraryPanel } from "./LibraryPanel";
 import { AboutPanel } from "./AboutPanel";
 import { ServicesPanel } from "./ServicesPanel";
 import {
@@ -48,6 +49,7 @@ const TABS = [
   { id: "services", label: "Servicios" },
   { id: "contact", label: "Contacto" },
   { id: "footer", label: "Footer" },
+  { id: "library", label: "Biblioteca" },
 ];
 
 const toolbarBtn =
@@ -70,6 +72,7 @@ export function AdminPanel({ onClose }) {
     content,
     updateContent,
     saveToDisk,
+    commitContent,
     exportJson,
     importJson,
     resetContent,
@@ -249,6 +252,15 @@ export function AdminPanel({ onClose }) {
         </nav>
 
         <div className="flex-1 overflow-y-auto p-4 pr-6 space-y-4">
+          {tab === "library" && (
+            <LibraryPanel
+              content={content}
+              updateContent={updateContent}
+              commitContent={commitContent}
+              onOpenTab={setTab}
+            />
+          )}
+
           {tab === "theme" && (
             <ThemePanel
               theme={theme}

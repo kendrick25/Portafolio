@@ -31,6 +31,33 @@ function httpError(status, message) {
   return Object.assign(new Error(message), { status });
 }
 
+/** Nombre de archivo seguro (sin extensión): mismo criterio que al subir */
+const safeBaseName = (name) =>
+  String(name)
+    .replace(/[^a-zA-Z0-9_-]/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 48);
+
+/**
+ * Ruta pública "/images/…" → ruta en disco dentro de public/images.
+ * Rechaza rutas fuera de la carpeta, extensiones no permitidas y archivos que no existen.
+ */
+function resolveLibraryFile(src) {
+  if (typeof src !== "string" || !src.startsWith("/images/")) {
+    throw httpError(400, "Ruta no válida");
+  }
+  const full = path.resolve(publicImages, decodeURIComponent(src.slice("/images/".length)));
+  if (!full.startsWith(publicImages + path.sep)) throw httpError(400, "Ruta no válida");
+  if (!ALLOWED_EXT.has(path.extname(full).toLowerCase())) {
+    throw httpError(400, "Extensión no permitida");
+  }
+  if (!fs.existsSync(full)) throw httpError(404, "El archivo no existe");
+  return full;
+}
+
+const toPublicUrl = (full) =>
+  `/images/${path.relative(publicImages, full).split(path.sep).join("/")}`;
+
 function readBody(req, limit = MAX_BODY_BYTES) {
   return new Promise((resolve, reject) => {
     const chunks = [];
@@ -103,23 +130,46 @@ function adminApiPlugin() {
             return;
           }
 
+          // ?details=1 → [{ src, size }] (biblioteca); sin él → [src] (MediaPicker)
           if (req.method === "GET" && url.pathname === "/__admin/images") {
             const list = [];
-            const walk = (dir, prefix) => {
+            const walk = (dir) => {
               if (!fs.existsSync(dir)) return;
               for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
                 const full = path.join(dir, entry.name);
-                const rel = `${prefix}/${entry.name}`.replace(/\\/g, "/");
-                if (entry.isDirectory()) walk(full, rel);
-                else if (
-                  ALLOWED_EXT.has(path.extname(entry.name).toLowerCase())
-                )
-                  list.push(`/${rel}`);
+                if (entry.isDirectory()) walk(full);
+                else if (ALLOWED_EXT.has(path.extname(entry.name).toLowerCase())) {
+                  list.push({ src: toPublicUrl(full), size: fs.statSync(full).size });
+                }
               }
             };
-            walk(publicImages, "images");
-            res.setHeader("Content-Type", "application/json");
-            res.end(JSON.stringify(list.sort()));
+            walk(publicImages);
+            list.sort((a, b) => a.src.localeCompare(b.src));
+            const details = url.searchParams.get("details") === "1";
+            res.end(JSON.stringify(details ? list : list.map((f) => f.src)));
+            return;
+          }
+
+          // Renombra dentro de la misma carpeta y con la misma extensión; no sobrescribe
+          if (req.method === "POST" && url.pathname === "/__admin/images/rename") {
+            const { src, name } = JSON.parse((await readBody(req, 4096)).toString("utf8"));
+            const from = resolveLibraryFile(src);
+            const base = safeBaseName(name ?? "");
+            if (!base) throw httpError(400, "Nombre no válido");
+            const to = path.join(path.dirname(from), base + path.extname(from).toLowerCase());
+            if (to !== from) {
+              // En Windows "Logo.png" y "logo.png" son el mismo archivo: se permite cambiar solo mayúsculas
+              const sameFile = to.toLowerCase() === from.toLowerCase();
+              if (fs.existsSync(to) && !sameFile) throw httpError(409, "Ya existe un archivo con ese nombre");
+              fs.renameSync(from, to);
+            }
+            res.end(JSON.stringify({ ok: true, url: toPublicUrl(to) }));
+            return;
+          }
+
+          if (req.method === "DELETE" && url.pathname === "/__admin/images") {
+            fs.unlinkSync(resolveLibraryFile(url.searchParams.get("src")));
+            res.end(JSON.stringify({ ok: true }));
             return;
           }
 
@@ -175,11 +225,7 @@ function adminApiPlugin() {
               res.end(JSON.stringify({ error: "Extensión no permitida" }));
               return;
             }
-            const safe =
-              path
-                .parse(filename)
-                .name.replace(/[^a-zA-Z0-9_-]/g, "-")
-                .slice(0, 48) + ext;
+            const safe = safeBaseName(path.parse(filename).name) + ext;
             const outPath = path.join(destDir, safe);
             fs.writeFileSync(outPath, buffer);
             const publicUrl = `/images/${folder}/${safe}`;
@@ -192,7 +238,8 @@ function adminApiPlugin() {
           res.end(JSON.stringify({ error: "Not found" }));
         } catch (err) {
           res.statusCode = err.status || 500;
-          res.end(JSON.stringify({ error: String(err) }));
+          // Errores propios (httpError) con su mensaje; el resto, completo
+          res.end(JSON.stringify({ error: err.status ? err.message : String(err) }));
         }
       });
     },

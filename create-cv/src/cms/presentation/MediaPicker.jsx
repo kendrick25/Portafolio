@@ -11,6 +11,8 @@ import {
   X,
 } from "lucide-react";
 import { adminFetch } from "../infrastructure/adminApi";
+import { useContent } from "../application";
+import { knownAlt } from "../domain/mediaLibrary";
 import { useBodyScrollLock } from "../../shared/presentation/hooks/scroll";
 import { handleTablistKeyDown, useModalFocus } from "../../shared/presentation/hooks/focus";
 
@@ -129,6 +131,7 @@ export function MediaPicker({
     };
   }, [isOpen, tab]);
 
+  const { content } = useContent();
   const dialogRef = useRef(null);
   useBodyScrollLock(isOpen);
   useModalFocus(dialogRef, isOpen, onClose);
@@ -139,7 +142,8 @@ export function MediaPicker({
     const filename = src.split("/").pop() || "imagen";
     onSelect({
       src,
-      alt: filename.replace(/\.[^.]+$/, ""),
+      // Si la imagen ya se usa con un texto alternativo, se reutiliza
+      alt: knownAlt(content, src) || filename.replace(/\.[^.]+$/, ""),
     });
     onClose();
   };

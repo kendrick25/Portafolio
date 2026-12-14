@@ -169,10 +169,10 @@ export function ContentProvider({ children }) {
     [content.theme, colorMode]
   );
 
-  const saveToDisk = useCallback(async () => {
+  const persist = useCallback(async (data) => {
     setStatus("saving");
     try {
-      const payload = { ...content };
+      const payload = { ...data };
       if (payload.nav) payload.nav = normalizeNav(payload.nav);
       const res = await adminFetch("/__admin/content", {
         method: "PUT",
@@ -188,7 +188,21 @@ export function ContentProvider({ children }) {
       console.error(err);
       return false;
     }
-  }, [content]);
+  }, []);
+
+  const saveToDisk = useCallback(() => persist(content), [persist, content]);
+
+  /**
+   * Aplica un contenido completo y lo guarda en disco en el mismo paso
+   * (p. ej. tras renombrar una imagen: el archivo ya cambió y las rutas no pueden esperar a «Guardar»).
+   */
+  const commitContent = useCallback(
+    (next) => {
+      setContent(next);
+      return persist(next);
+    },
+    [persist]
+  );
 
   const exportJson = useCallback(() => {
     const blob = new Blob([JSON.stringify(content, null, 2)], {
@@ -226,6 +240,7 @@ export function ContentProvider({ children }) {
       toggleColorMode,
       updateContent,
       saveToDisk,
+      commitContent,
       exportJson,
       importJson,
       resetContent,
@@ -240,6 +255,7 @@ export function ContentProvider({ children }) {
       toggleColorMode,
       updateContent,
       saveToDisk,
+      commitContent,
       exportJson,
       importJson,
       resetContent,
