@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { useBodyScrollLock } from "../hooks/scroll";
 import { useModalFocus } from "../hooks/focus";
+import { FramedImage } from "./FramedImage";
 
 /** Placeholder único para «sin imagen» (vacía, rota o sin referencia): solo el icono */
 const NoImage = ({ className = "", iconClassName = "size-8", label }) => (
@@ -86,15 +87,11 @@ export const ImageGallery = ({ images = [], label = "galería", flush = false })
             label={`${label} ${activeIndex + 1}: imagen no disponible`}
           />
         ) : (
-          <img
+          <FramedImage
             key={current.src}
-            src={current.src}
+            image={current}
             alt={current.alt ?? `${label} ${activeIndex + 1}`}
-            width={640}
-            height={360}
-            loading="lazy"
             onError={() => markBroken(current.src)}
-            className="absolute inset-0 w-full h-full object-cover m-0 p-0 border-0 block"
           />
         )}
 

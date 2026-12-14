@@ -5,9 +5,7 @@ import { useContent } from "../../../cms/application";
 import { glowShadow } from "../../../shared/application/theme/styleHelpers";
 import { InkReveal } from "../../../shared/presentation/ui/InkReveal";
 import { CONTAINER } from "../../../shared/presentation/ui/layout";
-
-const clamp = (n, min, max, fallback) =>
-  Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+import { clampNumber } from "../../../shared/application/number";
 
 /** Capa que descubre la tinta: la imagen elegida en el panel o, si no hay, la marca en patrón */
 const HeroInkLayer = ({ image, brand, colors }) => {
@@ -75,8 +73,8 @@ export const Home = () => {
       {home.inkReveal?.enabled ? (
         <InkReveal
           maskColor={theme.page.background}
-          brushSize={clamp(Number(home.inkReveal.brushSize), 40, 300, 90)}
-          duration={clamp(Number(home.inkReveal.duration), 200, 2000, 560)}
+          brushSize={clampNumber(home.inkReveal.brushSize, 40, 300, 90)}
+          duration={clampNumber(home.inkReveal.duration, 200, 2000, 560)}
           className="-z-10"
         >
           <HeroInkLayer

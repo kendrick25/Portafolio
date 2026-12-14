@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
+  Crop,
   Image as ImageIcon,
   Link2,
   Pencil,
@@ -10,6 +11,7 @@ import {
   Upload,
 } from "lucide-react";
 import { MediaPicker, MediaThumb } from "./MediaPicker";
+import { FrameEditor } from "./FrameEditor";
 import { inputCls } from "../../shared/presentation/ui/formStyles";
 
 
@@ -25,6 +27,7 @@ export function ImageManager({
   const [pickerOpen, setPickerOpen] = useState(false);
   const [editingIndex, setEditingIndex] = useState(null);
   const [editingSrc, setEditingSrc] = useState("");
+  const [framingIndex, setFramingIndex] = useState(null);
 
   const move = (index, delta) => {
     const next = [...images];
@@ -46,9 +49,19 @@ export function ImageManager({
     onChange(images.map((img, i) => (i === index ? { ...img, ...patch } : img)));
   };
 
+  /** Sin `frame` = encuadre por defecto (centrado, sin zoom): no se guarda la clave */
+  const replaceAt = (index, next) => {
+    onChange(images.map((img, i) => (i === index ? next : img)));
+  };
+  const withFrame = (img, frame) => {
+    const { frame: _old, ...rest } = img;
+    return frame ? { ...rest, frame } : rest;
+  };
+
   const handlePick = ({ src, alt }) => {
     if (editingIndex != null) {
-      setAt(editingIndex, { src, alt: alt || images[editingIndex]?.alt || "" });
+      // Otra imagen: el encuadre de la anterior no le sirve
+      replaceAt(editingIndex, withFrame({ ...images[editingIndex], src, alt: alt || images[editingIndex]?.alt || "" }, null));
     } else {
       onChange([...images, { src, alt: alt || "" }]);
     }
@@ -124,9 +137,17 @@ export function ImageManager({
                     className="absolute inset-0 bg-black/0 group-hover:bg-black/40 group-focus-within:bg-black/40 transition-colors pointer-events-none"
                   />
 
-                  {/* Badge de orden */}
-                  <span className="absolute top-2 left-2 z-20 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-black/80 text-white border border-white/10 pointer-events-none">
-                    {number}
+                  {/* Badge de orden (+ aviso de encuadre ajustado) */}
+                  <span className="absolute top-2 left-2 z-20 flex gap-1 pointer-events-none">
+                    <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-black/80 text-white border border-white/10">
+                      {number}
+                    </span>
+                    {img.frame ? (
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-cyan-500/90 text-white">
+                        <Crop aria-hidden="true" className="size-2.5" />
+                        Encuadre
+                      </span>
+                    ) : null}
                   </span>
 
                   {/* Flechas de orden — arriba a la derecha (donde estaba editar) */}
@@ -163,6 +184,16 @@ export function ImageManager({
                       className={`${ACTION_BTN} hover:text-cyan-300 hover:border-cyan-400/50 pointer-events-auto`}
                     >
                       <Pencil aria-hidden="true" className="size-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setFramingIndex(index)}
+                      disabled={!img.src}
+                      title="Ajustar encuadre"
+                      aria-label={`Ajustar encuadre de la imagen ${number}`}
+                      className={`${ACTION_BTN} hover:text-cyan-300 hover:border-cyan-400/50 pointer-events-auto`}
+                    >
+                      <Crop aria-hidden="true" className="size-3.5" />
                     </button>
                     <button
                       type="button"
@@ -213,6 +244,15 @@ export function ImageManager({
         onSelect={handlePick}
         folder={folder}
         selectedSrc={editingIndex != null ? images[editingIndex]?.src : null}
+      />
+
+      <FrameEditor
+        image={framingIndex != null ? images[framingIndex] : null}
+        onClose={() => setFramingIndex(null)}
+        onApply={(frame) => {
+          replaceAt(framingIndex, withFrame(images[framingIndex], frame));
+          setFramingIndex(null);
+        }}
       />
     </div>
   );
