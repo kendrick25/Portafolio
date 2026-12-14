@@ -334,7 +334,7 @@ export function AdminPanel({ onClose }) {
                 getItemId={(item, index) => item?.id ?? `${item.href}-${index}`}
                 getItemLabel={(item) => item?.label || "Sin label"}
                 createLabel="Añadir"
-                createPlaceholder="Label del enlace�?�"
+                createPlaceholder="Label del enlace…"
                 emptyMessage="Sin enlaces de navegación. Crea el primero arriba."
                 onCreate={(label) => {
                   const created = {
@@ -405,7 +405,7 @@ export function AdminPanel({ onClose }) {
                 getItemId={(item, index) => item?.id ?? index}
                 getItemLabel={(item) => item?.title || "Sin título"}
                 createLabel="Añadir"
-                createPlaceholder="Nombre del nuevo proyecto�?�"
+                createPlaceholder="Nombre del nuevo proyecto…"
                 emptyMessage="Aún no hay proyectos. Crea el primero arriba."
                 onCreate={(label) => {
                   const created = {
@@ -495,7 +495,7 @@ export function AdminPanel({ onClose }) {
                 getItemId={(item, index) => item?.id ?? index}
                 getItemLabel={(item) => item?.title || "Sin título"}
                 createLabel="Añadir"
-                createPlaceholder="Nombre del certificado�?�"
+                createPlaceholder="Nombre del certificado…"
                 emptyMessage="Aún no hay certificados. Crea el primero arriba."
                 onCreate={(label) => {
                   const created = {
@@ -577,7 +577,7 @@ export function AdminPanel({ onClose }) {
                 />
               </AdminSection>
 
-              {/* Mismo bloque que Servicios �?' Contacto comercial (services.contact) */}
+              {/* Mismo bloque que Servicios → Contacto comercial (services.contact) */}
               <AdminSection title="Datos de contacto">
                 <div className="grid gap-3">
                   <Field
@@ -688,7 +688,7 @@ export function AdminPanel({ onClose }) {
                     }
                   />
                   <Field
-                    label="�?xito"
+                    label="Éxito"
                     value={content.contact.successMessage}
                     onChange={(v) => set(["contact", "successMessage"], v)}
                   />
@@ -698,7 +698,7 @@ export function AdminPanel({ onClose }) {
                     onChange={(v) => set(["contact", "errorMessage"], v)}
                   />
                   <Field
-                    label="Enviando�?�"
+                    label="Enviando…"
                     value={content.contact.sendingLabel}
                     onChange={(v) => set(["contact", "sendingLabel"], v)}
                   />
@@ -729,7 +729,7 @@ export function AdminPanel({ onClose }) {
                 getItemId={(item, index) => item?.id ?? `${item.href}-${index}`}
                 getItemLabel={(item) => item?.label || "Sin label"}
                 createLabel="Añadir"
-                createPlaceholder="Label de la red�?�"
+                createPlaceholder="Label de la red…"
                 emptyMessage="Sin redes sociales. Crea la primera arriba."
                 onCreate={(label) => {
                   const created = {

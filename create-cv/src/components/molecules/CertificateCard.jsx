@@ -58,7 +58,7 @@ export const CertificateCard = ({
             </h3>
             <p className="text-sm truncate" style={{ color: t.body }}>
               {issuer}
-              {date ? ` Â· ${date}` : ""}
+              {date ? ` · ${date}` : ""}
             </p>
           </div>
         </div>

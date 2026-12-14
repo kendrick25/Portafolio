@@ -213,7 +213,7 @@ function ServiceDetail({ section, theme }) {
             style={{ color: theme.projects.body }}
           >
             {section.custom.points?.map((p, i) => (
-              <li key={i}>�?� {p}</li>
+              <li key={i}>• {p}</li>
             ))}
           </ul>
           <p className="text-sm" style={{ color: theme.projects.body }}>
@@ -310,7 +310,7 @@ function InfoGroups({ s, theme }) {
               style={{ color: theme.projects.body }}
             >
               {s.notIncluded.items?.map((item, i) => (
-                <li key={i}>�?� {item}</li>
+                <li key={i}>• {item}</li>
               ))}
             </ul>
           </div>
@@ -372,7 +372,7 @@ function InfoGroups({ s, theme }) {
               style={{ color: theme.projects.body }}
             >
               {s.conditions.general?.map((g, i) => (
-                <li key={i}>�?� {g}</li>
+                <li key={i}>• {g}</li>
               ))}
             </ul>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -550,7 +550,7 @@ export const DigitalServices = () => {
             ) : null}
           </div>
 
-          {/* Info final en lista maestro�?"detalle */}
+          {/* Info final en lista maestro–detalle */}
           <InfoGroups s={s} theme={theme} />
         </div>
       </RevealOnScroll>

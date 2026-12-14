@@ -10,8 +10,55 @@ import defaultContent from "./defaultContent";
 import siteContent from "./siteContent.json";
 
 const ContentContext = createContext(null);
-const STORAGE_KEY = "portafolio-content-v1";
+const DRAFT_KEY = "portafolio-content-draft-v2";
+/** v1 guardaba el snapshot completo sin versión: tapaba el contenido desplegado */
+const LEGACY_DRAFT_KEY = "portafolio-content-v1";
 const MODE_KEY = "portafolio-color-mode";
+/** Borradores solo para el panel local; en producción manda siteContent.json */
+const DRAFTS_ENABLED = import.meta.env.DEV;
+
+/** Hash djb2 del JSON en disco: invalida borradores hechos sobre otra versión */
+function fingerprint(text) {
+  let hash = 5381;
+  for (let i = 0; i < text.length; i++) {
+    hash = ((hash << 5) + hash + text.charCodeAt(i)) | 0;
+  }
+  return (hash >>> 0).toString(36);
+}
+
+const SITE_FINGERPRINT = fingerprint(JSON.stringify(siteContent));
+
+function readDraft() {
+  try {
+    const legacy = localStorage.getItem(LEGACY_DRAFT_KEY);
+    if (legacy !== null) {
+      localStorage.removeItem(LEGACY_DRAFT_KEY);
+      // En DEV se adopta una vez para no perder ediciones sin guardar
+      if (DRAFTS_ENABLED && localStorage.getItem(DRAFT_KEY) === null) {
+        return JSON.parse(legacy);
+      }
+    }
+    if (!DRAFTS_ENABLED) return null;
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if (!raw) return null;
+    const { base, content } = JSON.parse(raw);
+    return base === SITE_FINGERPRINT ? content : null;
+  } catch {
+    return null; // borrador corrupto o storage bloqueado
+  }
+}
+
+function writeDraft(content) {
+  if (!DRAFTS_ENABLED) return;
+  try {
+    localStorage.setItem(
+      DRAFT_KEY,
+      JSON.stringify({ base: SITE_FINGERPRINT, content })
+    );
+  } catch {
+    /* quota */
+  }
+}
 
 function deepMerge(base, patch) {
   if (Array.isArray(base) && Array.isArray(patch)) return patch;
@@ -65,24 +112,12 @@ function readStoredMode(fallback) {
 }
 
 function loadInitial() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const merged = deepMerge(
-        deepMerge(defaultContent, siteContent),
-        JSON.parse(raw)
-      );
-      if (merged.nav) merged.nav = normalizeNav(merged.nav);
-      merged.colorMode = readStoredMode(merged.colorMode);
-      return merged;
-    }
-  } catch {
-    /* ignore corrupt draft */
-  }
-  const fresh = deepMerge(defaultContent, siteContent);
-  if (fresh.nav) fresh.nav = normalizeNav(fresh.nav);
-  fresh.colorMode = readStoredMode(fresh.colorMode);
-  return fresh;
+  const base = deepMerge(defaultContent, siteContent);
+  const draft = readDraft();
+  const initial = draft ? deepMerge(base, draft) : base;
+  if (initial.nav) initial.nav = normalizeNav(initial.nav);
+  initial.colorMode = readStoredMode(initial.colorMode);
+  return initial;
 }
 
 export function ContentProvider({ children }) {
@@ -91,13 +126,9 @@ export function ContentProvider({ children }) {
   const [lastSavedAt, setLastSavedAt] = useState(null);
 
   useEffect(() => {
-    try {
-      const toSave = { ...content };
-      if (toSave.nav) toSave.nav = normalizeNav(toSave.nav);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
-    } catch {
-      /* quota */
-    }
+    const toSave = { ...content };
+    if (toSave.nav) toSave.nav = normalizeNav(toSave.nav);
+    writeDraft(toSave);
   }, [content]);
 
   const updateContent = useCallback((updater) => {

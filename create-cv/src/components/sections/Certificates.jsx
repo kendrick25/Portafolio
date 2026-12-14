@@ -42,23 +42,6 @@ export const Certificates = () => {
 
   const isCarousel = certs.items.length > 2;
 
-  /* Exactamente N tarjetas visibles sin recortar la siguiente */
-  const VISIBLE = 3;
-  const GAP = 12;
-  const [cardW, setCardW] = useState(288);
-
-  useEffect(() => {
-    const el = trackRef.current;
-    if (!el || !isCarousel) return;
-    const update = () => {
-      const w = (el.clientWidth - GAP * (VISIBLE - 1)) / VISIBLE;
-      if (w > 0) setCardW(w);
-    };
-    update();
-    window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
-  }, [isCarousel, certs.items?.length]);
-
   return (
     <section id="certificates" className="py-24 w-full">
       <RevealOnScroll>
@@ -84,7 +67,7 @@ export const Certificates = () => {
               </div>
             </div>
           ) : (
-            <div className="max-w-5xl mx-auto flex items-center gap-2">
+            <div className="max-w-5xl mx-auto px-4 flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => scrollBy(-1)}
@@ -110,11 +93,11 @@ export const Certificates = () => {
                   className="flex min-w-full gap-3 pt-2 pb-4"
                   style={{ justifyContent: "safe center" }}
                 >
+                  {/* Visibles por breakpoint (1 / 2 / 3) sin recortar la siguiente; gap-3 = 0.75rem */}
                   {certs.items.map((cert) => (
                     <div
                       key={cert.id}
-                      className="snap-start shrink-0 flex"
-                      style={{ width: cardW }}
+                      className="snap-start shrink-0 flex basis-full sm:basis-[calc((100%_-_0.75rem)/2)] lg:basis-[calc((100%_-_1.5rem)/3)]"
                     >
                       <div className="w-full flex">
                         <CertificateCard {...cert} />

@@ -35,7 +35,7 @@ export const Footer = () => {
       >
         <div className="max-w-5xl mx-auto px-4 py-10 flex flex-col md:flex-row items-center justify-between gap-8">
           <div className="text-center md:text-left shrink-0">
-            {/* Misma marca que el header �?' home */}
+            {/* Misma marca que el header → home */}
             <a
               href="#home"
               onClick={goHome}
