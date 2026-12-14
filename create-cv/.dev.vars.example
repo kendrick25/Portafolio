@@ -1,0 +1,15 @@
+# Copiar a .dev.vars (ignorado por git) y rellenar. NUNCA commitear valores reales.
+# Los lee `npm run dev` (vite.config.js → /api/contact) y `wrangler pages dev`.
+# En producción: Cloudflare Pages → Settings → Variables and Secrets (tipo "Secret").
+#
+# EMAILJS_SERVICE_ID    dashboard.emailjs.com > Email Services  > Service ID
+# EMAILJS_TEMPLATE_ID   dashboard.emailjs.com > Email Templates > Template ID
+# EMAILJS_PUBLIC_KEY    dashboard.emailjs.com > Account > General > Public Key
+# EMAILJS_PRIVATE_KEY   dashboard.emailjs.com > Account > General > Private Key (SECRETO)
+#
+# En EmailJS > Account > Security activar "Allow EmailJS API for non-browser applications"
+# (la llamada sale del servidor de Cloudflare, no del navegador).
+EMAILJS_SERVICE_ID=
+EMAILJS_TEMPLATE_ID=
+EMAILJS_PUBLIC_KEY=
+EMAILJS_PRIVATE_KEY=

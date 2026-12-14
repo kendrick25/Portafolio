@@ -10,6 +10,7 @@ import {
   buildSeoHead,
   buildSitemap,
 } from "./src/cms/infrastructure/seo.js";
+import { handleContact } from "./functions/api/contact.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const contentFile = path.join(__dirname, "src", "cms", "infrastructure", "siteContent.json");
@@ -198,6 +199,64 @@ function adminApiPlugin() {
   };
 }
 
+/** Variables locales de las Pages Functions (mismo archivo que usa wrangler) */
+function readDevVars() {
+  const file = path.join(__dirname, ".dev.vars");
+  if (!fs.existsSync(file)) return {};
+  const vars = {};
+  for (const line of fs.readFileSync(file, "utf8").split(/\r?\n/)) {
+    const m = /^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/.exec(line);
+    if (m) vars[m[1]] = m[2].replace(/^["']|["']$/g, "");
+  }
+  return vars;
+}
+
+/**
+ * Solo en `npm run dev`: atiende POST /api/contact con la misma Pages Function
+ * (functions/api/contact.js) y los secretos de .dev.vars. En producción lo sirve Cloudflare.
+ */
+function contactDevPlugin() {
+  return {
+    name: "contact-dev-function",
+    apply: "serve",
+    configureServer(server) {
+      server.middlewares.use(async (req, res, next) => {
+        if (req.url?.split("?")[0] !== "/api/contact") return next();
+        if (req.method !== "POST") {
+          res.statusCode = 405;
+          res.setHeader("Allow", "POST");
+          return res.end();
+        }
+        try {
+          const body = await readBody(req, 16 * 1024 + 1);
+          const headers = new Headers();
+          for (const [key, value] of Object.entries(req.headers)) {
+            if (typeof value === "string") headers.set(key, value);
+          }
+          const request = new Request(`http://${req.headers.host}${req.url}`, {
+            method: "POST",
+            headers,
+            body,
+          });
+          const response = await handleContact(request, readDevVars());
+          res.statusCode = response.status;
+          response.headers.forEach((value, key) => res.setHeader(key, value));
+          res.end(await response.text());
+        } catch (err) {
+          res.statusCode = err.status || 500;
+          res.setHeader("Content-Type", "application/json; charset=utf-8");
+          res.end(
+            JSON.stringify({
+              ok: false,
+              error: err.status === 413 ? "payload_too_large" : "internal_error",
+            })
+          );
+        }
+      });
+    },
+  };
+}
+
 const SEO_PLACEHOLDER = "<!-- seo:head -->";
 
 function readSiteContent() {
@@ -229,5 +288,11 @@ function seoPlugin() {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), adminApiPlugin(), seoPlugin()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    adminApiPlugin(),
+    contactDevPlugin(),
+    seoPlugin(),
+  ],
 });

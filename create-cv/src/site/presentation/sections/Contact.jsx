@@ -1,13 +1,24 @@
 import { useState } from "react";
-import emailjs from "emailjs-com";
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { RevealOnScroll } from "../../../shared/presentation/ui/RevealOnScroll";
 import { SectionTitle } from "../../../shared/presentation/ui/SectionTitle";
 import { getIcon } from "../../../shared/presentation/icons/IconRegistry";
 import { useContent } from "../../../cms/application";
 import { glowShadow } from "../../../shared/application/theme/styleHelpers";
+import { CONTACT_HONEYPOT, CONTACT_LIMITS } from "../../domain/contactForm";
 
-const INITIAL_FORM = { name: "", email: "", message: "" };
+const INITIAL_FORM = { name: "", email: "", message: "", [CONTACT_HONEYPOT]: "" };
+
+/** Envía el formulario a la Pages Function (las claves de EmailJS solo viven en el servidor) */
+async function sendContact(formData) {
+  const res = await fetch("/api/contact", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(formData),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.ok) throw new Error(data.error || `http_${res.status}`);
+}
 
 export const Contact = () => {
   const { content, theme } = useContent();
@@ -40,12 +51,7 @@ export const Contact = () => {
     setError("");
 
     try {
-      await emailjs.sendForm(
-        import.meta.env.VITE_SERVICE_ID,
-        import.meta.env.VITE_TEMPLATE_ID,
-        e.target,
-        import.meta.env.VITE_PUBLIC_KEY
-      );
+      await sendContact(formData);
       setStatus("success");
       setFormData(INITIAL_FORM);
     } catch {
@@ -109,6 +115,19 @@ export const Contact = () => {
               style={infoCard}
             >
               <form className="space-y-5" onSubmit={handleSubmit}>
+                {/* Honeypot anti-bots: invisible y fuera del orden de tabulación */}
+                <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+                  <label htmlFor={CONTACT_HONEYPOT}>No rellenar</label>
+                  <input
+                    type="text"
+                    id={CONTACT_HONEYPOT}
+                    name={CONTACT_HONEYPOT}
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={formData[CONTACT_HONEYPOT]}
+                    onChange={handleChange(CONTACT_HONEYPOT)}
+                  />
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div className="relative">
                     <label htmlFor="name" className="sr-only">
@@ -123,6 +142,7 @@ export const Contact = () => {
                       name="name"
                       autoComplete="name"
                       required
+                      maxLength={CONTACT_LIMITS.name}
                       value={formData.name}
                       style={inputStyle}
                       placeholder={fields.namePlaceholder}
@@ -145,6 +165,7 @@ export const Contact = () => {
                       name="email"
                       autoComplete="email"
                       required
+                      maxLength={CONTACT_LIMITS.email}
                       value={formData.email}
                       style={inputStyle}
                       placeholder={fields.emailPlaceholder}
@@ -169,6 +190,7 @@ export const Contact = () => {
                     id="message"
                     name="message"
                     required
+                    maxLength={CONTACT_LIMITS.message}
                     value={formData.message}
                     rows={7}
                     style={{
