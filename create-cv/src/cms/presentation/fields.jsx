@@ -67,6 +67,46 @@ export function DateField({ label, value, onChange }) {
   );
 }
 
+/** Deslizador con el valor a la derecha de la etiqueta */
+export function Slider({ label, value, min, max, step, onChange, disabled, format = (v) => `${Math.round(v)} %` }) {
+  return (
+    <label className={`block space-y-1 ${disabled ? "opacity-40" : ""}`}>
+      <span className="flex justify-between text-xs text-gray-400">
+        {label}
+        <span className="tabular-nums text-gray-300">{format(value)}</span>
+      </span>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        disabled={disabled}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="w-full accent-cyan-400"
+      />
+    </label>
+  );
+}
+
+/** Casilla con texto de ayuda debajo */
+export function CheckField({ label, hint, checked, onChange }) {
+  return (
+    <label className="flex cursor-pointer items-start gap-2 text-xs text-gray-300">
+      <input
+        type="checkbox"
+        checked={Boolean(checked)}
+        onChange={(e) => onChange(e.target.checked)}
+        className="mt-0.5 size-3.5 shrink-0 accent-cyan-400"
+      />
+      <span>
+        {label}
+        {hint ? <span className="block text-[11px] text-gray-500">{hint}</span> : null}
+      </span>
+    </label>
+  );
+}
+
 export function TextArea({ label, value, onChange, rows = 3 }) {
   return (
     <label className="block space-y-1.5">

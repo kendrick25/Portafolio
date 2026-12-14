@@ -68,6 +68,11 @@ export const defaultContent = {
     name: "soy Kendrick Alejandro Sánchez Beitia",
     paragraph:
       "Soy un desarrollador que disfruta creando aplicaciones de escritorio y web, de forma que sean limpias y escalables. Mi objetivo es crear soluciones que ofrezcan un rendimiento óptimo y una experiencia de usuario excepcional.",
+    /** Animación de escritura del saludo: `speed` = ms por letra (20–200) */
+    typing: {
+      enabled: true,
+      speed: 70,
+    },
     ctaPrimary: {
       label: "Ver proyectos",
       href: "#projects",

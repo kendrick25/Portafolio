@@ -9,6 +9,8 @@ import { CONTAINER } from "../../../shared/presentation/ui/layout";
 import { clampNumber } from "../../../shared/application/number";
 import { FramedMedia } from "../../../shared/presentation/ui/FramedMedia";
 import { DEFAULT_VIDEO, readVideo } from "../../../shared/application/media";
+import { readTyping } from "../../../shared/application/typing";
+import { TypedHeading } from "../molecules/TypedHeading";
 
 /**
  * Capa que descubre la tinta: la imagen o el vídeo elegido en el panel (con su encuadre)
@@ -52,7 +54,8 @@ const HeroInkLayer = ({ image, options = {}, brand, colors }) => {
   );
 };
 
-export const Home = () => {
+/** @param {{ ready?: boolean }} props `ready`: ya pasó la pantalla de carga (empieza la escritura) */
+export const Home = ({ ready = true }) => {
   const { content, theme } = useContent();
   const home = content.home;
   const t = theme.home;
@@ -89,43 +92,16 @@ export const Home = () => {
       ) : null}
       <RevealOnScroll>
         <div className={`${CONTAINER} text-center z-10`}>
-          <h1
-            className="text-5xl md:text-7xl font-bold mb-6 bg-clip-text text-transparent leading-tight text-balance"
-            style={{
-              backgroundImage: `linear-gradient(to right, ${t.greetingFrom}, ${t.greetingTo})`,
-            }}
-          >
-            <span
-              style={{
-                backgroundImage: `linear-gradient(to right, ${t.greetingFrom}, ${t.greetingTo})`,
-                WebkitBackgroundClip: "text",
-                backgroundClip: "text",
-                color: "transparent",
-              }}
-            >
-              {home.greeting}
-            </span>
-            <span
-              style={{
-                backgroundImage: `linear-gradient(to right, ${t.nameFrom}, ${t.nameTo})`,
-                WebkitBackgroundClip: "text",
-                backgroundClip: "text",
-                color: "transparent",
-              }}
-            >
-              {home.greetingSuffix}{" "}
-            </span>
-            <span
-              style={{
-                backgroundImage: `linear-gradient(to right, ${theme.sectionTitle.from}, ${theme.sectionTitle.to})`,
-                WebkitBackgroundClip: "text",
-                backgroundClip: "text",
-                color: "transparent",
-              }}
-            >
-              {home.name}
-            </span>
-          </h1>
+          <TypedHeading
+            className="text-5xl md:text-7xl font-bold mb-6 leading-tight text-balance"
+            typing={readTyping(home.typing)}
+            active={ready}
+            segments={[
+              { text: home.greeting, from: t.greetingFrom, to: t.greetingTo },
+              { text: `${home.greetingSuffix} `, from: t.nameFrom, to: t.nameTo },
+              { text: home.name, from: theme.sectionTitle.from, to: theme.sectionTitle.to },
+            ]}
+          />
 
           <p
             className="text-justify text-lg mb-8 leading-relaxed text-pretty"

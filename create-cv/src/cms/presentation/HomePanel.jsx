@@ -1,7 +1,8 @@
 // Tab Home: grupos fijos en MasterDetailList (Textos, CTAs, Fondo)
 import { Home as HomeIcon } from "lucide-react";
 import { MasterDetailList } from "../../shared/presentation/ui/MasterDetailList";
-import { Field, IconPicker, TextArea } from "./fields";
+import { CheckField, Field, IconPicker, Slider, TextArea } from "./fields";
+import { readTyping, TYPING_SPEED, typingDuration } from "../../shared/application/typing";
 import { MediaField } from "./MediaField";
 
 const GROUPS = [
@@ -15,6 +16,40 @@ const LAYERS = [
   { id: "watermark", label: "Marca de agua", hint: "Patrón con el nombre de la marca" },
   { id: "image", label: "Imagen o vídeo", hint: "De la biblioteca, por URL o subido" },
 ];
+
+/** Velocidad de escritura: el deslizador va de lenta (izq.) a rápida (der.) */
+function TypingFields({ home, set }) {
+  const typing = readTyping(home.typing);
+  const { min, max, step } = TYPING_SPEED;
+  const text = `${home.greeting}${home.greetingSuffix} ${home.name}`;
+  const seconds = (typingDuration(text, typing.speed) / 1000).toFixed(1);
+  return (
+    <div className="grid gap-3 rounded-lg border border-white/10 bg-white/[0.02] p-3">
+      <CheckField
+        label="Animación de escritura"
+        hint="El saludo y el nombre se escriben letra a letra al abrir la página."
+        checked={typing.enabled}
+        onChange={(v) => set(["home", "typing", "enabled"], v)}
+      />
+      <div>
+        <Slider
+          label="Velocidad"
+          value={max + min - typing.speed}
+          min={min}
+          max={max}
+          step={step}
+          disabled={!typing.enabled}
+          onChange={(v) => set(["home", "typing", "speed"], max + min - v)}
+          format={() => `${typing.speed} ms por letra · ${seconds} s`}
+        />
+        <div className={`flex justify-between text-[11px] text-gray-500 ${typing.enabled ? "" : "opacity-40"}`}>
+          <span>Lenta</span>
+          <span>Rápida</span>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function GroupFields({ id, content, set }) {
   const home = content.home;
@@ -39,6 +74,7 @@ function GroupFields({ id, content, set }) {
             value={home.name}
             onChange={(v) => set(["home", "name"], v)}
           />
+          <TypingFields home={home} set={set} />
           <TextArea
             label="Párrafo"
             value={home.paragraph}

@@ -33,6 +33,7 @@ import { ServicesPanel } from "./ServicesPanel";
 import {
   AdminSection,
   ArrayChips,
+  CheckField,
   DateField,
   Field,
   IconPicker,
@@ -363,20 +364,12 @@ export function AdminPanel({ onClose }) {
                       value={item.href}
                       onChange={(v) => patch({ ...item, href: v })}
                     />
-                    <label className="flex cursor-pointer items-start gap-2 text-xs text-gray-300">
-                      <input
-                        type="checkbox"
-                        checked={Boolean(item.button)}
-                        onChange={(e) => patch({ ...item, button: e.target.checked })}
-                        className="mt-0.5 size-3.5 shrink-0 accent-cyan-400"
-                      />
-                      <span>
-                        Mostrar como botón
-                        <span className="block text-[11px] text-gray-500">
-                          Mismo estilo que los botones del hero (colores: Tema → Inicio → CTA2).
-                        </span>
-                      </span>
-                    </label>
+                    <CheckField
+                      label="Mostrar como botón"
+                      hint="Mismo estilo que los botones del hero (colores: Tema → Inicio → CTA2)."
+                      checked={item.button}
+                      onChange={(v) => patch({ ...item, button: v })}
+                    />
                     {item.button ? (
                       <IconPicker
                         label="Icono del botón"

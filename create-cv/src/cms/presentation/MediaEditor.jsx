@@ -18,6 +18,7 @@ import {
 } from "../../shared/application/media";
 import { useBodyScrollLock } from "../../shared/presentation/hooks/scroll";
 import { useModalFocus } from "../../shared/presentation/hooks/focus";
+import { CheckField, Slider } from "./fields";
 
 const round = (n) => Math.round(n * 10) / 10;
 const clamp01 = (n) => Math.min(100, Math.max(0, n));
@@ -37,27 +38,6 @@ const PLAYBACK = [
 
 const btnCls =
   "inline-flex min-h-8 items-center justify-center gap-1.5 rounded border border-white/10 bg-white/5 px-2 text-[11px] text-gray-200 hover:border-cyan-400/50 hover:text-cyan-200 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400";
-
-function Slider({ label, value, min, max, step, onChange, disabled, format = (v) => `${Math.round(v)} %` }) {
-  return (
-    <label className={`block space-y-1 ${disabled ? "opacity-40" : ""}`}>
-      <span className="flex justify-between text-xs text-gray-400">
-        {label}
-        <span className="tabular-nums text-gray-300">{format(value)}</span>
-      </span>
-      <input
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        disabled={disabled}
-        onChange={(e) => onChange(Number(e.target.value))}
-        className="w-full accent-cyan-400"
-      />
-    </label>
-  );
-}
 
 /**
  * @param {{ media: { src: string, frame?: object, video?: object } | null,
@@ -362,18 +342,13 @@ export function MediaEditor({ media, onApply, onClose, background = false }) {
               <fieldset className="space-y-2 border-t border-white/10 pt-3">
                 <legend className="mb-1 text-xs font-semibold text-gray-200">Reproducción</legend>
                 {PLAYBACK.map(({ key, label, hint }) => (
-                  <label key={key} className="flex cursor-pointer items-start gap-2 text-xs text-gray-300">
-                    <input
-                      type="checkbox"
-                      checked={video[key]}
-                      onChange={(e) => setV({ [key]: e.target.checked })}
-                      className="mt-0.5 size-3.5 shrink-0 accent-cyan-400"
-                    />
-                    <span>
-                      {label}
-                      <span className="block text-[11px] text-gray-500">{hint}</span>
-                    </span>
-                  </label>
+                  <CheckField
+                    key={key}
+                    label={label}
+                    hint={hint}
+                    checked={video[key]}
+                    onChange={(v) => setV({ [key]: v })}
+                  />
                 ))}
                 {!video.muted && video.autoplay ? (
                   <p className="text-[11px] text-amber-300/80">

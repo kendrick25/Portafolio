@@ -106,7 +106,7 @@ function Site() {
         <MobileMenu menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
         <ScrollProgress />
         <main className="flex-1">
-          <Home />
+          <Home ready={isLoaded} />
           {orderSections(content.nav, SECTION_IDS).map((id) => {
             const Section = SECTIONS[id];
             return <Section key={id} />;
