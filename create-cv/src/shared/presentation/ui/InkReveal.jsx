@@ -6,7 +6,8 @@ import { prefersReducedMotion } from "../hooks/motion";
  * del color del fondo y el cursor la descubre con manchas de borde irregular
  * que crecen y se cierran solas. Solo anima mientras hay manchas vivas.
  *
- * Sin ratón (táctil) o con «reducir movimiento»: la capa se ve fija y tenue.
+ * Sin ratón (táctil): la capa se ve fija y tenue. Con «reducir movimiento» el
+ * efecto sigue (solo responde al cursor del usuario) pero las manchas no crecen.
  */
 
 const DOT_START = 8; // radio inicial de cada mancha (px)
@@ -69,8 +70,9 @@ export function InkReveal({
     if (!root || !canvas || !layer || !host || !ctx) return undefined;
 
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
-    const interactive = finePointer.matches && !prefersReducedMotion();
-    // Sin ratón / movimiento reducido: capa fija y tenue, sin canvas
+    const interactive = finePointer.matches;
+    const calm = prefersReducedMotion(); // manchas a tamaño final, sin crecer
+    // Sin ratón: capa fija y tenue, sin canvas
     canvas.hidden = !interactive;
     layer.style.opacity = interactive ? "1" : String(staticOpacity);
     if (!interactive) return undefined;
@@ -109,7 +111,8 @@ export function InkReveal({
           dots.splice(i, 1);
           continue;
         }
-        const r = DOT_START + (size * d.scale - DOT_START) * easeOutCubic(t);
+        const grow = calm ? 1 : easeOutCubic(t);
+        const r = DOT_START + (size * d.scale - DOT_START) * grow;
         const alpha = 1 - t * t;
         const g = ctx.createRadialGradient(d.x, d.y, r * 0.2, d.x, d.y, r);
         g.addColorStop(0, `rgba(0,0,0,${alpha})`);

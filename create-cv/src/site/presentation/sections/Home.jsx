@@ -24,7 +24,7 @@ const HeroInkLayer = ({ image, brand, colors }) => {
       className="absolute -inset-x-24 inset-y-0 flex -rotate-6 flex-col justify-center gap-3 font-mono text-4xl font-bold whitespace-nowrap select-none md:text-6xl"
       style={{
         // Tenue, como una marca de agua: no debe competir con el texto del hero
-        opacity: 0.35,
+        opacity: 0.6,
         backgroundImage: `linear-gradient(110deg, ${colors.from}, ${colors.to}, ${colors.accent})`,
         WebkitBackgroundClip: "text",
         backgroundClip: "text",
