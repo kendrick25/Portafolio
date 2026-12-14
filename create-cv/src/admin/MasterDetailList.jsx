@@ -42,6 +42,8 @@ export function MasterDetailList({
   palette = null,
   /** Antepone el título de la lista en la cabecera del detalle («Lista · ítem») */
   detailPrefix = true,
+  /** Cabecera del detalle; ocultarla si el contenido ya trae su propio título */
+  detailHeader = true,
 }) {
   const p = palette;
   const [activeId, setActiveId] = useState(() =>
@@ -364,6 +366,7 @@ export function MasterDetailList({
                     p ? { borderColor: p.border, backgroundColor: p.panel } : undefined
                   }
                 >
+                  {detailHeader && (
                   <div className="flex items-center justify-between gap-2 px-4 pt-4 pb-2">
                     <span
                       className="text-[11px] font-bold uppercase tracking-wider text-gray-500"
@@ -379,7 +382,8 @@ export function MasterDetailList({
                       </span>
                     )}
                   </div>
-                  <div className="px-4 pb-4">
+                  )}
+                  <div className={`px-4 pb-4 ${detailHeader ? "" : "pt-4"}`}>
                     {renderItem(item, idx, (next) => patchActive(next))}
                   </div>
                 </div>

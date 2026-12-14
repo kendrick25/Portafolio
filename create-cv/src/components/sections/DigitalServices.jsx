@@ -1,6 +1,6 @@
 // Sección Servicios digitales: tabs por servicio + MasterDetailList final
 import { useState } from "react";
-import { Check, CircleDot, Rocket, Target } from "lucide-react";
+import { Check, CircleDot, Rocket, ScrollText, Target } from "lucide-react";
 import { RevealOnScroll } from "../RevealOnScroll";
 import { SectionTitle } from "../ui/SectionTitle";
 import { MasterDetailList } from "../../admin/MasterDetailList";
@@ -9,6 +9,26 @@ import { useContent } from "../../content/ContentContext";
 import { resolveTheme } from "../../content/theme";
 import { withAlpha } from "../../content/colorUtils";
 import { SERVICE_INFO_GROUPS } from "../../content/servicesInfo";
+
+/** Sub-tarjeta legible en claro y oscuro: superficie de página + acento a la izquierda */
+const subCardClass = "rounded-lg border border-l-[3px] p-3";
+const subCardStyle = (theme) => ({
+  borderColor: theme.projects.cardBorder,
+  borderLeftColor: theme.sectionTitle.to,
+  backgroundColor: theme.page.background,
+});
+
+/** Encabezado de un grupo de Información: icono + título */
+function InfoHeading({ icon: Icon, iconColor, theme, children }) {
+  return (
+    <div className="flex items-center gap-2 mb-3">
+      <Icon aria-hidden="true" className="size-4 shrink-0" style={{ color: iconColor }} />
+      <h4 className="font-bold" style={{ color: theme.projects.title }}>
+        {children}
+      </h4>
+    </div>
+  );
+}
 
 function PlanCard({ plan, theme }) {
   const accent = theme.sectionTitle.to;
@@ -245,11 +265,8 @@ function ServiceDetail({ section, theme }) {
             {section.extras.map((ex, i) => (
               <div
                 key={i}
-                className="rounded-lg border p-3"
-                style={{
-                  borderColor: theme.projects.cardBorder,
-                  backgroundColor: "rgba(0,0,0,0.2)",
-                }}
+                className={subCardClass}
+                style={subCardStyle(theme)}
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1">
                   <span
@@ -259,8 +276,8 @@ function ServiceDetail({ section, theme }) {
                     {ex.name}
                   </span>
                   <span
-                    className="text-xs font-bold"
-                    style={{ color: theme.sectionTitle.to }}
+                    className="text-xs font-bold tabular-nums"
+                    style={{ color: theme.projects.title }}
                   >
                     {ex.price}
                   </span>
@@ -285,19 +302,9 @@ function InfoGroups({ s, theme }) {
       case "notIncluded":
         return (
           <div>
-            <div className="flex items-center gap-2 mb-3">
-              <CircleDot
-                aria-hidden="true"
-                className="size-4"
-                style={{ color: "#f87171" }}
-              />
-              <h4
-                className="font-bold"
-                style={{ color: theme.projects.title }}
-              >
-                {s.notIncluded.title}
-              </h4>
-            </div>
+            <InfoHeading icon={CircleDot} iconColor={theme.contact.error} theme={theme}>
+              {s.notIncluded.title}
+            </InfoHeading>
             <p className="text-sm mb-3" style={{ color: theme.projects.body }}>
               {s.notIncluded.description}
             </p>
@@ -314,19 +321,9 @@ function InfoGroups({ s, theme }) {
       case "process":
         return (
           <div>
-            <div className="flex items-center gap-2 mb-3">
-              <Target
-                aria-hidden="true"
-                className="size-4"
-                style={{ color: accent }}
-              />
-              <h4
-                className="font-bold"
-                style={{ color: theme.projects.title }}
-              >
-                {s.process.title}
-              </h4>
-            </div>
+            <InfoHeading icon={Target} iconColor={accent} theme={theme}>
+              {s.process.title}
+            </InfoHeading>
             <ul className="space-y-3">
               {s.process.steps?.map((step) => (
                 <li key={step.n || step.title} className="flex gap-3">
@@ -357,12 +354,9 @@ function InfoGroups({ s, theme }) {
       case "conditions":
         return (
           <div>
-            <h4
-              className="font-bold mb-3"
-              style={{ color: theme.projects.title }}
-            >
+            <InfoHeading icon={ScrollText} iconColor={accent} theme={theme}>
               {s.conditions.title}
-            </h4>
+            </InfoHeading>
             <ul
               className="space-y-2 text-sm mb-4"
               style={{ color: theme.projects.body }}
@@ -375,14 +369,10 @@ function InfoGroups({ s, theme }) {
               {s.conditions.byService?.map((c, i) => (
                 <div
                   key={`${c.service}-${i}`}
-                  className="rounded-lg border p-3 text-sm"
-                  style={{
-                    borderColor: theme.projects.cardBorder,
-                    backgroundColor: "rgba(0,0,0,0.15)",
-                    color: theme.projects.body,
-                  }}
+                  className={`${subCardClass} text-sm`}
+                  style={{ ...subCardStyle(theme), color: theme.projects.body }}
                 >
-                  <strong style={{ color: accent }}>{c.service}: </strong>
+                  <strong style={{ color: theme.projects.title }}>{c.service}: </strong>
                   {c.text}
                 </div>
               ))}
@@ -402,7 +392,7 @@ function InfoGroups({ s, theme }) {
       onChange={() => {}}
       selectOnly
       minimal
-      detailPrefix={false}
+      detailHeader={false}
       palette={{
         border: theme.projects.cardBorder,
         surface: theme.projects.cardBg,
