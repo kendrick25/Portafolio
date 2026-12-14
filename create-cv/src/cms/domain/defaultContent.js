@@ -76,10 +76,12 @@ export const defaultContent = {
       href: "#contact",
       icon: "Mail",
     },
-    backgroundImages: [],
-    /** Revelado a tinta con el cursor (la 1.ª imagen de fondo, o un patrón con la marca) */
+    /** Fondo del hero que se revela a tinta con el cursor */
     inkReveal: {
       enabled: true,
+      /** "watermark": patrón con la marca · "image": la imagen de `image` */
+      layer: "watermark",
+      image: "",
       brushSize: 90,
       duration: 560,
     },

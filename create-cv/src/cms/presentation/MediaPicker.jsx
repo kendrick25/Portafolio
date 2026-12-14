@@ -17,7 +17,10 @@ import { handleTablistKeyDown, useModalFocus } from "../../shared/presentation/h
 const ACCEPT = "image/*";
 
 export function MediaThumb({ src, alt = "", className = "" }) {
-  const [status, setStatus] = useState("loading");
+  // El estado va ligado al src: al cambiar la URL vuelve a "loading" y reintenta
+  const [load, setLoad] = useState({ src, status: "loading" });
+  const status = load.src === src ? load.status : "loading";
+  const setStatus = (next) => setLoad({ src, status: next });
 
   return (
     <span

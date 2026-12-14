@@ -9,13 +9,13 @@ import { CONTAINER } from "../../../shared/presentation/ui/layout";
 const clamp = (n, min, max, fallback) =>
   Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
 
-/** Capa que descubre la tinta: la 1.ª imagen de fondo o, sin imágenes, la marca en patrón */
+/** Capa que descubre la tinta: la imagen elegida en el panel o, si no hay, la marca en patrón */
 const HeroInkLayer = ({ image, brand, colors }) => {
-  if (image?.src) {
+  if (image) {
     return (
       <div
         className="absolute inset-0 bg-cover bg-center"
-        style={{ backgroundImage: `url("${encodeURI(image.src)}")` }}
+        style={{ backgroundImage: `url("${encodeURI(image)}")` }}
       />
     );
   }
@@ -80,7 +80,9 @@ export const Home = () => {
           className="-z-10"
         >
           <HeroInkLayer
-            image={home.backgroundImages?.[0]}
+            image={
+              home.inkReveal.layer === "image" ? home.inkReveal.image?.trim() : ""
+            }
             brand={content.brand}
             colors={{
               from: t.greetingFrom,

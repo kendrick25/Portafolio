@@ -1,18 +1,24 @@
-// Tab Home: grupos fijos en MasterDetailList (Textos, CTAs, Imágenes)
+// Tab Home: grupos fijos en MasterDetailList (Textos, CTAs, Fondo)
 import { Home as HomeIcon } from "lucide-react";
 import { MasterDetailList } from "../../shared/presentation/ui/MasterDetailList";
 import { Field, IconPicker, TextArea } from "./fields";
-import { ImageManager } from "./ImageManager";
+import { MediaField } from "./MediaField";
 
 const GROUPS = [
   { id: "textos", label: "Textos" },
   { id: "ctaPrimary", label: "CTA primario" },
   { id: "ctaSecondary", label: "CTA secundario" },
-  { id: "images", label: "Imágenes" },
+  { id: "images", label: "Fondo" },
+];
+
+const LAYERS = [
+  { id: "watermark", label: "Marca de agua", hint: "Patrón con el nombre de la marca" },
+  { id: "image", label: "Imagen", hint: "De la biblioteca, por URL o subida" },
 ];
 
 function GroupFields({ id, content, set }) {
   const home = content.home;
+  const layer = home.inkReveal?.layer === "image" ? "image" : "watermark";
 
   switch (id) {
     case "textos":
@@ -100,6 +106,42 @@ function GroupFields({ id, content, set }) {
             />
             Revelar el fondo con el cursor (efecto tinta)
           </label>
+          <fieldset className="grid gap-2">
+            <legend className="mb-1.5 text-xs font-medium text-gray-400">
+              Fondo del hero
+            </legend>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {LAYERS.map((option) => (
+                <label
+                  key={option.id}
+                  className="flex cursor-pointer gap-2 rounded-lg border border-white/10 bg-white/[0.03] p-3 text-xs text-gray-400 has-[:checked]:border-cyan-400/60 has-[:checked]:bg-cyan-500/10 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-cyan-400"
+                >
+                  <input
+                    type="radio"
+                    name="hero-ink-layer"
+                    value={option.id}
+                    checked={layer === option.id}
+                    onChange={() => set(["home", "inkReveal", "layer"], option.id)}
+                    className="mt-0.5 size-3.5 shrink-0 accent-cyan-400"
+                  />
+                  <span>
+                    <span className="block font-semibold text-gray-100">
+                      {option.label}
+                    </span>
+                    {option.hint}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          {layer === "image" ? (
+            <MediaField
+              label="Imagen de fondo"
+              folder="hero"
+              value={home.inkReveal?.image || ""}
+              onChange={(v) => set(["home", "inkReveal", "image"], v)}
+            />
+          ) : null}
           <div className="grid gap-3 sm:grid-cols-2">
             <Field
               label="Tamaño de la mancha (px)"
@@ -120,15 +162,9 @@ function GroupFields({ id, content, set }) {
             />
           </div>
           <p className="text-xs text-gray-500">
-            Se revela la primera imagen de la lista; sin imágenes, un patrón con
-            la marca. En móvil o con «reducir movimiento» se muestra fija y tenue.
+            Con «Imagen» y ninguna elegida se usa la marca de agua. En móvil el
+            fondo se muestra fijo y tenue.
           </p>
-          <ImageManager
-            label="Imágenes de fondo / hero"
-            folder="projects"
-            images={home.backgroundImages || []}
-            onChange={(v) => set(["home", "backgroundImages"], v)}
-          />
         </div>
       );
     default:

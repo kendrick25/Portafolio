@@ -1,11 +1,16 @@
-// Selector de favicon (icono de pestaña) — MediaPicker de un solo archivo
+// Campo de una sola imagen (favicon, fondo del hero…) — abre el MediaPicker
 import { useState } from "react";
 import { Image as ImageIcon, Trash2, Upload } from "lucide-react";
 import { MediaPicker, MediaThumb } from "./MediaPicker";
 import { inputCls } from "../../shared/presentation/ui/formStyles";
 
-
-export function FaviconField({ label = "Icono de pestaña (favicon)", value = "", onChange }) {
+export function MediaField({
+  label,
+  value = "",
+  onChange,
+  folder = "misc",
+  placeholder = "/images/… o https://…",
+}) {
   const [pickerOpen, setPickerOpen] = useState(false);
 
   return (
@@ -18,7 +23,7 @@ export function FaviconField({ label = "Icono de pestaña (favicon)", value = ""
           aria-hidden="true"
         >
           {value ? (
-            <MediaThumb src={value} alt="Favicon" className="size-12" />
+            <MediaThumb src={value} alt="" className="size-12" />
           ) : (
             <ImageIcon className="size-5 text-gray-600" />
           )}
@@ -28,9 +33,9 @@ export function FaviconField({ label = "Icono de pestaña (favicon)", value = ""
           <input
             value={value || ""}
             onChange={(e) => onChange(e.target.value)}
-            placeholder="/images/favicon.svg o https://…"
+            placeholder={placeholder}
             className={inputCls}
-            aria-label="Ruta o URL del favicon"
+            aria-label={`${label}: ruta o URL`}
           />
           <div className="flex flex-wrap gap-2">
             <button
@@ -62,7 +67,7 @@ export function FaviconField({ label = "Icono de pestaña (favicon)", value = ""
           onChange(src);
           setPickerOpen(false);
         }}
-        folder="favicon"
+        folder={folder}
         selectedSrc={value || null}
       />
     </div>

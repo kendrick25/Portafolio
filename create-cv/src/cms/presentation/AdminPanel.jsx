@@ -24,7 +24,7 @@ import { useModalFocus } from "../../shared/presentation/hooks/focus";
 import { ColorField } from "./ColorField";
 import { MasterDetailList } from "../../shared/presentation/ui/MasterDetailList";
 import { ImageManager } from "./ImageManager";
-import { FaviconField } from "./FaviconField";
+import { MediaField } from "./MediaField";
 import { ThemePanel } from "./ThemePanel";
 import { HomePanel } from "./HomePanel";
 import { AboutPanel } from "./AboutPanel";
@@ -270,7 +270,10 @@ export function AdminPanel({ onClose }) {
                   value={content.meta.description}
                   onChange={(v) => set(["meta", "description"], v)}
                 />
-                <FaviconField
+                <MediaField
+                  label="Icono de pestaña (favicon)"
+                  folder="favicon"
+                  placeholder="/images/favicon.svg o https://…"
                   value={content.meta.favicon || ""}
                   onChange={(v) => set(["meta", "favicon"], v)}
                 />

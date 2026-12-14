@@ -727,8 +727,7 @@
       "label": "Contáctame",
       "href": "#contact",
       "icon": "Mail"
-    },
-    "backgroundImages": []
+    }
   },
   "about": {
     "title": "Acerca de mí",
