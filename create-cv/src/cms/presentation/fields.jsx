@@ -3,6 +3,7 @@ import { ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
 import { getIcon, ICON_NAMES } from "../../shared/presentation/icons/IconRegistry";
 import { normalizeTech } from "../../shared/presentation/icons/techs.jsx";
 import { inputCls } from "../../shared/presentation/ui/formStyles";
+import { DragHandle, useReorder } from "./reorder";
 
 
 export function Field({ label, value, onChange, type = "text", ...rest }) {
@@ -185,12 +186,7 @@ export function ListEditor({
   itemLabel = (_, index) => `Elemento ${index + 1}`,
   emptyMessage = "Sin elementos todavía.",
 }) {
-  const move = (from, to) => {
-    if (to < 0 || to >= items.length) return;
-    const next = [...items];
-    [next[from], next[to]] = [next[to], next[from]];
-    onChange(next);
-  };
+  const { handleProps, rowProps, rowClass, move } = useReorder(items, onChange);
 
   const removeAt = (index) => {
     if (!confirm(`¿Eliminar "${itemLabel(items[index], index)}"?`)) return;
@@ -223,9 +219,11 @@ export function ListEditor({
           // key por índice: los campos editan el propio ítem (sin remontar)
           <div
             key={item?.id ?? index}
-            className="rounded-lg border border-white/10 bg-white/[0.03] p-3 space-y-2"
+            {...rowProps(index)}
+            className={`rounded-lg border border-white/10 bg-white/[0.03] p-3 space-y-2 transition-colors ${rowClass(index)}`}
           >
             <div className="flex items-center gap-2">
+              <DragHandle {...handleProps(index, name)} />
               <span className="grid size-6 shrink-0 place-items-center rounded bg-white/10 font-mono text-[10px] font-bold text-gray-400">
                 {String(index + 1).padStart(2, "0")}
               </span>
@@ -277,6 +275,7 @@ export function ListEditor({
 
 export function ArrayChips({ label, value = [], onChange }) {
   const [draft, setDraft] = useState("");
+  const { handleProps, rowProps, rowClass } = useReorder(value, onChange);
   return (
     <div className="space-y-1.5">
       <span className="text-xs font-medium text-gray-400">{label}</span>
@@ -284,8 +283,10 @@ export function ArrayChips({ label, value = [], onChange }) {
         {value.map((item, i) => (
           <span
             key={`${item}-${i}`}
-            className="inline-flex items-center gap-1 text-xs bg-blue-500/10 text-blue-300 rounded-full px-2 py-1"
+            {...rowProps(i)}
+            className={`inline-flex items-center gap-1 text-xs bg-blue-500/10 text-blue-300 rounded-full border border-transparent pl-0.5 pr-2 py-0.5 transition-colors ${rowClass(i)}`}
           >
+            <DragHandle {...handleProps(i, item)} className="!min-h-6 !w-5 rounded-full" />
             {item}
             <button
               type="button"
@@ -360,6 +361,8 @@ export function TechChips({ label, value = [], onChange }) {
     commit(items.filter((_, idx) => idx !== i));
   };
 
+  const { handleProps, rowProps, rowClass } = useReorder(items, commit);
+
   return (
     <div className="space-y-2">
       <span className="text-xs font-medium text-gray-400">{label}</span>
@@ -371,8 +374,10 @@ export function TechChips({ label, value = [], onChange }) {
             // key por índice: el nombre se edita en el propio input (remontaría y perdería foco)
             <div
               key={i}
-              className="flex flex-wrap items-center gap-2 rounded border border-white/10 bg-white/[0.03] px-2 py-1.5"
+              {...rowProps(i)}
+              className={`flex flex-wrap items-center gap-2 rounded border border-white/10 bg-white/[0.03] px-2 py-1.5 transition-colors ${rowClass(i)}`}
             >
+              <DragHandle {...handleProps(i, tech.name || `tech ${i + 1}`)} />
               <span
                 className="size-7 grid place-items-center rounded bg-white/5 text-cyan-300 shrink-0"
                 aria-hidden="true"
