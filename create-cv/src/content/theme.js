@@ -1,5 +1,9 @@
 import { defaultTheme } from "./defaultTheme";
-import { withAlpha } from "./colorUtils";
+import { mixColors, withAlpha } from "./colorUtils";
+
+/** Texto del hover de un CTA sobre fondo claro: su color oscurecido (contraste AA) */
+const INK = "#0f172a";
+const ctaHoverInk = (cta) => mixColors(withAlpha(cta.bg, 1), INK, 0.5);
 import { deepMerge } from "../utils/object";
 
 /**
@@ -64,10 +68,12 @@ export function toLightTheme(dark) {
       ctaPrimary: {
         ...d.home.ctaPrimary,
         text: "#ffffff",
+        hoverText: ctaHoverInk(d.home.ctaPrimary),
       },
       ctaSecondary: {
         ...d.home.ctaSecondary,
         text: "#ffffff",
+        hoverText: ctaHoverInk(d.home.ctaSecondary),
       },
     },
     about: {

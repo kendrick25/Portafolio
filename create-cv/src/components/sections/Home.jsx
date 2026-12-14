@@ -4,6 +4,24 @@ import { getIcon } from "../../content/IconRegistry";
 import { useContent } from "../../content/ContentContext";
 import { glowShadow } from "../../content/styleHelpers";
 
+/** CTA del hero: colores normal/hover del tema (panel local → Tema → Inicio) vía variables CSS */
+const CtaLink = ({ href, tokens, children }) => (
+  <a
+    href={href}
+    className="relative inline-flex min-h-11 items-center gap-2 overflow-hidden rounded border px-6 py-3 font-medium transition-[transform,box-shadow,background-color,color] duration-150 [background-color:var(--cta-bg)] [color:var(--cta-text)] hover:-translate-y-0.5 hover:[background-color:var(--cta-hbg)] hover:[color:var(--cta-htext)] hover:[box-shadow:var(--cta-glow)] focus-visible:[background-color:var(--cta-hbg)] focus-visible:[color:var(--cta-htext)] focus-visible:outline-2 focus-visible:outline-offset-2 active:translate-y-0"
+    style={{
+      "--cta-bg": tokens.bg,
+      "--cta-text": tokens.text,
+      "--cta-hbg": tokens.hoverBg,
+      "--cta-htext": tokens.hoverText || tokens.text,
+      "--cta-glow": glowShadow(tokens.bg).boxShadow,
+      borderColor: tokens.border,
+    }}
+  >
+    {children}
+  </a>
+);
+
 export const Home = () => {
   const { content, theme } = useContent();
   const home = content.home;
@@ -11,9 +29,6 @@ export const Home = () => {
   const PrimaryIcon = getIcon(home.ctaPrimary.icon);
   const PrimaryEnd = getIcon(home.ctaPrimary.endIcon);
   const SecondaryIcon = getIcon(home.ctaSecondary.icon);
-
-  const ctaBase =
-    "inline-flex items-center gap-2 py-3 px-6 rounded font-medium transition-[transform,box-shadow,background-color] duration-150 relative overflow-hidden hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 min-h-11 border";
 
   return (
     <section
@@ -68,23 +83,7 @@ export const Home = () => {
           </p>
 
           <div className="flex flex-wrap justify-center gap-4 sm:gap-8">
-            <a
-              href={home.ctaPrimary.href}
-              className={ctaBase}
-              style={{
-                backgroundColor: t.ctaPrimary.bg,
-                color: t.ctaPrimary.text,
-                borderColor: t.ctaPrimary.border,
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = t.ctaPrimary.hoverBg;
-                Object.assign(e.currentTarget.style, glowShadow(t.ctaPrimary.bg));
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = t.ctaPrimary.bg;
-                e.currentTarget.style.boxShadow = "none";
-              }}
-            >
+            <CtaLink href={home.ctaPrimary.href} tokens={t.ctaPrimary}>
               {PrimaryIcon ? (
                 <PrimaryIcon aria-hidden="true" className="size-5" />
               ) : null}
@@ -94,36 +93,16 @@ export const Home = () => {
               ) : (
                 <ArrowRight aria-hidden="true" className="size-4" />
               )}
-            </a>
+            </CtaLink>
 
-            <a
-              href={home.ctaSecondary.href}
-              className={ctaBase}
-              style={{
-                backgroundColor: t.ctaSecondary.bg,
-                color: t.ctaSecondary.text,
-                borderColor: t.ctaSecondary.border,
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor =
-                  t.ctaSecondary.hoverBg;
-                Object.assign(
-                  e.currentTarget.style,
-                  glowShadow(t.ctaSecondary.bg, 15, 0)
-                );
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = t.ctaSecondary.bg;
-                e.currentTarget.style.boxShadow = "none";
-              }}
-            >
+            <CtaLink href={home.ctaSecondary.href} tokens={t.ctaSecondary}>
               {SecondaryIcon ? (
                 <SecondaryIcon aria-hidden="true" className="size-5" />
               ) : (
                 <Mail aria-hidden="true" className="size-5" />
               )}
               {home.ctaSecondary.label}
-            </a>
+            </CtaLink>
           </div>
         </div>
       </RevealOnScroll>

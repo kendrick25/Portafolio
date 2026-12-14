@@ -52,6 +52,15 @@ export function withAlpha(input, alpha) {
   return formatColor({ ...c, a: clamp(alpha, 0, 1) });
 }
 
+/** Mezcla RGB de dos colores; weight = proporción de `other` (0…1). Conserva el alfa de `input`. */
+export function mixColors(input, other, weight) {
+  const a = parseColor(input);
+  const b = parseColor(other);
+  const w = clamp(weight, 0, 1);
+  const mix = (x, y) => x + (y - x) * w;
+  return formatColor({ r: mix(a.r, b.r), g: mix(a.g, b.g), b: mix(a.b, b.b), a: a.a });
+}
+
 export function cssAlpha(input, fallback = 1) {
   const c = parseColor(input ?? fallback);
   return c.a;

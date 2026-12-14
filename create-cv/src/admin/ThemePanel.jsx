@@ -89,11 +89,13 @@ function GroupFields({ id, theme, setTheme }) {
           {C("CTA1 · fondo", ["home", "ctaPrimary", "bg"])}
           {C("CTA1 · texto", ["home", "ctaPrimary", "text"])}
           {C("CTA1 · borde", ["home", "ctaPrimary", "border"])}
-          {C("CTA1 · hover", ["home", "ctaPrimary", "hoverBg"])}
+          {C("CTA1 · fondo hover", ["home", "ctaPrimary", "hoverBg"])}
+          {C("CTA1 · texto hover", ["home", "ctaPrimary", "hoverText"])}
           {C("CTA2 · fondo", ["home", "ctaSecondary", "bg"])}
           {C("CTA2 · texto", ["home", "ctaSecondary", "text"])}
           {C("CTA2 · borde", ["home", "ctaSecondary", "border"])}
-          {C("CTA2 · hover", ["home", "ctaSecondary", "hoverBg"])}
+          {C("CTA2 · fondo hover", ["home", "ctaSecondary", "hoverBg"])}
+          {C("CTA2 · texto hover", ["home", "ctaSecondary", "hoverText"])}
         </div>
       );
     case "badge":

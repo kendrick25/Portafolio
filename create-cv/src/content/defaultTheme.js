@@ -32,12 +32,14 @@ export const defaultTheme = {
       text: "#ffffff",
       border: "rgba(59, 130, 246, 0.5)",
       hoverBg: "rgba(59, 130, 246, 0.1)",
+      hoverText: "#ffffff",
     },
     ctaSecondary: {
       bg: "#22c55e",
       text: "#ffffff",
       border: "rgba(34, 197, 94, 0.5)",
       hoverBg: "rgba(34, 197, 94, 0.1)",
+      hoverText: "#ffffff",
     },
   },
   about: {
