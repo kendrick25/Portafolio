@@ -6,7 +6,8 @@ import { ImageGallery } from "../../../shared/presentation/ui/ImageGallery";
  * @param {{ tokens: { cardBorder: string, cardBg: string, hoverBorder: string },
  *   title: string, images?: unknown[], className?: string, children: React.ReactNode }} props
  */
-export const MediaCard = ({ tokens, title, images = [], className = "", children }) => (
+/** @param {object} [props.collection] ver ImageGallery (modal que recorre varias tarjetas) */
+export const MediaCard = ({ tokens, title, images = [], collection, className = "", children }) => (
   <article
     className={`relative z-0 hover:z-10 flex flex-col overflow-hidden rounded-xl border transition-[transform,border-color] duration-150 hover:-translate-y-1 [border-color:var(--card-b)] hover:[border-color:var(--card-bh)] focus-within:[border-color:var(--card-bh)] ${className}`}
     style={{
@@ -16,7 +17,7 @@ export const MediaCard = ({ tokens, title, images = [], className = "", children
     }}
   >
     <div className="w-full shrink-0">
-      <ImageGallery images={images} label={title} flush />
+      <ImageGallery images={images} label={title} flush collection={collection} />
     </div>
     <div className="flex flex-1 flex-col p-6">{children}</div>
   </article>

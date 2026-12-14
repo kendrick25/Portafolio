@@ -13,13 +13,20 @@ export const CertificateCard = ({
   images = [],
   href,
   icon = "Award",
+  collection,
 }) => {
   const { theme } = useContent();
   const t = theme.certificates;
   const CardIcon = getIcon(icon);
 
   return (
-    <MediaCard tokens={t} title={title} images={images} className="h-full w-full min-w-0">
+    <MediaCard
+      tokens={t}
+      title={title}
+      images={images}
+      collection={collection}
+      className="h-full w-full min-w-0"
+    >
       <div className="flex items-start gap-3">
         <span
           className="mt-0.5 shrink-0 w-9 h-9 rounded-lg grid place-items-center"

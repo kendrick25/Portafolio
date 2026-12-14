@@ -39,9 +39,165 @@ const NoImage = ({ className = "", iconClassName = "size-8", label }) => (
   </div>
 );
 
-export const ImageGallery = ({ images = [], label = "galería", flush = false }) => {
+const navBtn =
+  "shrink-0 w-11 h-11 grid place-items-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500";
+
+/**
+ * Modal a pantalla completa. `items` son medios ({ src, alt, frame?, video?, caption? });
+ * `caption` (p. ej. el título del certificado) sustituye al alt en la barra superior.
+ */
+const Lightbox = ({ items, index, onIndexChange, onClose, label, isBroken, markBroken }) => {
+  const ref = useRef(null);
+  const count = items.length;
+  const current = items[index];
+  const currentBroken = isBroken(current);
+  const currentIsVideo = isVideoSrc(current.src);
+  const itemLabel = current.alt ?? `${label} ${index + 1}`;
+
+  const go = useCallback(
+    (delta) => onIndexChange((index + delta + count) % count),
+    [index, count, onIndexChange]
+  );
+
+  useBodyScrollLock(true);
+  useModalFocus(ref, true, onClose);
+
+  /* Flechas del teclado (ESC lo gestiona useModalFocus) */
+  useEffect(() => {
+    if (count < 2) return;
+    const onKey = (e) => {
+      // Con el foco en un vídeo, las flechas avanzan/retroceden el vídeo
+      if (e.target instanceof HTMLMediaElement) return;
+      if (e.key === "ArrowLeft") go(-1);
+      else if (e.key === "ArrowRight") go(1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [count, go]);
+
+  return createPortal(
+    <div
+      ref={ref}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${current.caption ?? label}: ${currentIsVideo ? "vídeo" : "imagen"} en pantalla completa`}
+      className="fixed inset-0 z-[70] bg-black/95 flex flex-col"
+      onClick={onClose}
+    >
+      {/* Barra superior */}
+      <div
+        className="flex items-center justify-between gap-3 px-4 py-3 shrink-0"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <p className="text-sm text-white/80 truncate min-w-0">
+          {current.caption ?? current.alt ?? label}
+          {count > 1 && (
+            <span className="ml-2 tabular-nums text-white/50">
+              {index + 1} / {count}
+            </span>
+          )}
+        </p>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Cerrar pantalla completa"
+          className={`${navBtn} w-10 h-10`}
+        >
+          <X aria-hidden="true" className="size-5" />
+        </button>
+      </div>
+
+      {/* Imagen o vídeo */}
+      <div
+        className="flex-1 min-h-0 flex items-center justify-center px-4 pb-4"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {count > 1 && (
+          <button type="button" onClick={() => go(-1)} aria-label="Anterior" className={`${navBtn} mr-2`}>
+            <ChevronLeft aria-hidden="true" className="size-6" />
+          </button>
+        )}
+
+        {currentBroken ? (
+          <NoImage
+            className="flex-1 self-stretch text-white/50"
+            iconClassName="size-12"
+            label={`${itemLabel}: imagen no disponible`}
+          />
+        ) : currentIsVideo ? (
+          <SegmentVideo
+            key={`lb-${index}-${current.src}`}
+            src={current.src}
+            video={readVideo(current)}
+            label={itemLabel}
+            onError={() => markBroken(current.src)}
+            className="max-w-full max-h-full object-contain"
+          />
+        ) : (
+          <img
+            key={`lb-${index}-${current.src}`}
+            src={current.src}
+            alt={itemLabel}
+            onError={() => markBroken(current.src)}
+            className="max-w-full max-h-full object-contain select-none"
+          />
+        )}
+
+        {count > 1 && (
+          <button type="button" onClick={() => go(1)} aria-label="Siguiente" className={`${navBtn} ml-2`}>
+            <ChevronRight aria-hidden="true" className="size-6" />
+          </button>
+        )}
+      </div>
+
+      {/* Miniaturas */}
+      {count > 1 && (
+        <div
+          className="shrink-0 flex gap-2 pb-3 pt-1 px-4 overflow-x-auto"
+          // safe center: centradas si caben; si no, desde la izquierda con scroll
+          style={{ justifyContent: "safe center" }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {items.map((img, i) => (
+            <button
+              key={`lb-dot-${img.src}-${i}`}
+              type="button"
+              aria-label={`Ir a ${img.caption ?? `imagen ${i + 1}`}`}
+              title={img.caption}
+              aria-current={i === index}
+              onClick={() => onIndexChange(i)}
+              className={`shrink-0 w-14 h-9 rounded overflow-hidden border-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 ${
+                i === index ? "border-blue-500" : "border-white/20 opacity-60 hover:opacity-100"
+              }`}
+            >
+              {isBroken(img) ? (
+                <NoImage className="w-full h-full text-white/50" iconClassName="size-4" />
+              ) : (
+                <Poster
+                  media={img}
+                  onError={() => markBroken(img.src)}
+                  className="w-full h-full object-cover"
+                />
+              )}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>,
+    document.body
+  );
+};
+
+/**
+ * Galería de una tarjeta. Con `collection` el modal a pantalla completa recorre
+ * los medios de todas las tarjetas (p. ej. todos los certificados):
+ * `{ items, offset, onClose? }` — `offset` = posición de la 1.ª imagen de esta
+ * tarjeta en `items`; `onClose(i)` recibe el último elemento visto.
+ */
+export const ImageGallery = ({ images = [], label = "galería", flush = false, collection }) => {
   const [index, setIndex] = useState(0);
-  const [lightbox, setLightbox] = useState(false);
+  /** Posición abierta en el modal (null = cerrado) */
+  const [lightboxIndex, setLightboxIndex] = useState(null);
   const [broken, setBroken] = useState(() => new Set());
 
   const markBroken = useCallback(
@@ -57,27 +213,9 @@ export const ImageGallery = ({ images = [], label = "galería", flush = false })
     [images.length]
   );
 
-  const openLightbox = useCallback(() => setLightbox(true), []);
-  const closeLightbox = useCallback(() => setLightbox(false), []);
-
-  const lightboxRef = useRef(null);
-  useBodyScrollLock(lightbox && images.length > 0);
-  useModalFocus(lightboxRef, lightbox && images.length > 0, closeLightbox);
-
-  /* ESC + flechas cuando el modal está abierto */
-  useEffect(() => {
-    if (!lightbox || images.length === 0) return;
-
-    const onKey = (e) => {
-      // Con el foco en un vídeo, las flechas avanzan/retroceden el vídeo
-      if (e.target instanceof HTMLMediaElement) return;
-      if (e.key === "ArrowLeft") go(-1);
-      else if (e.key === "ArrowRight") go(1);
-    };
-
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [lightbox, images.length, go, closeLightbox]);
+  const lightboxItems = collection?.items ?? images;
+  const offset = collection?.offset ?? 0;
+  const lightbox = lightboxIndex !== null;
 
   if (images.length === 0) {
     return (
@@ -95,6 +233,15 @@ export const ImageGallery = ({ images = [], label = "galería", flush = false })
   const currentIsVideo = isVideoSrc(current.src);
   // Con controles nativos (barra inferior) los puntos de navegación estorban
   const currentHasControls = currentIsVideo && readVideo(current).controls;
+
+  const openLightbox = () => setLightboxIndex(offset + activeIndex);
+  const closeLightbox = () => {
+    const own = lightboxIndex - offset;
+    // Si se cerró en una imagen de esta tarjeta, la tarjeta la muestra
+    if (own >= 0 && own < images.length) setIndex(own);
+    setLightboxIndex(null);
+    collection?.onClose?.(lightboxIndex);
+  };
 
   return (
     <div className={flush ? "w-full" : "mb-4"}>
@@ -117,7 +264,6 @@ export const ImageGallery = ({ images = [], label = "galería", flush = false })
             onError={() => markBroken(current.src)}
           />
         )}
-
         {/* Ampliar: transparente fuera de hover; borde superior derecho (no aplica a imagen rota) */}
         {!currentBroken && (
         <button
@@ -180,129 +326,19 @@ export const ImageGallery = ({ images = [], label = "galería", flush = false })
         </p>
       )}
 
-      {/* Modal pantalla completa — portal a body: ancestros con transform
+      {/* Modal en portal a body: ancestros con transform
           (reveal, hover:-translate-y) convierten fixed en relativo a ellos */}
-      {lightbox &&
-        createPortal(
-          <div
-            ref={lightboxRef}
-            role="dialog"
-            aria-modal="true"
-            aria-label={`${label}: ${currentIsVideo ? "vídeo" : "imagen"} en pantalla completa`}
-            className="fixed inset-0 z-[70] bg-black/95 flex flex-col"
-            onClick={closeLightbox}
-          >
-            {/* Barra superior */}
-            <div
-              className="flex items-center justify-between gap-3 px-4 py-3 shrink-0"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <p className="text-sm text-white/80 truncate min-w-0">
-                {current.alt ?? label}
-                {images.length > 1 && (
-                  <span className="ml-2 tabular-nums text-white/50">
-                    {activeIndex + 1} / {images.length}
-                  </span>
-                )}
-              </p>
-              <button
-                type="button"
-                onClick={closeLightbox}
-                aria-label="Cerrar pantalla completa"
-                className="shrink-0 w-10 h-10 grid place-items-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
-              >
-                <X aria-hidden="true" className="size-5" />
-              </button>
-            </div>
-
-            {/* Imagen */}
-            <div
-              className="flex-1 min-h-0 flex items-center justify-center px-4 pb-4"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {images.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() => go(-1)}
-                  aria-label="Imagen anterior"
-                  className="shrink-0 w-11 h-11 mr-2 grid place-items-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
-                >
-                  <ChevronLeft aria-hidden="true" className="size-6" />
-                </button>
-              )}
-
-              {currentBroken ? (
-                <NoImage
-                  className="flex-1 self-stretch text-white/50"
-                  iconClassName="size-12"
-                  label={`${label} ${activeIndex + 1}: imagen no disponible`}
-                />
-              ) : currentIsVideo ? (
-                <SegmentVideo
-                  key={`lb-${current.src}`}
-                  src={current.src}
-                  video={readVideo(current)}
-                  label={current.alt ?? `${label} ${activeIndex + 1}`}
-                  onError={() => markBroken(current.src)}
-                  className="max-w-full max-h-full object-contain"
-                />
-              ) : (
-                <img
-                  key={`lb-${current.src}`}
-                  src={current.src}
-                  alt={current.alt ?? `${label} ${activeIndex + 1}`}
-                  onError={() => markBroken(current.src)}
-                  className="max-w-full max-h-full object-contain select-none"
-                />
-              )}
-
-              {images.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() => go(1)}
-                  aria-label="Imagen siguiente"
-                  className="shrink-0 w-11 h-11 ml-2 grid place-items-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
-                >
-                  <ChevronRight aria-hidden="true" className="size-6" />
-                </button>
-              )}
-            </div>
-
-            {/* Miniaturas */}
-            {images.length > 1 && (
-              <div
-                className="shrink-0 flex justify-center gap-2 pb-3 pt-1 px-4 overflow-x-auto"
-                onClick={(e) => e.stopPropagation()}
-              >
-                {images.map((img, i) => (
-                  <button
-                    key={`lb-dot-${img.src}-${i}`}
-                    type="button"
-                    aria-label={`Ir a imagen ${i + 1}`}
-                    aria-current={i === activeIndex}
-                    onClick={() => setIndex(i)}
-                    className={`shrink-0 w-14 h-9 rounded overflow-hidden border-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 ${
-                      i === activeIndex
-                        ? "border-blue-500"
-                        : "border-white/20 opacity-60 hover:opacity-100"
-                    }`}
-                  >
-                    {isBroken(img) ? (
-                      <NoImage className="w-full h-full text-white/50" iconClassName="size-4" />
-                    ) : (
-                      <Poster
-                        media={img}
-                        onError={() => markBroken(img.src)}
-                        className="w-full h-full object-cover"
-                      />
-                    )}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>,
-          document.body
-        )}
+      {lightbox && lightboxIndex < lightboxItems.length && (
+        <Lightbox
+          items={lightboxItems}
+          index={lightboxIndex}
+          onIndexChange={setLightboxIndex}
+          onClose={closeLightbox}
+          label={label}
+          isBroken={isBroken}
+          markBroken={markBroken}
+        />
+      )}
     </div>
   );
 };

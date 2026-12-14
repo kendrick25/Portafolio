@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { RevealOnScroll } from "../../../shared/presentation/ui/RevealOnScroll";
 import { SectionTitle } from "../../../shared/presentation/ui/SectionTitle";
@@ -42,6 +42,43 @@ export const Certificates = () => {
 
   const isCarousel = certs.items.length > 2;
 
+  /*
+    Pantalla completa: recorre las imágenes de todos los certificados (título como
+    pie). Al cerrar, el carrusel muestra la tarjeta del último visto.
+  */
+  const lightbox = useMemo(() => {
+    const items = [];
+    const offsets = [];
+    const owners = [];
+    certs.items.forEach((cert, c) => {
+      offsets.push(items.length);
+      for (const img of cert.images || []) {
+        items.push({ ...img, caption: cert.title });
+        owners.push(c);
+      }
+    });
+    return { items, offsets, owners };
+  }, [certs.items]);
+
+  const revealCert = useCallback(
+    (i) => {
+      const slot = trackRef.current?.firstElementChild?.children[lightbox.owners[i]];
+      const track = trackRef.current;
+      if (!slot || !track) return;
+      const left = slot.offsetLeft - track.firstElementChild.offsetLeft;
+      if (left < track.scrollLeft || left + slot.offsetWidth > track.scrollLeft + track.clientWidth) {
+        track.scrollTo({ left, behavior: scrollBehavior() });
+      }
+    },
+    [lightbox.owners]
+  );
+
+  const collectionFor = (c) => ({
+    items: lightbox.items,
+    offset: lightbox.offsets[c],
+    onClose: isCarousel ? revealCert : undefined,
+  });
+
   return (
     <section id="certificates" className="py-24 w-full">
       <RevealOnScroll>
@@ -61,8 +98,8 @@ export const Certificates = () => {
           {!isCarousel ? (
             <div className={CONTAINER}>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch">
-                {certs.items.map((cert) => (
-                  <CertificateCard key={cert.id} {...cert} />
+                {certs.items.map((cert, c) => (
+                  <CertificateCard key={cert.id} {...cert} collection={collectionFor(c)} />
                 ))}
               </div>
             </div>
@@ -97,13 +134,13 @@ export const Certificates = () => {
                     Visibles por breakpoint (1 / 2 / 3) sin recortar la siguiente; gap-3 = 0.75rem.
                     min-w-0: ancho fijo aunque el texto (emisor · fecha, sin salto) sea largo.
                   */}
-                  {certs.items.map((cert) => (
+                  {certs.items.map((cert, c) => (
                     <div
                       key={cert.id}
                       className="snap-start shrink-0 min-w-0 flex basis-full sm:basis-[calc((100%_-_0.75rem)/2)] lg:basis-[calc((100%_-_1.5rem)/3)]"
                     >
                       <div className="w-full min-w-0 flex">
-                        <CertificateCard {...cert} />
+                        <CertificateCard {...cert} collection={collectionFor(c)} />
                       </div>
                     </div>
                   ))}
