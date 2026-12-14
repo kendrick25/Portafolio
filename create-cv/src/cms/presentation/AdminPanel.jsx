@@ -33,6 +33,7 @@ import { ServicesPanel } from "./ServicesPanel";
 import {
   AdminSection,
   ArrayChips,
+  DateField,
   Field,
   IconPicker,
   TextArea,
@@ -553,7 +554,7 @@ export function AdminPanel({ onClose }) {
                       value={item.issuer}
                       onChange={(v) => patch({ ...item, issuer: v })}
                     />
-                    <Field
+                    <DateField
                       label="Fecha"
                       value={item.date}
                       onChange={(v) => patch({ ...item, date: v })}

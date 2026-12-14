@@ -3,6 +3,7 @@ import { CardLink, MediaCard } from "./MediaCard";
 import { SkillBadgeList } from "../../../shared/presentation/ui/SkillBadge";
 import { getIcon } from "../../../shared/presentation/icons/IconRegistry";
 import { useContent } from "../../../cms/application";
+import { formatDate, isIsoDate } from "../../../shared/application/date";
 
 export const CertificateCard = ({
   title,
@@ -35,7 +36,12 @@ export const CertificateCard = ({
           </h3>
           <p className="text-sm truncate" style={{ color: t.body }}>
             {issuer}
-            {date ? ` · ${date}` : ""}
+            {date ? (
+              <>
+                {" · "}
+                {isIsoDate(date) ? <time dateTime={date}>{formatDate(date)}</time> : date}
+              </>
+            ) : null}
           </p>
         </div>
       </div>
