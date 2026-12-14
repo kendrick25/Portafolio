@@ -633,6 +633,18 @@ export function AdminPanel({ onClose }) {
                     onChange={(v) => set(["contact", "fields", "emailIcon"], v)}
                   />
                   <IconPicker
+                    label="Icono teléfono"
+                    value={content.contact.fields.phoneIcon}
+                    onChange={(v) => set(["contact", "fields", "phoneIcon"], v)}
+                  />
+                  <IconPicker
+                    label="Icono servicio de interés"
+                    value={content.contact.fields.subjectIcon}
+                    onChange={(v) =>
+                      set(["contact", "fields", "subjectIcon"], v)
+                    }
+                  />
+                  <IconPicker
                     label="Icono mensaje"
                     value={content.contact.fields.messageIcon}
                     onChange={(v) =>
@@ -658,6 +670,20 @@ export function AdminPanel({ onClose }) {
                     value={content.contact.fields.emailPlaceholder}
                     onChange={(v) =>
                       set(["contact", "fields", "emailPlaceholder"], v)
+                    }
+                  />
+                  <Field
+                    label="Placeholder teléfono"
+                    value={content.contact.fields.phonePlaceholder}
+                    onChange={(v) =>
+                      set(["contact", "fields", "phonePlaceholder"], v)
+                    }
+                  />
+                  <Field
+                    label="Etiqueta servicio de interés (asunto del correo)"
+                    value={content.contact.fields.subjectLabel}
+                    onChange={(v) =>
+                      set(["contact", "fields", "subjectLabel"], v)
                     }
                   />
                   <Field

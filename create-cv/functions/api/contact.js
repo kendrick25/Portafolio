@@ -17,8 +17,21 @@
 
 import {
   CONTACT_HONEYPOT,
+  contactSubjects,
   validateContact,
 } from "../../src/site/domain/contactForm.js";
+import siteContent from "../../src/cms/infrastructure/siteContent.json" with { type: "json" };
+
+/** Asuntos válidos = servicios publicados en el contenido desplegado */
+const SUBJECTS = contactSubjects(siteContent.services);
+
+/** Fecha y hora de recepción, hora de Panamá: {{time}} de la plantilla */
+const formatReceivedAt = (date = new Date()) =>
+  new Intl.DateTimeFormat("es-PA", {
+    timeZone: "America/Panama",
+    dateStyle: "long",
+    timeStyle: "short",
+  }).format(date);
 
 const EMAILJS_ENDPOINT = "https://api.emailjs.com/api/v1.0/email/send";
 const MAX_BODY_BYTES = 16 * 1024;
@@ -76,7 +89,7 @@ export async function handleContact(request, env, { fetchImpl = fetch } = {}) {
     return json({ ok: true }, 200);
   }
 
-  const parsed = validateContact(payload);
+  const parsed = validateContact(payload, { subjects: SUBJECTS });
   if (!parsed.ok) return json({ ok: false, error: parsed.error }, 400);
 
   const service_id = env_(env, "EMAILJS_SERVICE_ID");
@@ -97,8 +110,15 @@ export async function handleContact(request, env, { fetchImpl = fetch } = {}) {
         template_id,
         user_id,
         accessToken,
-        // Solo los campos validados (mismos nombres que la plantilla: {{name}}, {{email}}, {{message}})
-        template_params: parsed.value,
+        // Solo campos validados; nombres = variables de la plantilla de EmailJS
+        template_params: {
+          name: parsed.value.name,
+          email: parsed.value.email,
+          phone: parsed.value.phone || "-",
+          subject: parsed.value.subject.toUpperCase(),
+          message: parsed.value.message,
+          time: formatReceivedAt(),
+        },
       }),
     });
     if (!res.ok) {

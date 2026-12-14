@@ -5,9 +5,21 @@ import { SectionTitle } from "../../../shared/presentation/ui/SectionTitle";
 import { getIcon } from "../../../shared/presentation/icons/IconRegistry";
 import { useContent } from "../../../cms/application";
 import { glowShadow } from "../../../shared/application/theme/styleHelpers";
-import { CONTACT_HONEYPOT, CONTACT_LIMITS } from "../../domain/contactForm";
+import {
+  CONTACT_GENERAL_SUBJECT,
+  CONTACT_HONEYPOT,
+  CONTACT_LIMITS,
+  contactSubjects,
+} from "../../domain/contactForm";
 
-const INITIAL_FORM = { name: "", email: "", message: "", [CONTACT_HONEYPOT]: "" };
+const INITIAL_FORM = {
+  name: "",
+  email: "",
+  phone: "",
+  subject: CONTACT_GENERAL_SUBJECT,
+  message: "",
+  [CONTACT_HONEYPOT]: "",
+};
 
 /** Envía el formulario a la Pages Function (las claves de EmailJS solo viven en el servidor) */
 async function sendContact(formData) {
@@ -29,6 +41,9 @@ export const Contact = () => {
   const NameIcon = getIcon(fields.nameIcon);
   const EmailIcon = getIcon(fields.emailIcon);
   const MessageIcon = getIcon(fields.messageIcon);
+  const PhoneIcon = getIcon(fields.phoneIcon);
+  const SubjectIcon = getIcon(fields.subjectIcon);
+  const subjects = contactSubjects(content.services);
   const SubmitIcon = getIcon(fields.submitIcon);
   const SideTitleIcon = getIcon(services?.titleIcon || "Mail") || Mail;
   const SideEmailIcon = getIcon(services?.emailIcon || "Mail") || Mail;
@@ -173,6 +188,55 @@ export const Contact = () => {
                       onFocus={focusIn}
                       onBlur={focusOut}
                     />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div className="relative">
+                    <label htmlFor="phone" className="sr-only">
+                      Teléfono
+                    </label>
+                    {PhoneIcon ? (
+                      <PhoneIcon aria-hidden="true" style={iconStyle} />
+                    ) : null}
+                    <input
+                      type="tel"
+                      id="phone"
+                      name="phone"
+                      autoComplete="tel"
+                      maxLength={CONTACT_LIMITS.phone}
+                      value={formData.phone}
+                      style={inputStyle}
+                      placeholder={fields.phonePlaceholder}
+                      onChange={handleChange("phone")}
+                      onFocus={focusIn}
+                      onBlur={focusOut}
+                    />
+                  </div>
+
+                  <div className="relative">
+                    <label htmlFor="subject" className="sr-only">
+                      {fields.subjectLabel}
+                    </label>
+                    {SubjectIcon ? (
+                      <SubjectIcon aria-hidden="true" style={iconStyle} />
+                    ) : null}
+                    <select
+                      id="subject"
+                      name="subject"
+                      title={fields.subjectLabel}
+                      value={formData.subject}
+                      style={{ ...inputStyle, appearance: "auto" }}
+                      onChange={handleChange("subject")}
+                      onFocus={focusIn}
+                      onBlur={focusOut}
+                    >
+                      {subjects.map((s) => (
+                        <option key={s} value={s}>
+                          {s}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                 </div>
 
