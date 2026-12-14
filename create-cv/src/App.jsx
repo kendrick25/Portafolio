@@ -16,6 +16,17 @@ import { Projects } from "./site/presentation/sections/Projects";
 import { Certificates } from "./site/presentation/sections/Certificates";
 import { DigitalServices } from "./site/presentation/sections/DigitalServices";
 import { Contact } from "./site/presentation/sections/Contact";
+import { orderSections } from "./site/domain/sectionOrder";
+
+/** Secciones que se ordenan según la navegación (id = ancla `#id`); Home va siempre primero */
+const SECTIONS = {
+  about: About,
+  projects: Projects,
+  certificates: Certificates,
+  services: DigitalServices,
+  contact: Contact,
+};
+const SECTION_IDS = Object.keys(SECTIONS);
 
 // Panel local solo en dev: en build la rama se elimina y el admin no entra al bundle
 const AdminLauncher = import.meta.env.DEV
@@ -96,11 +107,10 @@ function Site() {
         <ScrollProgress />
         <main className="flex-1">
           <Home />
-          <About />
-          <Projects />
-          <Certificates />
-          <DigitalServices />
-          <Contact />
+          {orderSections(content.nav, SECTION_IDS).map((id) => {
+            const Section = SECTIONS[id];
+            return <Section key={id} />;
+          })}
         </main>
         <Footer />
         <PageScrollbar />
