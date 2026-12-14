@@ -32,7 +32,7 @@ const PLAYBACK = [
   { key: "muted", label: "Sin sonido", hint: "Quita el audio del vídeo en la web." },
   { key: "autoplay", label: "Reproducir solo", hint: "Empieza al verse en pantalla." },
   { key: "loop", label: "En bucle", hint: "Al terminar vuelve al inicio del recorte." },
-  { key: "controls", label: "Mostrar controles", hint: "Play, volumen y barra de tiempo." },
+  { key: "controls", label: "Mostrar controles", hint: "Barra del navegador: play, volumen y tiempo. Sin ella hay un botón discreto de play/pausa." },
 ];
 
 const btnCls =
@@ -203,6 +203,7 @@ export function MediaEditor({ media, onApply, onClose, background = false }) {
                   // La vista previa siempre se reproduce en silencio y sin controles (se arrastra)
                   video={{ ...effectiveVideo, muted: true, autoplay: true, loop: true, controls: false }}
                   controls={false}
+                  playToggle={false}
                   alt=""
                   loading="eager"
                   draggable={false}
@@ -383,7 +384,7 @@ export function MediaEditor({ media, onApply, onClose, background = false }) {
                 ) : null}
                 {!video.autoplay && !video.controls ? (
                   <p className="text-[11px] text-amber-300/80">
-                    Sin «Reproducir solo» ni controles, el vídeo se queda quieto en su primer fotograma.
+                    Sin «Reproducir solo» ni controles, el vídeo espera a que el visitante pulse el botón de play.
                   </p>
                 ) : null}
               </fieldset>

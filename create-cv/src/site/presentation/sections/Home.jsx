@@ -22,6 +22,7 @@ const HeroInkLayer = ({ image, options = {}, brand, colors }) => {
           media={{ src: image, frame: options.frame }}
           video={{ ...DEFAULT_VIDEO, start, end }}
           controls={false}
+          playToggle={false}
           alt=""
           loading="eager"
           draggable={false}

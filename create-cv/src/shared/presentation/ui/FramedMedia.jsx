@@ -1,6 +1,7 @@
 // Imagen o vídeo dentro de un marco (galerías 16:9, fondo del hero) con el encuadre
 // y la reproducción elegidos en el panel. La usan la web y la vista previa del editor.
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Pause, Play } from "lucide-react";
 import { clampNumber } from "../../application/number";
 import { isVideoSrc, readVideo } from "../../application/media";
 import { prefersReducedMotion } from "../hooks/motion";
@@ -46,16 +47,21 @@ function frameStyle({ fit, x, y, zoom }) {
  *   el archivo no se corta, solo lo que se reproduce
  * - automático: solo mientras está a la vista; si el navegador bloquea el audio,
  *   arranca silenciado (el visitante puede activarlo con los controles)
- * - «reducir movimiento»: no arranca solo y muestra controles para darle a play
+ * - controles nativos solo si se activaron en el panel
+ * - «reducir movimiento»: no arranca solo
+ * - `playToggle`: sin controles nativos, botón propio de play/pausa en la esquina
+ *   (aparece al pasar el ratón o con el teclado; siempre visible si está parado sin
+ *   reproducción automática). El contenedor debe ser `relative` y `group`.
  * @param {{ src: string, video: ReturnType<typeof readVideo>, label?: string,
- *   controls?: boolean, className?: string, style?: object, onError?: () => void,
- *   preload?: string }} props  `controls` fuerza mostrar/ocultar los controles
+ *   controls?: boolean, playToggle?: boolean, className?: string, style?: object,
+ *   onError?: () => void, preload?: string }} props  `controls` fuerza mostrar/ocultar los controles
  */
-export function SegmentVideo({ src, video, label, controls, className = "", style, onError, preload = "metadata" }) {
+export function SegmentVideo({ src, video, label, controls, playToggle = false, className = "", style, onError, preload = "metadata" }) {
   const ref = useRef(null);
+  const [playing, setPlaying] = useState(false);
   const { muted, autoplay: wantsAutoplay, loop, start, end } = video;
   const autoplay = wantsAutoplay && !prefersReducedMotion();
-  const showControls = controls ?? (video.controls || (wantsAutoplay && !autoplay));
+  const showControls = controls ?? video.controls;
 
   // El atributo `muted` de React no siempre llega al elemento: se fija la propiedad
   useEffect(() => {
@@ -99,7 +105,15 @@ export function SegmentVideo({ src, video, label, controls, className = "", styl
     else el.pause();
   };
 
+  const togglePlay = () => {
+    const el = ref.current;
+    if (!el) return;
+    if (el.paused) el.play().catch(() => {});
+    else el.pause();
+  };
+
   return (
+    <>
     <video
       ref={ref}
       // #t=… muestra el fotograma del inicio del recorte antes de reproducir
@@ -123,9 +137,25 @@ export function SegmentVideo({ src, video, label, controls, className = "", styl
       onEnded={(e) => {
         if (loop) restart(e.currentTarget);
       }}
+      onPlay={() => setPlaying(true)}
+      onPause={() => setPlaying(false)}
       className={className}
       style={style}
     />
+    {playToggle && !showControls ? (
+      <button
+        type="button"
+        onClick={togglePlay}
+        aria-label={playing ? "Pausar vídeo" : "Reproducir vídeo"}
+        title={playing ? "Pausar" : "Reproducir"}
+        className={`absolute bottom-2 left-2 z-10 grid size-8 place-items-center rounded-full bg-black/60 text-white transition-opacity duration-150 hover:bg-black/85 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 ${
+          !playing && !autoplay ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+        }`}
+      >
+        {playing ? <Pause aria-hidden="true" className="size-4" /> : <Play aria-hidden="true" className="size-4" />}
+      </button>
+    ) : null}
+    </>
   );
 }
 
@@ -133,10 +163,11 @@ export function SegmentVideo({ src, video, label, controls, className = "", styl
  * Rellena su contenedor (que debe ser `relative` y con overflow oculto).
  * @param {{ media: { src: string, alt?: string, frame?: object, video?: object },
  *   frame?: object, video?: object, alt?: string, onError?: () => void,
- *   loading?: "lazy" | "eager", draggable?: boolean, controls?: boolean }} props
- *   `frame` / `video` (opcionales) sustituyen a los del elemento: vista previa sin guardar
+ *   loading?: "lazy" | "eager", draggable?: boolean, controls?: boolean, playToggle?: boolean }} props
+ *   `frame` / `video` (opcionales) sustituyen a los del elemento: vista previa sin guardar;
+ *   `playToggle` false en fondos decorativos y vistas previas
  */
-export function FramedMedia({ media, frame, video, alt, onError, loading = "lazy", draggable, controls }) {
+export function FramedMedia({ media, frame, video, alt, onError, loading = "lazy", draggable, controls, playToggle = true }) {
   const f = frame ? readFrame({ frame }) : readFrame(media);
   const label = alt ?? media.alt ?? "";
   const fill = "absolute inset-0 m-0 block h-full w-full border-0 p-0";
@@ -148,6 +179,7 @@ export function FramedMedia({ media, frame, video, alt, onError, loading = "lazy
         video={video ? readVideo({ video }) : readVideo(media)}
         label={label}
         controls={controls}
+        playToggle={playToggle}
         onError={onError}
         className={fill}
         style={frameStyle(f)}

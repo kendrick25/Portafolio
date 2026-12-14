@@ -11,7 +11,6 @@ import { useBodyScrollLock } from "../hooks/scroll";
 import { useModalFocus } from "../hooks/focus";
 import { FramedMedia, SegmentVideo } from "./FramedMedia";
 import { isVideoSrc, readVideo } from "../../application/media";
-import { prefersReducedMotion } from "../hooks/motion";
 
 /** Miniatura fija: el primer fotograma (del recorte) en los vídeos */
 const Poster = ({ media, onError, className }) =>
@@ -95,12 +94,7 @@ export const ImageGallery = ({ images = [], label = "galería", flush = false })
   const currentBroken = isBroken(current);
   const currentIsVideo = isVideoSrc(current.src);
   // Con controles nativos (barra inferior) los puntos de navegación estorban
-  const currentHasControls =
-    currentIsVideo &&
-    (() => {
-      const v = readVideo(current);
-      return v.controls || (v.autoplay && prefersReducedMotion());
-    })();
+  const currentHasControls = currentIsVideo && readVideo(current).controls;
 
   return (
     <div className={flush ? "w-full" : "mb-4"}>
@@ -244,15 +238,17 @@ export const ImageGallery = ({ images = [], label = "galería", flush = false })
                   label={`${label} ${activeIndex + 1}: imagen no disponible`}
                 />
               ) : currentIsVideo ? (
-                <SegmentVideo
-                  key={`lb-${current.src}`}
-                  src={current.src}
-                  video={readVideo(current)}
-                  label={current.alt ?? `${label} ${activeIndex + 1}`}
-                  controls
-                  onError={() => markBroken(current.src)}
-                  className="max-w-full max-h-full object-contain"
-                />
+                <div className="group relative flex h-full min-w-0 items-center justify-center">
+                  <SegmentVideo
+                    key={`lb-${current.src}`}
+                    src={current.src}
+                    video={readVideo(current)}
+                    label={current.alt ?? `${label} ${activeIndex + 1}`}
+                    playToggle
+                    onError={() => markBroken(current.src)}
+                    className="max-w-full max-h-full object-contain"
+                  />
+                </div>
               ) : (
                 <img
                   key={`lb-${current.src}`}
