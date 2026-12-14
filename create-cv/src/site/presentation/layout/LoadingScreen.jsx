@@ -55,9 +55,11 @@ const SPLASH_KEY = "portafolio-splash-seen";
 const TYPE_MS = 45;
 const HOLD_MS = 300;
 
-/** El splash se muestra una vez por sesión y nunca con «reducir movimiento» */
+/** Con «reducir movimiento» el splash aparece completo, sin escribirse */
+const STATIC_HOLD_MS = 700;
+
+/** El splash se muestra una vez por sesión */
 export function shouldShowSplash() {
-  if (prefersReducedMotion()) return false;
   try {
     return sessionStorage.getItem(SPLASH_KEY) !== "1";
   } catch {
@@ -68,8 +70,10 @@ export function shouldShowSplash() {
 export const LoadingScreen = ({ onComplete }) => {
   const { content, theme } = useContent();
   const fullText = content.loading?.fullText || "<MailTo.Code/>";
-  const [text, setText] = useState("");
-  const [progress, setProgress] = useState(0);
+  // Con «reducir movimiento» empieza ya escrito (sin fotogramas vacíos)
+  const [reduced] = useState(prefersReducedMotion);
+  const [text, setText] = useState(reduced ? fullText : "");
+  const [progress, setProgress] = useState(reduced ? 100 : 0);
 
   const done = useRef(onComplete);
   useLayoutEffect(() => {
@@ -77,6 +81,21 @@ export const LoadingScreen = ({ onComplete }) => {
   });
 
   useEffect(() => {
+    const finish = () => {
+      try {
+        sessionStorage.setItem(SPLASH_KEY, "1");
+      } catch {
+        /* ignore */
+      }
+      done.current();
+    };
+
+    if (reduced) {
+      setText(fullText);
+      const t = setTimeout(finish, STATIC_HOLD_MS);
+      return () => clearTimeout(t);
+    }
+
     let index = 0;
     let holdTimer = 0;
     const total = fullText.length || 1;
@@ -89,14 +108,7 @@ export const LoadingScreen = ({ onComplete }) => {
       if (index >= fullText.length) {
         clearInterval(interval);
         setProgress(100);
-        holdTimer = setTimeout(() => {
-          try {
-            sessionStorage.setItem(SPLASH_KEY, "1");
-          } catch {
-            /* ignore */
-          }
-          done.current();
-        }, HOLD_MS);
+        holdTimer = setTimeout(finish, HOLD_MS);
       }
     }, TYPE_MS);
 
@@ -104,15 +116,26 @@ export const LoadingScreen = ({ onComplete }) => {
       clearInterval(interval);
       clearTimeout(holdTimer);
     };
-  }, [fullText]);
+  }, [fullText, reduced]);
 
   return (
     <div
       role="status"
       aria-live="polite"
       aria-label="Cargando portafolio"
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center"
-      style={{ backgroundColor: theme.loading.bg, color: theme.loading.text }}
+      // Posición en línea (no Tailwind): tapa la página desde el primer fotograma,
+      // aunque el CSS aún no haya cargado
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 50,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: theme.loading.bg,
+        color: theme.loading.text,
+      }}
     >
       <div className="mb-4 text-4xl font-mono font-bold" aria-hidden="true">
         {styleSegments(text, theme)}

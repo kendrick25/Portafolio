@@ -74,6 +74,8 @@ function Site() {
     root.style.setProperty("--sb-color", theme.widget.progressTo);
     root.style.setProperty("--sb-color-solid", theme.widget.accent);
     root.style.colorScheme = colorMode === "light" ? "light" : "dark";
+    // Mismo criterio que el estilo crítico de index.html (fondo antes del CSS)
+    root.classList.toggle("light", colorMode === "light");
   }, [content.meta, theme.page, theme.widget, colorMode]);
 
   return (

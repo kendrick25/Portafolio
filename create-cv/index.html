@@ -9,6 +9,16 @@
       rel="stylesheet"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Fondo antes de que cargue el CSS: sin destello blanco ni elementos sin estilo a la vista -->
+    <style>
+      html, body { margin: 0; background: #0a0a0a; color: #f3f4f6; }
+      html.light, html.light body { background: #f4f5f7; color: #111827; }
+    </style>
+    <script>
+      try {
+        if (localStorage.getItem("portafolio-color-mode") === "light") document.documentElement.classList.add("light");
+      } catch {}
+    </script>
     <!-- seo:head -->
   </head>
   <body>
