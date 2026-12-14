@@ -9,6 +9,12 @@ export const defaultContent = {
       "Portafolio de Kendrick Alejandro Sánchez Beitia — desarrollo web y de escritorio con React, Node.js y stack moderno.",
     /** Icono de la pestaña del navegador (ruta pública o URL) */
     favicon: "/vite.svg",
+    /** Nombre del autor (meta author y JSON-LD Person) */
+    author: "Kendrick Alejandro Sánchez Beitia",
+    /** URL pública del sitio (https://…); activa og:url, canonical y sitemap.xml */
+    siteUrl: "",
+    /** Imagen para compartir en redes (ruta pública o URL; ideal 1200×630) */
+    image: "",
   },
   theme: defaultTheme,
   services: defaultServices,

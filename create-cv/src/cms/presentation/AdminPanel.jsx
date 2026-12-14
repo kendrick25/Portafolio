@@ -274,6 +274,21 @@ export function AdminPanel({ onClose }) {
                   value={content.meta.favicon || ""}
                   onChange={(v) => set(["meta", "favicon"], v)}
                 />
+                <Field
+                  label="Autor (SEO)"
+                  value={content.meta.author || ""}
+                  onChange={(v) => set(["meta", "author"], v)}
+                />
+                <Field
+                  label="URL pública del sitio (https://…)"
+                  value={content.meta.siteUrl || ""}
+                  onChange={(v) => set(["meta", "siteUrl"], v)}
+                />
+                <Field
+                  label="Imagen para compartir (ruta o URL, 1200×630)"
+                  value={content.meta.image || ""}
+                  onChange={(v) => set(["meta", "image"], v)}
+                />
               </AdminSection>
               <AdminSection title="Marca">
                 <div className="grid grid-cols-2 gap-3">

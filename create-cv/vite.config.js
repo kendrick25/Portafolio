@@ -5,6 +5,11 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { ADMIN_API_HEADER } from "./src/cms/infrastructure/adminApi.js";
+import {
+  buildRobots,
+  buildSeoHead,
+  buildSitemap,
+} from "./src/cms/infrastructure/seo.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const contentFile = path.join(__dirname, "src", "cms", "infrastructure", "siteContent.json");
@@ -193,6 +198,36 @@ function adminApiPlugin() {
   };
 }
 
+const SEO_PLACEHOLDER = "<!-- seo:head -->";
+
+function readSiteContent() {
+  return JSON.parse(fs.readFileSync(contentFile, "utf8"));
+}
+
+/**
+ * SEO desde el CMS: inyecta <head> (title, description, favicon, Open Graph,
+ * JSON-LD) en index.html y emite robots.txt / sitemap.xml en el build.
+ */
+function seoPlugin() {
+  return {
+    name: "cms-seo",
+    transformIndexHtml(html) {
+      if (!html.includes(SEO_PLACEHOLDER)) {
+        throw new Error(`index.html necesita el marcador ${SEO_PLACEHOLDER}`);
+      }
+      return html.replace(SEO_PLACEHOLDER, buildSeoHead(readSiteContent()));
+    },
+    generateBundle() {
+      const content = readSiteContent();
+      this.emitFile({ type: "asset", fileName: "robots.txt", source: buildRobots(content) });
+      const sitemap = buildSitemap(content);
+      if (sitemap) {
+        this.emitFile({ type: "asset", fileName: "sitemap.xml", source: sitemap });
+      }
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), adminApiPlugin()],
+  plugins: [react(), tailwindcss(), adminApiPlugin(), seoPlugin()],
 });

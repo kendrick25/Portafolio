@@ -2,7 +2,10 @@
   "meta": {
     "title": "Portafolio | MailTo.Code",
     "description": "Portafolio de Kendrick Alejandro Sánchez Beitia — desarrollo web y de escritorio con React, Node.js y stack moderno.",
-    "favicon": "/images/favicon/MAILTOCODE.svg"
+    "favicon": "/images/favicon/MAILTOCODE.svg",
+    "author": "Kendrick Alejandro Sánchez Beitia",
+    "siteUrl": "",
+    "image": ""
   },
   "theme": {
     "page": {
