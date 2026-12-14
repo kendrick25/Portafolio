@@ -6,7 +6,8 @@ import { useContent } from "../../../cms/application";
  * (misma estética que LoadingScreen, más corta).
  */
 export function ThemeTransition({ mode }) {
-  const { theme } = useContent();
+  const { content, theme } = useContent();
+  const brand = content.brand;
   const [progress, setProgress] = useState(0);
   const doneRef = useRef(false);
 
@@ -54,9 +55,9 @@ export function ThemeTransition({ mode }) {
         className="mb-4 text-3xl font-mono font-bold tracking-tight"
         aria-hidden="true"
       >
-        <span style={{ color: t.text }}>Mail</span>
-        <span style={{ color: t.accent }}>To</span>
-        <span style={{ color: t.accent2 }}>.Code</span>
+        <span style={{ color: t.text }}>{brand.prefix}</span>
+        <span style={{ color: t.accent }}>{brand.middle}</span>
+        <span style={{ color: t.accent2 }}>{brand.suffix}</span>
         <span className="animate-blink ml-1" style={{ color: t.bar }}>
           |
         </span>

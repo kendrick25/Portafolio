@@ -1,6 +1,12 @@
 /** Planes de servicios digitales (catálogo comercial). */
 export const defaultServices = {
   title: "Servicios digitales",
+  /** Textos de interfaz de la sección (editables en el panel) */
+  labels: {
+    ideal: "Ideal",
+    info: "Información",
+    infoEmpty: "Sin información.",
+  },
   titleIcon: "Rocket",
   intro: {
     heading: "¿Cómo ayudamos a crecer tu negocio?",
@@ -436,6 +442,9 @@ export const defaultServices = {
     },
   ],
   combos: {
+    /** Pestaña de los combos junto a las de cada servicio */
+    tabTitle: "Paquetes 360°",
+    tabIcon: "Rocket",
     title: "Paquetes integrales (combos 360°)",
     description:
       "Soluciones completas que combinan estrategia, web y datos en un solo plan, con mejor precio que contratarlos por separado.",

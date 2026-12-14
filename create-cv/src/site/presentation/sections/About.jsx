@@ -39,7 +39,7 @@ export const About = () => {
               <div className="w-full">
                 <ImageGallery
                   images={about.images}
-                  label="Acerca de mí"
+                  label={about.title}
                   flush
                 />
               </div>

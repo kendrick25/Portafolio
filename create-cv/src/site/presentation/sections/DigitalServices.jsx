@@ -1,6 +1,6 @@
 // Sección Servicios digitales: tabs por servicio + MasterDetailList final
 import { useState } from "react";
-import { Check, CircleDot, Rocket, ScrollText, Target } from "lucide-react";
+import { Check, CircleDot, Clock, Rocket, ScrollText, Target } from "lucide-react";
 import { RevealOnScroll } from "../../../shared/presentation/ui/RevealOnScroll";
 import { SectionTitle } from "../../../shared/presentation/ui/SectionTitle";
 import { MasterDetailList } from "../../../shared/presentation/ui/MasterDetailList";
@@ -29,7 +29,7 @@ function InfoHeading({ icon: Icon, iconColor, theme, children }) {
   );
 }
 
-function PlanCard({ plan, theme }) {
+function PlanCard({ plan, theme, idealLabel }) {
   const accent = theme.sectionTitle.to;
   const featured = Boolean(plan.featured);
   return (
@@ -79,7 +79,7 @@ function PlanCard({ plan, theme }) {
         className="text-sm mt-3 mb-4 leading-relaxed"
         style={{ color: theme.projects.body }}
       >
-        <strong style={{ color: theme.projects.title }}>Ideal: </strong>
+        <strong style={{ color: theme.projects.title }}>{idealLabel}: </strong>
         {plan.ideal}
       </p>
       <ul className="space-y-2 text-sm flex-1">
@@ -129,8 +129,12 @@ function ComboCard({ combo, theme }) {
       <p className="text-xs mb-3 flex-1" style={{ color: theme.projects.body }}>
         {combo.includes}
       </p>
-      <p className="text-xs mb-2" style={{ color: theme.projects.body }}>
-        ⏱ {combo.timeline}
+      <p
+        className="text-xs mb-2 flex items-center gap-1.5"
+        style={{ color: theme.projects.body }}
+      >
+        <Clock aria-hidden="true" className="size-3.5 shrink-0" />
+        {combo.timeline}
       </p>
       <div className="mt-auto pt-2 border-t" style={{ borderColor: theme.projects.cardBorder }}>
         <p
@@ -150,7 +154,7 @@ function ComboCard({ combo, theme }) {
   );
 }
 
-function ServiceDetail({ section, theme }) {
+function ServiceDetail({ section, theme, idealLabel }) {
   const Icon = getIcon(section.icon);
   return (
     <div>
@@ -184,7 +188,7 @@ function ServiceDetail({ section, theme }) {
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         {section.plans?.map((plan) => (
-          <PlanCard key={plan.id} plan={plan} theme={theme} />
+          <PlanCard key={plan.id} plan={plan} theme={theme} idealLabel={idealLabel} />
         ))}
       </div>
 
@@ -385,7 +389,7 @@ function InfoGroups({ s, theme }) {
 
   return (
     <MasterDetailList
-      title="Información"
+      title={s.labels?.info}
       icon={Target}
       items={SERVICE_INFO_GROUPS}
       onChange={() => {}}
@@ -403,7 +407,7 @@ function InfoGroups({ s, theme }) {
       }}
       getItemId={(item) => item.id}
       getItemLabel={(item) => item.label}
-      emptyMessage="Sin información."
+      emptyMessage={s.labels?.infoEmpty}
       renderItem={(group) => (
         <div style={{ color: theme.projects.body }}>
           {renderGroup(group.id)}
@@ -429,8 +433,8 @@ export const DigitalServices = () => {
     })),
     {
       id: "combos",
-      title: "Paquetes 360°",
-      icon: "Rocket",
+      title: s.combos?.tabTitle,
+      icon: s.combos?.tabIcon,
     },
   ];
 
@@ -550,7 +554,7 @@ export const DigitalServices = () => {
                 </div>
               </div>
             ) : active ? (
-              <ServiceDetail section={active} theme={theme} />
+              <ServiceDetail section={active} theme={theme} idealLabel={s.labels?.ideal} />
             ) : null}
           </div>
 

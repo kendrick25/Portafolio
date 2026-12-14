@@ -108,6 +108,21 @@ function SectionFields({ id, content, set }) {
             value={s.titleIcon || ""}
             onChange={(v) => set(["services", "titleIcon"], v)}
           />
+          <Field
+            label="Etiqueta «Ideal» de los planes"
+            value={s.labels?.ideal || ""}
+            onChange={(v) => set(["services", "labels", "ideal"], v)}
+          />
+          <Field
+            label="Título de la lista de información"
+            value={s.labels?.info || ""}
+            onChange={(v) => set(["services", "labels", "info"], v)}
+          />
+          <Field
+            label="Mensaje si no hay información"
+            value={s.labels?.infoEmpty || ""}
+            onChange={(v) => set(["services", "labels", "infoEmpty"], v)}
+          />
         </div>
       );
     case "intro":
@@ -129,6 +144,16 @@ function SectionFields({ id, content, set }) {
     case "combos":
       return (
         <div className="space-y-3">
+          <Field
+            label="Texto de la pestaña"
+            value={s.combos?.tabTitle || ""}
+            onChange={(v) => set(["services", "combos", "tabTitle"], v)}
+          />
+          <Field
+            label="Icono de la pestaña (nombre Lucide)"
+            value={s.combos?.tabIcon || ""}
+            onChange={(v) => set(["services", "combos", "tabIcon"], v)}
+          />
           <Field
             label="Título"
             value={s.combos?.title || ""}
