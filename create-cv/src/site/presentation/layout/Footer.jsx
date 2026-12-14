@@ -4,6 +4,11 @@ import { useContent } from "../../../cms/application";
 import { LegalModal } from "../../../shared/presentation/ui/LegalModal";
 import { BrandMark } from "../molecules/BrandMark";
 import { CONTAINER } from "../../../shared/presentation/ui/layout";
+import {
+  AccentWipe,
+  accentGradient,
+  solidPaint,
+} from "../../../shared/presentation/ui/AccentWipe";
 
 export const Footer = () => {
   const { content, theme } = useContent();
@@ -82,42 +87,30 @@ export const Footer = () => {
           style={{ borderColor: t.border }}
         >
           <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 list-none m-0 p-0">
-            <li>
-              <button
-                type="button"
-                onClick={() => openLegal("terms")}
-                disabled={!legal.terms?.sections?.length}
-                className="text-sm min-h-11 inline-flex items-center rounded transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2"
-                style={{ color: t.link }}
-                onMouseEnter={(e) => {
-                  if (!e.currentTarget.disabled)
-                    e.currentTarget.style.color = t.linkHover;
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.color = t.link;
-                }}
-              >
-                {termsLabel}
-              </button>
-            </li>
-            <li>
-              <button
-                type="button"
-                onClick={() => openLegal("privacy")}
-                disabled={!legal.privacy?.sections?.length}
-                className="text-sm min-h-11 inline-flex items-center rounded transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2"
-                style={{ color: t.link }}
-                onMouseEnter={(e) => {
-                  if (!e.currentTarget.disabled)
-                    e.currentTarget.style.color = t.linkHover;
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.color = t.link;
-                }}
-              >
-                {privacyLabel}
-              </button>
-            </li>
+            {[
+              ["terms", termsLabel],
+              ["privacy", privacyLabel],
+            ].map(([key, label]) => {
+              const empty = !legal[key]?.sections?.length;
+              return (
+                <li key={key}>
+                  <button
+                    type="button"
+                    onClick={() => openLegal(key)}
+                    disabled={empty}
+                    // Sin `group` si está vacío: el barrido no debe insinuar que se puede abrir
+                    className={`${empty ? "" : "group"} text-sm min-h-11 inline-flex items-center rounded disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2`}
+                    style={{ color: t.link }}
+                  >
+                    <AccentWipe
+                      label={label}
+                      bar={accentGradient(theme)}
+                      paint={solidPaint(t.linkHover)}
+                    />
+                  </button>
+                </li>
+              );
+            })}
           </ul>
           <p
             className="text-xs m-0 text-center md:text-right"
