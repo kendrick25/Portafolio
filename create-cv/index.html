@@ -18,6 +18,15 @@
       try {
         if (localStorage.getItem("portafolio-color-mode") === "light") document.documentElement.classList.add("light");
       } catch {}
+      // Cada carga empieza arriba (hero: pantalla de carga y escritura del saludo):
+      // sin restaurar el scroll al recargar ni saltar al ancla de la URL (#projects…).
+      // Las rutas del panel (#/admin) se conservan.
+      try {
+        history.scrollRestoration = "manual";
+        if (location.hash && !location.hash.startsWith("#/")) {
+          history.replaceState(history.state, "", location.pathname + location.search);
+        }
+      } catch {}
     </script>
     <!-- seo:head -->
   </head>
