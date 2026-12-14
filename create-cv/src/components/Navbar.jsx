@@ -65,7 +65,7 @@ export const Navbar = ({ menuOpen, setMenuOpen }) => {
                   : "Cambiar a modo claro"
               }
               title={isLight ? "Modo oscuro" : "Modo claro"}
-              className="w-11 h-11 grid place-items-center rounded transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="w-11 h-11 grid place-items-center rounded transition-colors hover:bg-current/10 focus-visible:outline-2 focus-visible:outline-offset-2"
               style={{ color: theme.page.text }}
             >
               {isLight ? (

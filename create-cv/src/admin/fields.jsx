@@ -313,8 +313,9 @@ export function TechChips({ label, value = [], onChange }) {
         {items.map((tech, i) => {
           const Icon = tech.icon ? getIcon(tech.icon) : null;
           return (
+            // key por índice: el nombre se edita en el propio input (remontaría y perdería foco)
             <div
-              key={`${tech.name}-${i}`}
+              key={i}
               className="flex flex-wrap items-center gap-2 rounded border border-white/10 bg-white/[0.03] px-2 py-1.5"
             >
               <span

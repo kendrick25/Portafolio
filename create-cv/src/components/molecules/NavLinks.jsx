@@ -7,35 +7,30 @@ export const NavLinks = ({
   itemClassName = "",
   getStaggerClass,
 }) => {
-  const { content } = useContent();
+  const { content, colorMode } = useContent();
   const theme = resolveTheme(content);
+  const isLight = colorMode === "light";
 
-  // «Inicio» no va en el menú: la marca del header lleva al home.
-  // Se filtra aquí por si el nav en localStorage aún lo trae.
-  const links = (content.nav || []).filter(
-    ({ href, label }) => href !== "#home" && label !== "Inicio"
-  );
+  // «Inicio» ya se filtra en ContentContext (normalizeNav): la marca lleva al home.
+  const links = content.nav || [];
 
   return (
     <>
       {links.map(({ href, label, color, hoverColor }) => {
-        const base = color || theme.nav.base;
-        const hover = hoverColor || base;
+        // Los colores por ítem del panel están pensados para fondo oscuro;
+        // en modo claro se usan los del tema para mantener contraste.
+        const base = (!isLight && color) || theme.nav.base;
+        const hover =
+          (!isLight && hoverColor) || (isLight ? theme.page.text : base);
         return (
           <a
             key={`${href}-${label}`}
             href={href}
             onClick={onNavigate}
-            className={`${className} ${itemClassName} ${
+            className={`${className} ${itemClassName} [color:var(--c)] hover:[color:var(--ch)] focus-visible:[color:var(--ch)] ${
               getStaggerClass ? getStaggerClass() : ""
             }`.trim()}
             style={{ "--c": base, "--ch": hover }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.color = hover;
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.color = base;
-            }}
           >
             {label}
           </a>

@@ -331,7 +331,6 @@ export function AdminPanel({ onClose }) {
                 icon={Menu}
                 items={content.nav}
                 onChange={(v) => set(["nav"], v)}
-                getItemId={(item, index) => item?.id ?? `${item.href}-${index}`}
                 getItemLabel={(item) => item?.label || "Sin label"}
                 createLabel="Añadir"
                 createPlaceholder="Label del enlace…"
@@ -726,7 +725,6 @@ export function AdminPanel({ onClose }) {
                 icon={Share2}
                 items={content.footer.socials}
                 onChange={(v) => set(["footer", "socials"], v)}
-                getItemId={(item, index) => item?.id ?? `${item.href}-${index}`}
                 getItemLabel={(item) => item?.label || "Sin label"}
                 createLabel="Añadir"
                 createPlaceholder="Label de la red…"

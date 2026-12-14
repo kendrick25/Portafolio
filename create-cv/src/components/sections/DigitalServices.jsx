@@ -7,6 +7,7 @@ import { MasterDetailList } from "../../admin/MasterDetailList";
 import { getIcon } from "../../content/IconRegistry";
 import { useContent } from "../../content/ContentContext";
 import { resolveTheme } from "../../content/theme";
+import { withAlpha } from "../../content/colorUtils";
 
 function PlanCard({ plan, theme }) {
   const accent = theme.sectionTitle.to;
@@ -480,14 +481,16 @@ export const DigitalServices = () => {
                   aria-selected={isActive}
                   onClick={() => setActiveId(tab.id)}
                   className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full border text-sm font-medium min-h-11 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 ${
-                    isActive ? "text-white" : "text-gray-400 hover:text-white"
+                    isActive ? "" : "[color:var(--tab-c)] hover:[color:var(--tab-ch)]"
                   }`}
                   style={{
+                    "--tab-c": theme.projects.body,
+                    "--tab-ch": theme.projects.title,
                     borderColor: isActive
                       ? theme.sectionTitle.to
                       : theme.projects.cardBorder,
                     backgroundColor: isActive
-                      ? `${theme.sectionTitle.to}26`
+                      ? withAlpha(theme.sectionTitle.to, 0.15)
                       : theme.projects.cardBg,
                     color: isActive ? theme.sectionTitle.to : undefined,
                   }}

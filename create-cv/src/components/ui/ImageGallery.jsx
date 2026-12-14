@@ -38,7 +38,7 @@ export const ImageGallery = ({ images = [], label = "galería", flush = false })
 
   /* ESC + flechas cuando el modal está abierto; lock de scroll del body */
   useEffect(() => {
-    if (!lightbox) return;
+    if (!lightbox || images.length === 0) return;
 
     const onKey = (e) => {
       if (e.key === "Escape") closeLightbox();
@@ -57,7 +57,7 @@ export const ImageGallery = ({ images = [], label = "galería", flush = false })
       body.style.overflow = prevOverflow;
       window.scrollTo(0, scrollY);
     };
-  }, [lightbox, go, closeLightbox]);
+  }, [lightbox, images.length, go, closeLightbox]);
 
   if (images.length === 0) {
     return (
@@ -71,7 +71,9 @@ export const ImageGallery = ({ images = [], label = "galería", flush = false })
     );
   }
 
-  const current = images[index];
+  // Si el admin borra imágenes, el índice guardado puede quedar fuera de rango
+  const activeIndex = Math.min(index, images.length - 1);
+  const current = images[activeIndex];
 
   return (
     <div className={flush ? "w-full" : "mb-4"}>
@@ -79,7 +81,7 @@ export const ImageGallery = ({ images = [], label = "galería", flush = false })
         <img
           key={current.src}
           src={current.src}
-          alt={current.alt ?? `${label} ${index + 1}`}
+          alt={current.alt ?? `${label} ${activeIndex + 1}`}
           width={640}
           height={360}
           loading="lazy"
@@ -127,11 +129,11 @@ export const ImageGallery = ({ images = [], label = "galería", flush = false })
                   key={img.src + i}
                   type="button"
                   role="tab"
-                  aria-selected={i === index}
+                  aria-selected={i === activeIndex}
                   aria-label={`Ir a imagen ${i + 1}`}
                   onClick={() => setIndex(i)}
                   className={`size-2 rounded-full transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 ${
-                    i === index ? "bg-blue-500" : "bg-white/40 hover:bg-white/70"
+                    i === activeIndex ? "bg-blue-500" : "bg-white/40 hover:bg-white/70"
                   }`}
                 />
               ))}
@@ -142,7 +144,7 @@ export const ImageGallery = ({ images = [], label = "galería", flush = false })
 
       {images.length > 1 && (
         <p className="mt-1.5 text-xs text-gray-500 tabular-nums">
-          {index + 1} / {images.length}
+          {activeIndex + 1} / {images.length}
         </p>
       )}
 
@@ -166,7 +168,7 @@ export const ImageGallery = ({ images = [], label = "galería", flush = false })
                 {current.alt ?? label}
                 {images.length > 1 && (
                   <span className="ml-2 tabular-nums text-white/50">
-                    {index + 1} / {images.length}
+                    {activeIndex + 1} / {images.length}
                   </span>
                 )}
               </p>
@@ -199,7 +201,7 @@ export const ImageGallery = ({ images = [], label = "galería", flush = false })
               <img
                 key={`lb-${current.src}`}
                 src={current.src}
-                alt={current.alt ?? `${label} ${index + 1}`}
+                alt={current.alt ?? `${label} ${activeIndex + 1}`}
                 onError={onImgError}
                 className="max-w-full max-h-full object-contain select-none"
               />
@@ -227,10 +229,10 @@ export const ImageGallery = ({ images = [], label = "galería", flush = false })
                     key={`lb-dot-${img.src}-${i}`}
                     type="button"
                     aria-label={`Ir a imagen ${i + 1}`}
-                    aria-current={i === index}
+                    aria-current={i === activeIndex}
                     onClick={() => setIndex(i)}
                     className={`shrink-0 w-14 h-9 rounded overflow-hidden border-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 ${
-                      i === index
+                      i === activeIndex
                         ? "border-blue-500"
                         : "border-white/20 opacity-60 hover:opacity-100"
                     }`}

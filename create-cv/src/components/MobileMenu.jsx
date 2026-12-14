@@ -26,14 +26,15 @@ export const MobileMenu = ({ menuOpen, setMenuOpen }) => {
         type="button"
         onClick={close}
         aria-label="Cerrar menú"
-        className="absolute top-4 right-4 w-11 h-11 grid place-items-center text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 rounded cursor-pointer"
+        className="absolute top-4 right-4 w-11 h-11 grid place-items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 rounded cursor-pointer"
+        style={{ color: theme.page.text }}
       >
         <X aria-hidden="true" className="size-7" />
       </button>
 
       <NavLinks
         onNavigate={close}
-        className="text-2xl font-semibold text-gray-300 my-4 min-h-11 inline-flex items-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 rounded"
+        className="text-2xl font-semibold my-4 min-h-11 inline-flex items-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 rounded"
         getStaggerClass={() =>
           `transform transition-[transform,opacity] duration-300 ${
             menuOpen ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
