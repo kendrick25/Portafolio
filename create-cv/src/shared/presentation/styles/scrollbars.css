@@ -22,10 +22,15 @@
     --sb-pad: 10px;
   }
 
-  /* ── Firefox / todos: fina y con color del tema (no la nativa gruesa) ── */
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: var(--sb-color-solid) var(--sb-track);
+  /* ── Firefox: fina y con color del tema (no la nativa gruesa) ──
+     Solo donde no existe ::-webkit-scrollbar: desde Chrome/Edge 121, un elemento con
+     scrollbar-width o scrollbar-color ignora sus estilos ::-webkit-scrollbar y se ve
+     la barra estándar del navegador en lugar de la personalizada. */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--sb-color-solid) var(--sb-track);
+    }
   }
 
   /* ── Solo la barra de página se oculta (la dibuja PageScrollbar) ── */
