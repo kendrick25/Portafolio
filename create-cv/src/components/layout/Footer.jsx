@@ -2,15 +2,13 @@ import { useState } from "react";
 import { getIcon } from "../../content/IconRegistry";
 import { useContent } from "../../content/ContentContext";
 import { LegalModal } from "../ui/LegalModal";
-import { goHome } from "../../utils/navigate";
+import { BrandMark } from "../molecules/BrandMark";
 
 export const Footer = () => {
   const { content, theme } = useContent();
   const footer = content.footer;
-  const brand = content.brand;
   const legal = content.legal || {};
   const t = theme.footer;
-  const b = theme.brand;
 
   const [legalOpen, setLegalOpen] = useState(null); // 'terms' | 'privacy' | null
 
@@ -34,18 +32,7 @@ export const Footer = () => {
         <div className="max-w-5xl mx-auto px-4 py-10 flex flex-col md:flex-row items-center justify-between gap-8">
           <div className="text-center md:text-left shrink-0">
             {/* Misma marca que el header → home */}
-            <a
-              href="#home"
-              onClick={goHome}
-              aria-label="Ir al inicio"
-              className="font-mono text-xl font-bold rounded focus-visible:outline-2 focus-visible:outline-offset-2"
-              style={{ color: theme.page.text }}
-            >
-              {brand.prefix}
-              <span style={{ color: b.middle }}>{brand.middle}</span>
-              <span style={{ color: b.suffix }}>{brand.suffix}</span>
-              <span style={{ color: b.tag }}>{brand.tag}</span>
-            </a>
+            <BrandMark />
           </div>
 
           <ul className="flex items-center gap-2 shrink-0">

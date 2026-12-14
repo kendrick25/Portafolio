@@ -1,13 +1,12 @@
 import { Menu, Moon, Sun } from "lucide-react";
 import { NavLinks } from "./molecules/NavLinks";
+import { BrandMark } from "./molecules/BrandMark";
 import { useContent } from "../content/ContentContext";
 import { goHome } from "../utils/navigate";
 import { useBodyScrollLock } from "../utils/scroll";
 
 export const Navbar = ({ menuOpen, setMenuOpen }) => {
-  const { content, colorMode, toggleColorMode, theme } = useContent();
-  const brand = content.brand;
-  const b = theme.brand;
+  const { colorMode, toggleColorMode, theme } = useContent();
 
   useBodyScrollLock(menuOpen);
 
@@ -28,18 +27,7 @@ export const Navbar = ({ menuOpen, setMenuOpen }) => {
     >
       <div className="max-w-5xl mx-auto px-4">
         <div className="flex justify-between items-center h-16">
-          <a
-            href="#home"
-            onClick={onBrandClick}
-            aria-label="Ir al inicio"
-            className="px-2 font-mono text-xl font-bold rounded focus-visible:outline-2 focus-visible:outline-offset-2"
-            style={{ color: theme.page.text }}
-          >
-            {brand.prefix}
-            <span style={{ color: b.middle }}>{brand.middle}</span>
-            <span style={{ color: b.suffix }}>{brand.suffix}</span>
-            <span style={{ color: b.tag }}>{brand.tag}</span>
-          </a>
+          <BrandMark onClick={onBrandClick} className="px-2" />
 
           <div className="flex items-center gap-1">
             <div className="hidden md:flex items-center space-x-8 mr-2">
