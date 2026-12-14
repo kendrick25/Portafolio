@@ -58,7 +58,6 @@ export function toLightTheme(dark) {
     sectionTitle: {
       from: sectionFrom,
       to: sectionTo,
-      icon: d.sectionTitle.icon,
     },
     home: {
       ...d.home,

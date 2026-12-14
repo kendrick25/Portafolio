@@ -75,7 +75,6 @@ function GroupFields({ id, theme, setTheme }) {
         <div className="grid gap-3">
           {C("Gradiente desde", ["sectionTitle", "from"])}
           {C("Gradiente hasta", ["sectionTitle", "to"])}
-          {C("Icono", ["sectionTitle", "icon"])}
         </div>
       );
     case "home":

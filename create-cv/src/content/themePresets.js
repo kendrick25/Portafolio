@@ -35,7 +35,6 @@ function accents({
     sectionTitle: {
       from: mid,
       to: bright,
-      icon: bright,
     },
     home: {
       greetingFrom: greetA,

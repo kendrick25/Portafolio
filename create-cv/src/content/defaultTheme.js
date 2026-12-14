@@ -19,7 +19,6 @@ export const defaultTheme = {
   sectionTitle: {
     from: "#2563eb",
     to: "#22d3ee",
-    icon: "#67e8f9",
   },
   home: {
     greetingFrom: "#16a34a",
