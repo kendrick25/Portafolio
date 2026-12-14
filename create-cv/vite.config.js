@@ -10,7 +10,7 @@ import {
   buildSeoHead,
   buildSitemap,
 } from "./src/cms/infrastructure/seo.js";
-import { handleContact } from "./functions/api/contact.js";
+import { handleContact } from "./worker/contact.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const contentFile = path.join(__dirname, "src", "cms", "infrastructure", "siteContent.json");
@@ -199,7 +199,7 @@ function adminApiPlugin() {
   };
 }
 
-/** Variables locales de las Pages Functions (mismo archivo que usa wrangler) */
+/** Variables locales del Worker (mismo archivo que usa `wrangler dev`) */
 function readDevVars() {
   const file = path.join(__dirname, ".dev.vars");
   if (!fs.existsSync(file)) return {};
@@ -212,8 +212,8 @@ function readDevVars() {
 }
 
 /**
- * Solo en `npm run dev`: atiende POST /api/contact con la misma Pages Function
- * (functions/api/contact.js) y los secretos de .dev.vars. En producción lo sirve Cloudflare.
+ * Solo en `npm run dev`: atiende POST /api/contact con la misma lógica del Worker
+ * (worker/contact.js) y los secretos de .dev.vars. En producción lo sirve el Worker.
  */
 function contactDevPlugin() {
   return {

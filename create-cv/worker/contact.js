@@ -1,15 +1,15 @@
-// POST /api/contact · Cloudflare Pages Function · proxy servidor → EmailJS
+// POST /api/contact · Cloudflare Worker · proxy servidor → EmailJS
 // -----------------------------------------------------------------------------
 // El navegador NUNCA ve las claves de EmailJS: el formulario solo hace
 //   fetch("/api/contact", { method: "POST", body: JSON.stringify({ name, email, message }) })
-// y esta función (edge de Cloudflare) firma la petición a la API REST de EmailJS
-// con las variables EMAILJS_* del entorno.
+// y el Worker (edge de Cloudflare, entrada en worker/index.js) firma la petición
+// a la API REST de EmailJS con los secretos EMAILJS_* del entorno.
 //
 // Variables (nunca en el repo):
 //   - Local:      create-cv/.dev.vars (plantilla: .dev.vars.example); la leen
-//                 `npm run dev` (vite.config.js) y `wrangler pages dev`
-//   - Producción: Cloudflare Pages → Settings → Variables and Secrets (tipo Secret)
-//                 o `npx wrangler pages secret put EMAILJS_PRIVATE_KEY` (×4)
+//                 `npm run dev` (vite.config.js) y `wrangler dev`
+//   - Producción: secretos del Worker → `npx wrangler secret put EMAILJS_PRIVATE_KEY` (×4)
+//                 o panel: Workers & Pages → <worker> → Settings → Variables and Secrets
 //
 // Patrón de MILORD CONSTRUCTIONS (src/lib/server/functions/api/contact.ts),
 // sin D1: sin rate-limit persistente ni registro de mensajes.
@@ -19,8 +19,8 @@ import {
   CONTACT_HONEYPOT,
   contactSubjects,
   validateContact,
-} from "../../src/site/domain/contactForm.js";
-import siteContent from "../../src/cms/infrastructure/siteContent.json" with { type: "json" };
+} from "../src/site/domain/contactForm.js";
+import siteContent from "../src/cms/infrastructure/siteContent.json" with { type: "json" };
 
 /** Asuntos válidos = servicios publicados en el contenido desplegado */
 const SUBJECTS = contactSubjects(siteContent.services);
@@ -135,7 +135,3 @@ export async function handleContact(request, env, { fetchImpl = fetch } = {}) {
   return json({ ok: true }, 200);
 }
 
-/** Cloudflare Pages: solo POST (otros métodos → 405 automático) */
-export function onRequestPost({ request, env }) {
-  return handleContact(request, env);
-}
