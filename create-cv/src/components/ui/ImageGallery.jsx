@@ -7,6 +7,7 @@ import {
   Maximize2,
   X,
 } from "lucide-react";
+import { useBodyScrollLock } from "../../utils/scroll";
 
 /** Placeholder único para «sin imagen» (vacía, rota o sin referencia): solo el icono */
 const NoImage = ({ className = "", iconClassName = "size-8", label }) => (
@@ -40,7 +41,9 @@ export const ImageGallery = ({ images = [], label = "galería", flush = false })
   const openLightbox = useCallback(() => setLightbox(true), []);
   const closeLightbox = useCallback(() => setLightbox(false), []);
 
-  /* ESC + flechas cuando el modal está abierto; lock de scroll del body */
+  useBodyScrollLock(lightbox && images.length > 0);
+
+  /* ESC + flechas cuando el modal está abierto */
   useEffect(() => {
     if (!lightbox || images.length === 0) return;
 
@@ -50,17 +53,8 @@ export const ImageGallery = ({ images = [], label = "galería", flush = false })
       else if (e.key === "ArrowRight") go(1);
     };
 
-    const body = document.body;
-    const scrollY = window.scrollY;
-    const prevOverflow = body.style.overflow;
-    body.style.overflow = "hidden";
-
     window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      body.style.overflow = prevOverflow;
-      window.scrollTo(0, scrollY);
-    };
+    return () => window.removeEventListener("keydown", onKey);
   }, [lightbox, images.length, go, closeLightbox]);
 
   if (images.length === 0) {

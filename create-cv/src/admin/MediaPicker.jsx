@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { adminFetch } from "../utils/adminApi";
+import { useBodyScrollLock } from "../utils/scroll";
 
 const ACCEPT = "image/*";
 
@@ -128,20 +129,7 @@ export function MediaPicker({
     setUrlStatus(url ? "loading" : "idle");
   }, [directUrl]);
 
-  // Solo bloquea si el panel admin aún no lo hizo (body no fixed)
-  useEffect(() => {
-    if (!isOpen) return;
-    if (document.body.style.position === "fixed") return;
-    const scrollY = window.scrollY;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      if (document.body.style.position !== "fixed") {
-        window.scrollTo(0, scrollY);
-      }
-    };
-  }, [isOpen]);
+  useBodyScrollLock(isOpen);
 
   if (!isOpen) return null;
 

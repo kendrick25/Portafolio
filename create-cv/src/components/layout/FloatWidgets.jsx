@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUp } from "lucide-react";
 import { useContent } from "../../content/ContentContext";
 import { withAlpha } from "../../content/colorUtils";
+import { pageScrollProgress, usePageScrollFrame } from "../../utils/scroll";
 
 /** Barra fina de progreso de scroll en el borde superior del header (continua, sin transition). */
 export function ScrollProgress() {
@@ -10,30 +11,11 @@ export function ScrollProgress() {
   const w = theme.widget;
   const fillRef = useRef(null);
 
-  useEffect(() => {
-    let ticking = false;
-    const update = () => {
-      ticking = false;
-      const el = fillRef.current;
-      if (!el) return;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const pct = max > 0 ? (window.scrollY / max) * 100 : 0;
-      el.style.width = `${pct}%`;
-    };
-    const onScroll = () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(update);
-      }
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", update);
-    update();
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", update);
-    };
-  }, []);
+  usePageScrollFrame(() => {
+    if (fillRef.current) {
+      fillRef.current.style.width = `${pageScrollProgress() * 100}%`;
+    }
+  });
 
   return (
     <div
@@ -64,49 +46,27 @@ export function RightWidget() {
   const [ring, setRing] = useState(0);
   const [showTop, setShowTop] = useState(false);
 
-  useEffect(() => {
+  const stopTimer = useRef(null);
+  useEffect(() => () => clearTimeout(stopTimer.current), []);
+
+  usePageScrollFrame(() => {
     if (!items.length) return;
-    let ticking = false;
-    let stopTimer = null;
+    const edge = window.scrollY + window.innerHeight * 0.5;
+    let cur = items[0].href;
+    items.forEach((n) => {
+      const el = document.querySelector(n.href);
+      if (!el) return;
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      if (top <= edge) cur = n.href;
+    });
+    setActiveId(cur);
+    setRing(pageScrollProgress());
+    setShowTop(window.scrollY > 400);
 
-    const update = () => {
-      ticking = false;
-      const edge = window.scrollY + window.innerHeight * 0.5;
-      let cur = items[0]?.href || "";
-      items.forEach((n) => {
-        const el = document.querySelector(n.href);
-        if (!el) return;
-        const top = el.getBoundingClientRect().top + window.scrollY;
-        if (top <= edge) cur = n.href;
-      });
-      setActiveId(cur);
-
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setRing(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0);
-      setShowTop(window.scrollY > 400);
-
-      setScrolling(true);
-      if (stopTimer) clearTimeout(stopTimer);
-      stopTimer = setTimeout(() => setScrolling(false), 400);
-    };
-
-    const onScroll = () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(update);
-      }
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", update);
-    update();
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", update);
-      if (stopTimer) clearTimeout(stopTimer);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [items.map((i) => i.href).join("|")]);
+    setScrolling(true);
+    clearTimeout(stopTimer.current);
+    stopTimer.current = setTimeout(() => setScrolling(false), 400);
+  });
 
   if (!items.length) return null;
 

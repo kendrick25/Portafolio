@@ -2,6 +2,7 @@
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useContent } from "../../content/ContentContext";
+import { maxPageScroll, usePageScrollFrame } from "../../utils/scroll";
 
 export function PageScrollbar() {
   const { theme } = useContent();
@@ -9,17 +10,13 @@ export function PageScrollbar() {
   const thumbRef = useRef(null);
   const trackRef = useRef(null);
 
-  useEffect(() => {
-    const thumb = thumbRef.current;
-    const track = trackRef.current;
-    if (!thumb || !track) return;
-
-    let ticking = false;
-    const update = () => {
-      ticking = false;
+  usePageScrollFrame(
+    () => {
+      const thumb = thumbRef.current;
+      const track = trackRef.current;
+      if (!thumb || !track) return;
       const trackH = track.getBoundingClientRect().height;
-      const doc = document.documentElement;
-      const max = doc.scrollHeight - window.innerHeight;
+      const max = maxPageScroll();
       if (max <= 0) {
         thumb.style.height = "100%";
         thumb.style.transform = "none";
@@ -31,36 +28,13 @@ export function PageScrollbar() {
         40;
       const thumbH = Math.max(
         minThumb,
-        trackH * (window.innerHeight / doc.scrollHeight)
+        trackH * (window.innerHeight / document.documentElement.scrollHeight)
       );
       thumb.style.height = `${thumbH}px`;
       thumb.style.transform = `translateY(${pct * (trackH - thumbH)}px)`;
-    };
-
-    const onScroll = () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(update);
-      }
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", update);
-    update();
-    if (typeof ResizeObserver !== "undefined") {
-      const ro = new ResizeObserver(update);
-      ro.observe(document.documentElement);
-      return () => {
-        window.removeEventListener("scroll", onScroll);
-        window.removeEventListener("resize", update);
-        ro.disconnect();
-      };
-    }
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", update);
-    };
-  }, []);
+    },
+    { observeResize: true }
+  );
 
   useEffect(() => {
     const thumb = thumbRef.current;
@@ -72,7 +46,7 @@ export function PageScrollbar() {
     const onMove = (e) => {
       const trackH = track.getBoundingClientRect().height;
       const free = trackH - thumb.getBoundingClientRect().height;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const max = maxPageScroll();
       if (free <= 0 || max <= 0) return;
       window.scrollTo({
         top: startScroll + ((e.clientY - startY) / free) * max,

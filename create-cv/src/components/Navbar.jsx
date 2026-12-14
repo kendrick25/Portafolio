@@ -1,20 +1,15 @@
-import { useEffect } from "react";
 import { Menu, Moon, Sun } from "lucide-react";
 import { NavLinks } from "./molecules/NavLinks";
 import { useContent } from "../content/ContentContext";
 import { goHome } from "../utils/navigate";
+import { useBodyScrollLock } from "../utils/scroll";
 
 export const Navbar = ({ menuOpen, setMenuOpen }) => {
   const { content, colorMode, toggleColorMode, theme } = useContent();
   const brand = content.brand;
   const b = theme.brand;
 
-  useEffect(() => {
-    document.body.style.overflow = menuOpen ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [menuOpen]);
+  useBodyScrollLock(menuOpen);
 
   const onBrandClick = (e) => {
     setMenuOpen(false);

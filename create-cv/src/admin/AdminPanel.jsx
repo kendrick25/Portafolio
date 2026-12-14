@@ -19,6 +19,7 @@ import {
   X,
 } from "lucide-react";
 import { useContent, updatePath } from "../content/ContentContext";
+import { useBodyScrollLock } from "../utils/scroll";
 import { ColorField } from "./ColorField";
 import { MasterDetailList } from "./MasterDetailList";
 import { ImageManager } from "./ImageManager";
@@ -102,38 +103,7 @@ export function AdminPanel({ onClose }) {
   }, [status, lastSavedAt]);
 
   // Bloquea el scroll de la página de fondo mientras el panel está abierto
-  useEffect(() => {
-    const { body, documentElement } = document;
-    const scrollY = window.scrollY;
-    const prev = {
-      overflow: body.style.overflow,
-      position: body.style.position,
-      top: body.style.top,
-      width: body.style.width,
-      paddingRight: body.style.paddingRight,
-    };
-    const scrollbar =
-      window.innerWidth - documentElement.clientWidth;
-
-    body.style.overflow = "hidden";
-    body.style.position = "fixed";
-    body.style.top = `-${scrollY}px`;
-    body.style.left = "0";
-    body.style.right = "0";
-    body.style.width = "100%";
-    if (scrollbar > 0) body.style.paddingRight = `${scrollbar}px`;
-
-    return () => {
-      body.style.overflow = prev.overflow;
-      body.style.position = prev.position;
-      body.style.top = prev.top;
-      body.style.left = "";
-      body.style.right = "";
-      body.style.width = prev.width;
-      body.style.paddingRight = prev.paddingRight;
-      window.scrollTo(0, scrollY);
-    };
-  }, []);
+  useBodyScrollLock();
 
   return (
     <div

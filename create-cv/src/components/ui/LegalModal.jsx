@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
+import { useBodyScrollLock } from "../../utils/scroll";
 
 /**
  * Modal legal estilo MILORD (LegalModal / openLegalModal):
@@ -8,23 +9,16 @@ import { X } from "lucide-react";
  * Se monta en document.body para no quedar atrapado por transforms.
  */
 export const LegalModal = ({ doc, onClose, closeLabel = "Cerrar" }) => {
+  useBodyScrollLock(Boolean(doc));
+
   useEffect(() => {
     if (!doc) return;
-    const body = document.body;
-    const scrollY = window.scrollY;
-    const prevOverflow = body.style.overflow;
-    body.style.overflow = "hidden";
-
     const onKey = (e) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
 
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      body.style.overflow = prevOverflow;
-      window.scrollTo(0, scrollY);
-    };
+    return () => window.removeEventListener("keydown", onKey);
   }, [doc, onClose]);
 
   if (!doc) return null;
