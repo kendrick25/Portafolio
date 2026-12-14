@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react"
 import "./index.css";
 import "./shared/presentation/styles/scrollbars.css";
 import { ContentProvider, useContent } from "./cms/application";
-import { LoadingScreen, shouldShowSplash } from "./site/presentation/layout/LoadingScreen";
+import { LoadingScreen } from "./site/presentation/layout/LoadingScreen";
 import { prefersReducedMotion } from "./shared/presentation/hooks/motion";
 import { ThemeTransition } from "./site/presentation/layout/ThemeTransition";
 import { Navbar } from "./site/presentation/layout/Navbar";
@@ -40,7 +40,8 @@ const THEME_WIPE_MS = 420;
 
 function Site() {
   const { content, colorMode, theme } = useContent();
-  const [isLoaded, setIsLoaded] = useState(() => !shouldShowSplash());
+  /** false mientras se ve la pantalla de carga (en cada carga de la página) */
+  const [isLoaded, setIsLoaded] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [themeWipe, setThemeWipe] = useState(false);
   const skipFirstMode = useRef(true);
@@ -94,7 +95,7 @@ function Site() {
       {!isLoaded && <LoadingScreen onComplete={markLoaded} />}
       {themeWipe && <ThemeTransition mode={colorMode} />}
       <div
-        className={`min-h-screen transition-opacity duration-300 flex flex-col ${
+        className={`min-h-screen transition-opacity duration-700 flex flex-col ${
           isLoaded ? "opacity-100" : "opacity-0"
         }`}
         style={{

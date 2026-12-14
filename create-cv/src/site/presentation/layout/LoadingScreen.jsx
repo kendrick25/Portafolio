@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useContent } from "../../../cms/application";
-import { prefersReducedMotion } from "../../../shared/presentation/hooks/motion";
 
 const styleSegments = (text, theme) => {
   const segments = [];
@@ -51,29 +50,20 @@ const styleSegments = (text, theme) => {
   return segments;
 };
 
-const SPLASH_KEY = "portafolio-splash-seen";
-const TYPE_MS = 45;
-const HOLD_MS = 300;
+/** Ritmo de escritura del splash y espera con el texto completo (~1,6 s en total) */
+const TYPE_MS = 70;
+const HOLD_MS = 600;
 
-/** Con «reducir movimiento» el splash aparece completo, sin escribirse */
-const STATIC_HOLD_MS = 700;
-
-/** El splash se muestra una vez por sesión */
-export function shouldShowSplash() {
-  try {
-    return sessionStorage.getItem(SPLASH_KEY) !== "1";
-  } catch {
-    return true;
-  }
-}
+/*
+ * El splash se muestra en cada carga, siempre animado (también con «reducir
+ * movimiento»: su CSS lo exime con data-motion="always", ver index.css).
+ */
 
 export const LoadingScreen = ({ onComplete }) => {
   const { content, theme } = useContent();
   const fullText = content.loading?.fullText || "<MailTo.Code/>";
-  // Con «reducir movimiento» empieza ya escrito (sin fotogramas vacíos)
-  const [reduced] = useState(prefersReducedMotion);
-  const [text, setText] = useState(reduced ? fullText : "");
-  const [progress, setProgress] = useState(reduced ? 100 : 0);
+  const [text, setText] = useState("");
+  const [progress, setProgress] = useState(0);
 
   const done = useRef(onComplete);
   useLayoutEffect(() => {
@@ -81,20 +71,7 @@ export const LoadingScreen = ({ onComplete }) => {
   });
 
   useEffect(() => {
-    const finish = () => {
-      try {
-        sessionStorage.setItem(SPLASH_KEY, "1");
-      } catch {
-        /* ignore */
-      }
-      done.current();
-    };
-
-    if (reduced) {
-      setText(fullText);
-      const t = setTimeout(finish, STATIC_HOLD_MS);
-      return () => clearTimeout(t);
-    }
+    const finish = () => done.current();
 
     let index = 0;
     let holdTimer = 0;
@@ -116,13 +93,14 @@ export const LoadingScreen = ({ onComplete }) => {
       clearInterval(interval);
       clearTimeout(holdTimer);
     };
-  }, [fullText, reduced]);
+  }, [fullText]);
 
   return (
     <div
       role="status"
       aria-live="polite"
       aria-label="Cargando portafolio"
+      data-motion="always"
       // Posición en línea (no Tailwind): tapa la página desde el primer fotograma,
       // aunque el CSS aún no haya cargado
       style={{
