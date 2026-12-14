@@ -4,7 +4,6 @@
     "description": "Portafolio de Kendrick Alejandro Sánchez Beitia — desarrollo web y de escritorio con React, Node.js y stack moderno.",
     "favicon": "/images/favicon/MAILTOCODE.svg"
   },
-  "colorMode": "light",
   "theme": {
     "page": {
       "background": "#0a0a0a",

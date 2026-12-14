@@ -91,27 +91,48 @@ function normalizeNav(nav) {
   return ensureServicesNav(stripInicioNav(nav));
 }
 
-function readStoredMode(fallback) {
+/**
+ * Modo de color del visitante (preferencia, no contenido): lo elegido en este
+ * navegador o, si nunca eligió, el del sistema operativo.
+ */
+function readInitialMode() {
   try {
     const m = localStorage.getItem(MODE_KEY);
     if (m === "light" || m === "dark") return m;
   } catch {
     /* ignore */
   }
-  return fallback === "light" ? "light" : "dark";
+  return window.matchMedia?.("(prefers-color-scheme: light)").matches
+    ? "light"
+    : "dark";
+}
+
+function storeMode(mode) {
+  try {
+    localStorage.setItem(MODE_KEY, mode);
+  } catch {
+    /* ignore */
+  }
+}
+
+/** El contenido no guarda preferencias del visitante (versiones antiguas sí lo hacían) */
+function withoutColorMode(data) {
+  if (!data || typeof data !== "object" || !("colorMode" in data)) return data;
+  const { colorMode: _legacy, ...rest } = data;
+  return rest;
 }
 
 function loadInitial() {
   const base = deepMerge(defaultContent, siteContent);
   const draft = readDraft();
-  const initial = draft ? deepMerge(base, draft) : base;
+  const initial = withoutColorMode(draft ? deepMerge(base, draft) : base);
   if (initial.nav) initial.nav = normalizeNav(initial.nav);
-  initial.colorMode = readStoredMode(initial.colorMode);
   return initial;
 }
 
 export function ContentProvider({ children }) {
   const [content, setContent] = useState(loadInitial);
+  const [colorMode, setColorModeState] = useState(readInitialMode);
   const [status, setStatus] = useState("idle");
   const [lastSavedAt, setLastSavedAt] = useState(null);
 
@@ -127,30 +148,21 @@ export function ContentProvider({ children }) {
     );
   }, []);
 
-  /** Cambia dark ↔ light (persiste en localStorage + content) */
+  /** Cambia dark ↔ light (solo en este navegador; no forma parte del contenido) */
   const setColorMode = useCallback((mode) => {
     const next = mode === "light" ? "light" : "dark";
-    try {
-      localStorage.setItem(MODE_KEY, next);
-    } catch {
-      /* ignore */
-    }
-    setContent((prev) => ({ ...prev, colorMode: next }));
+    storeMode(next);
+    setColorModeState(next);
   }, []);
 
   const toggleColorMode = useCallback(() => {
-    setContent((prev) => {
-      const next = prev.colorMode === "light" ? "dark" : "light";
-      try {
-        localStorage.setItem(MODE_KEY, next);
-      } catch {
-        /* ignore */
-      }
-      return { ...prev, colorMode: next };
+    setColorModeState((prev) => {
+      const next = prev === "light" ? "dark" : "light";
+      storeMode(next);
+      return next;
     });
   }, []);
 
-  const colorMode = content.colorMode === "light" ? "light" : "dark";
   /** Tema resuelto una sola vez por cambio (antes: deepMerge + clone en ~20 componentes por render) */
   const theme = useMemo(
     () => resolveTheme(content.theme, colorMode),
@@ -194,16 +206,14 @@ export function ContentProvider({ children }) {
     async (file) => {
       const text = await file.text();
       const data = JSON.parse(text);
-      setContent((prev) => deepMerge(prev, data));
+      setContent((prev) => deepMerge(prev, withoutColorMode(data)));
       setStatus("imported");
     },
     []
   );
 
   const resetContent = useCallback(() => {
-    const fresh = deepMerge(defaultContent, siteContent);
-    fresh.colorMode = readStoredMode(fresh.colorMode);
-    setContent(fresh);
+    setContent(withoutColorMode(deepMerge(defaultContent, siteContent)));
     setStatus("reset");
   }, []);
 

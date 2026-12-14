@@ -10,8 +10,6 @@ export const defaultContent = {
     /** Icono de la pestaña del navegador (ruta pública o URL) */
     favicon: "/vite.svg",
   },
-  /** dark | light — preferencia de modo de color */
-  colorMode: "dark",
   theme: defaultTheme,
   services: defaultServices,
   brand: {
