@@ -225,9 +225,14 @@ function adminApiPlugin() {
               res.end(JSON.stringify({ error: "Extensión no permitida" }));
               return;
             }
-            const safe = safeBaseName(path.parse(filename).name) + ext;
+            // Nunca sobrescribe: si el nombre existe se numera (foto.png → foto-2.png)
+            const base = safeBaseName(path.parse(filename).name) || "imagen";
+            let safe = base + ext;
+            for (let n = 2; fs.existsSync(path.join(destDir, safe)); n++) {
+              safe = `${base}-${n}${ext}`;
+            }
             const outPath = path.join(destDir, safe);
-            fs.writeFileSync(outPath, buffer);
+            fs.writeFileSync(outPath, buffer, { flag: "wx" });
             const publicUrl = `/images/${folder}/${safe}`;
             res.setHeader("Content-Type", "application/json");
             res.end(JSON.stringify({ ok: true, url: publicUrl }));

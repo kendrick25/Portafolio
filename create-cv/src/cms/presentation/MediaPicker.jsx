@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Check,
+  ClipboardPaste,
   Globe,
   Image as ImageIcon,
   ImageOff,
@@ -17,6 +18,33 @@ import { useBodyScrollLock } from "../../shared/presentation/hooks/scroll";
 import { handleTablistKeyDown, useModalFocus } from "../../shared/presentation/hooks/focus";
 
 const ACCEPT = "image/*";
+
+const EXT_BY_TYPE = {
+  "image/png": ".png",
+  "image/jpeg": ".jpg",
+  "image/webp": ".webp",
+  "image/gif": ".gif",
+  "image/svg+xml": ".svg",
+  "image/avif": ".avif",
+};
+
+/** Primera imagen de una lista de archivos (drop / portapapeles) */
+const firstImage = (files) =>
+  [...(files || [])].find((f) => f.type.startsWith("image/")) || null;
+
+/**
+ * Las capturas pegadas llegan como "image.png" (o sin nombre): se les da uno
+ * con fecha para que no choquen entre sí. Los archivos con nombre propio se respetan.
+ */
+function namedForUpload(file) {
+  if (file.name && !/^image\.\w+$/i.test(file.name)) return file;
+  const stamp = new Date().toISOString().replace(/\D/g, "").slice(0, 14);
+  const ext = EXT_BY_TYPE[file.type] || ".png";
+  return new File([file], `pegada-${stamp}${ext}`, { type: file.type });
+}
+
+/** ¿El texto pegado es un enlace? (se lleva a la pestaña URL directa) */
+const isUrl = (text) => /^https?:\/\/\S+$/i.test(text || "");
 
 export function MediaThumb({ src, alt = "", className = "" }) {
   // El estado va ligado al src: al cambiar la URL vuelve a "loading" y reintenta
@@ -133,6 +161,32 @@ export function MediaPicker({
 
   const { content } = useContent();
   const dialogRef = useRef(null);
+  const [dragging, setDragging] = useState(false);
+  const dragDepth = useRef(0);
+  // Última versión de handleUpload (se define después del return temprano)
+  const uploadRef = useRef(null);
+
+  // Ctrl+V con el modal abierto: una imagen se sube; un enlace va a «URL directa»
+  useEffect(() => {
+    if (!isOpen) return;
+    const onPaste = (e) => {
+      const file = firstImage(e.clipboardData?.files);
+      if (file) {
+        e.preventDefault();
+        setTab("upload");
+        uploadRef.current?.(file);
+        return;
+      }
+      const text = e.clipboardData?.getData("text")?.trim();
+      if (isUrl(text) && !e.target.closest?.("input, textarea")) {
+        e.preventDefault();
+        setTab("url");
+        setDirectUrl(text);
+      }
+    };
+    document.addEventListener("paste", onPaste);
+    return () => document.removeEventListener("paste", onPaste);
+  }, [isOpen]);
   useBodyScrollLock(isOpen);
   useModalFocus(dialogRef, isOpen, onClose);
 
@@ -148,8 +202,13 @@ export function MediaPicker({
     onClose();
   };
 
-  const handleUpload = async (file) => {
-    if (!file) return;
+  const handleUpload = async (picked) => {
+    if (!picked || isUploading) return;
+    if (!picked.type.startsWith("image/")) {
+      setError("Solo se pueden subir imágenes");
+      return;
+    }
+    const file = namedForUpload(picked);
     setIsUploading(true);
     setError("");
     try {
@@ -169,6 +228,64 @@ export function MediaPicker({
     }
   };
 
+  uploadRef.current = handleUpload;
+
+  /** Botón «Pegar del portapapeles» (API asíncrona; Chrome pide permiso la primera vez) */
+  const pasteFromClipboard = async () => {
+    setError("");
+    try {
+      for (const item of await navigator.clipboard.read()) {
+        const type = item.types.find((t) => t.startsWith("image/"));
+        if (type) {
+          const blob = await item.getType(type);
+          return handleUpload(new File([blob], "", { type }));
+        }
+        if (item.types.includes("text/plain")) {
+          const text = (await (await item.getType("text/plain")).text()).trim();
+          if (isUrl(text)) {
+            setTab("url");
+            setDirectUrl(text);
+            return;
+          }
+        }
+      }
+      setError("El portapapeles no contiene una imagen ni un enlace");
+    } catch {
+      setError("No se pudo leer el portapapeles: permite el acceso o usa Ctrl+V");
+    }
+  };
+
+  // Arrastrar archivos sobre el modal (el contador evita parpadeos al pasar por hijos)
+  const hasFiles = (e) => [...(e.dataTransfer?.types || [])].includes("Files");
+  const dragHandlers = {
+    onDragEnter: (e) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      dragDepth.current += 1;
+      setDragging(true);
+    },
+    onDragOver: (e) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "copy";
+    },
+    onDragLeave: (e) => {
+      if (!hasFiles(e)) return;
+      dragDepth.current = Math.max(0, dragDepth.current - 1);
+      if (dragDepth.current === 0) setDragging(false);
+    },
+    onDrop: (e) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      dragDepth.current = 0;
+      setDragging(false);
+      const file = firstImage(e.dataTransfer.files);
+      setTab("upload");
+      if (file) handleUpload(file);
+      else setError("Solo se pueden subir imágenes");
+    },
+  };
+
   const applyDirectUrl = () => {
     const url = directUrl.trim();
     if (!url) return;
@@ -182,6 +299,7 @@ export function MediaPicker({
       aria-modal="true"
       aria-label="Multimedia"
       className="fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+      {...dragHandlers}
     >
       <div className="w-full max-w-3xl max-h-[90vh] bg-zinc-950 border border-white/10 rounded-xl shadow-2xl flex flex-col overflow-hidden">
         <header className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-white/10 bg-zinc-900/90">
@@ -228,7 +346,12 @@ export function MediaPicker({
           </div>
         </header>
 
-        <div className="flex-1 overflow-y-auto p-4 pr-6 min-h-0">
+        <div className="relative flex-1 overflow-y-auto p-4 pr-6 min-h-0">
+          {dragging && tab !== "upload" ? (
+            <div className="pointer-events-none absolute inset-3 z-10 grid place-items-center rounded-xl border-2 border-dashed border-cyan-400 bg-zinc-950/90 text-sm font-semibold text-cyan-200">
+              Suelta la imagen para subirla
+            </div>
+          ) : null}
           {tab === "gallery" && (
             <>
               {isLoading ? (
@@ -348,19 +471,52 @@ export function MediaPicker({
           )}
 
           {tab === "upload" && (
-            <div className="py-12 flex flex-col items-center gap-4 text-center">
+            <div
+              className={`py-10 px-4 flex flex-col items-center gap-4 text-center rounded-xl border-2 border-dashed transition-colors ${
+                dragging
+                  ? "border-cyan-400 bg-cyan-500/10"
+                  : "border-white/15 bg-white/[0.02]"
+              }`}
+            >
               <div className="w-14 h-14 rounded-full bg-cyan-500/15 border border-dashed border-cyan-500/40 grid place-items-center text-cyan-300">
-                <Upload aria-hidden="true" className="size-7" />
+                {isUploading ? (
+                  <Loader2 aria-hidden="true" className="size-7 animate-spin" />
+                ) : (
+                  <Upload aria-hidden="true" className="size-7" />
+                )}
               </div>
               <div>
                 <p className="font-semibold text-sm">
-                  Arrastra o selecciona una imagen
+                  {dragging
+                    ? "Suelta la imagen para subirla"
+                    : "Arrastra, pega o selecciona una imagen"}
+                </p>
+                <p className="text-xs text-gray-500 mt-1">
+                  Pega con{" "}
+                  <kbd className="rounded border border-white/15 bg-white/5 px-1 font-mono text-[10px] text-gray-300">
+                    Ctrl
+                  </kbd>
+                  +
+                  <kbd className="rounded border border-white/15 bg-white/5 px-1 font-mono text-[10px] text-gray-300">
+                    V
+                  </kbd>{" "}
+                  una captura o una imagen copiada
                 </p>
                 <p className="text-xs text-gray-500 mt-1">
                   PNG, JPG, WEBP, GIF, SVG · se guarda en{" "}
                   <code className="text-gray-400">public/images/{folder}/</code>
                 </p>
               </div>
+              <div className="flex flex-wrap justify-center gap-2">
+              <button
+                type="button"
+                onClick={pasteFromClipboard}
+                disabled={isUploading}
+                className="inline-flex items-center gap-2 text-sm px-5 py-3 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 text-gray-100 min-h-11 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+              >
+                <ClipboardPaste aria-hidden="true" className="size-4 text-cyan-300" />
+                Pegar del portapapeles
+              </button>
               <label className="inline-flex items-center gap-2 text-sm px-5 py-3 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white min-h-11 cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-cyan-300">
                 {isUploading ? (
                   <Loader2 aria-hidden="true" className="size-4 animate-spin" />
@@ -379,15 +535,20 @@ export function MediaPicker({
                   }}
                 />
               </label>
+              </div>
             </div>
           )}
 
-          {error && <p className="text-xs text-red-400 mt-3">{error}</p>}
+          {error && (
+            <p role="alert" className="text-xs text-red-400 mt-3">
+              {error}
+            </p>
+          )}
         </div>
 
         <footer className="px-4 py-3 border-t border-white/10 flex items-center justify-between gap-3">
           <span className="text-[11px] text-gray-500">
-            Formatos: PNG, JPG, WEBP, GIF, SVG o URL directa
+            Arrastra o pega (Ctrl+V) una imagen en cualquier pestaña
           </span>
           <button
             type="button"
