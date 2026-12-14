@@ -2,7 +2,6 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -10,12 +9,26 @@
       rel="stylesheet"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="Portafolio de Kendrick Alejandro Sánchez Beitia — desarrollo web y de escritorio con React, Node.js y stack moderno."
-    />
-    <meta name="theme-color" content="#0a0a0a" />
-    <title>Portafolio | MailTo.Code</title>
+    <!-- Fondo antes de que cargue el CSS: sin destello blanco ni elementos sin estilo a la vista -->
+    <style>
+      html, body { margin: 0; background: #0a0a0a; color: #f3f4f6; }
+      html.light, html.light body { background: #f4f5f7; color: #111827; }
+    </style>
+    <script>
+      try {
+        if (localStorage.getItem("portafolio-color-mode") === "light") document.documentElement.classList.add("light");
+      } catch {}
+      // Cada carga empieza arriba (hero: pantalla de carga y escritura del saludo):
+      // sin restaurar el scroll al recargar ni saltar al ancla de la URL (#projects…).
+      // Las rutas del panel (#/admin) se conservan.
+      try {
+        history.scrollRestoration = "manual";
+        if (location.hash && !location.hash.startsWith("#/")) {
+          history.replaceState(history.state, "", location.pathname + location.search);
+        }
+      } catch {}
+    </script>
+    <!-- seo:head -->
   </head>
   <body>
     <div id="root"></div>

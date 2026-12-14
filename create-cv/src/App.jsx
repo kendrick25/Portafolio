@@ -1,44 +1,99 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import "./index.css";
-import "./styles/scrollbars.css";
-import { ContentProvider, useContent } from "./content/ContentContext";
-import { resolveTheme } from "./content/theme";
-import { AdminLauncher } from "./admin/AdminLauncher";
-import { LoadingScreen } from "./components/LoadingScreen";
-import { Navbar } from "./components/Navbar";
-import { MobileMenu } from "./components/MobileMenu";
-import { Footer } from "./components/layout/Footer";
-import { RightWidget, ScrollProgress } from "./components/layout/FloatWidgets";
-import { PageScrollbar } from "./components/layout/PageScrollbar";
-import { Home } from "./components/sections/Home";
-import { About } from "./components/sections/About";
-import { Projects } from "./components/sections/Projects";
-import { Certificates } from "./components/sections/Certificates";
-import { DigitalServices } from "./components/sections/DigitalServices";
-import { Contact } from "./components/sections/Contact";
+import "./shared/presentation/styles/scrollbars.css";
+import { ContentProvider, useContent } from "./cms/application";
+import { LoadingScreen } from "./site/presentation/layout/LoadingScreen";
+import { prefersReducedMotion } from "./shared/presentation/hooks/motion";
+import { ThemeTransition } from "./site/presentation/layout/ThemeTransition";
+import { Navbar } from "./site/presentation/layout/Navbar";
+import { MobileMenu } from "./site/presentation/layout/MobileMenu";
+import { Footer } from "./site/presentation/layout/Footer";
+import { RightWidget, ScrollProgress } from "./site/presentation/layout/FloatWidgets";
+import { PageScrollbar } from "./site/presentation/layout/PageScrollbar";
+import { Home } from "./site/presentation/sections/Home";
+import { About } from "./site/presentation/sections/About";
+import { Projects } from "./site/presentation/sections/Projects";
+import { Certificates } from "./site/presentation/sections/Certificates";
+import { DigitalServices } from "./site/presentation/sections/DigitalServices";
+import { Contact } from "./site/presentation/sections/Contact";
+import { orderSections } from "./site/domain/sectionOrder";
+
+/** Secciones que se ordenan según la navegación (id = ancla `#id`); Home va siempre primero */
+const SECTIONS = {
+  about: About,
+  projects: Projects,
+  certificates: Certificates,
+  services: DigitalServices,
+  contact: Contact,
+};
+const SECTION_IDS = Object.keys(SECTIONS);
+
+// Panel local solo en dev: en build la rama se elimina y el admin no entra al bundle
+const AdminLauncher = import.meta.env.DEV
+  ? lazy(() =>
+      import("./cms/presentation/AdminLauncher").then((m) => ({ default: m.AdminLauncher }))
+    )
+  : null;
+
+/** Duración del overlay al cambiar claro ↔ oscuro (antes 780 ms) */
+const THEME_WIPE_MS = 420;
 
 function Site() {
-  const { content } = useContent();
-  const theme = resolveTheme(content.theme);
+  const { content, colorMode, theme } = useContent();
+  /** false mientras se ve la pantalla de carga (en cada carga de la página) */
   const [isLoaded, setIsLoaded] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [themeWipe, setThemeWipe] = useState(false);
+  const skipFirstMode = useRef(true);
+  const markLoaded = useCallback(() => setIsLoaded(true), []);
+
+  // Animación de carga/descarga al cambiar claro ↔ oscuro
+  useEffect(() => {
+    if (skipFirstMode.current) {
+      skipFirstMode.current = false;
+      return;
+    }
+    if (prefersReducedMotion()) return;
+    setThemeWipe(true);
+    const t = setTimeout(() => setThemeWipe(false), THEME_WIPE_MS);
+    return () => clearTimeout(t);
+  }, [colorMode]);
 
   useEffect(() => {
     document.title = content.meta.title;
     const meta = document.querySelector('meta[name="description"]');
     if (meta) meta.setAttribute("content", content.meta.description);
+
+    // Favicon de la pestaña
+    const iconHref = content.meta.favicon || "/vite.svg";
+    let link = document.querySelector('link[rel="icon"]');
+    if (!link) {
+      link = document.createElement("link");
+      link.rel = "icon";
+      document.head.appendChild(link);
+    }
+    link.setAttribute("href", iconHref);
+    if (iconHref.includes(".svg") || iconHref.startsWith("data:image/svg")) {
+      link.setAttribute("type", "image/svg+xml");
+    } else {
+      link.removeAttribute("type");
+    }
+
     document.body.style.backgroundColor = theme.page.background;
     document.body.style.color = theme.page.text;
 
-    // Variables de la barra de scroll personalizada (estilo MILORD)
     const root = document.documentElement;
     root.style.setProperty("--sb-color", theme.widget.progressTo);
     root.style.setProperty("--sb-color-solid", theme.widget.accent);
-  }, [content.meta, theme.page, theme.widget]);
+    root.style.colorScheme = colorMode === "light" ? "light" : "dark";
+    // Mismo criterio que el estilo crítico de index.html (fondo antes del CSS)
+    root.classList.toggle("light", colorMode === "light");
+  }, [content.meta, theme.page, theme.widget, colorMode]);
 
   return (
     <>
-      {!isLoaded && <LoadingScreen onComplete={() => setIsLoaded(true)} />}
+      {!isLoaded && <LoadingScreen onComplete={markLoaded} />}
+      {themeWipe && <ThemeTransition mode={colorMode} />}
       <div
         className={`min-h-screen transition-opacity duration-700 flex flex-col ${
           isLoaded ? "opacity-100" : "opacity-0"
@@ -52,17 +107,20 @@ function Site() {
         <MobileMenu menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
         <ScrollProgress />
         <main className="flex-1">
-          <Home />
-          <About />
-          <Projects />
-          <Certificates />
-          <DigitalServices />
-          <Contact />
+          <Home ready={isLoaded} />
+          {orderSections(content.nav, SECTION_IDS).map((id) => {
+            const Section = SECTIONS[id];
+            return <Section key={id} />;
+          })}
         </main>
         <Footer />
         <PageScrollbar />
         <RightWidget />
-        <AdminLauncher />
+        {AdminLauncher && (
+          <Suspense fallback={null}>
+            <AdminLauncher />
+          </Suspense>
+        )}
       </div>
     </>
   );

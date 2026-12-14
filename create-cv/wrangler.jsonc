@@ -1,0 +1,25 @@
+{
+  "$schema": "https://unpkg.com/wrangler@latest/config-schema.json",
+  // Nombre del Worker → URL https://mailtocode.mailtocode3.workers.dev
+  "name": "mailtocode",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-09-03",
+
+  // Sitio estático (vite build → dist). Solo /api/* ejecuta el Worker;
+  // el resto lo sirve Cloudflare directamente (sin coste de invocaciones).
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+
+  "observability": {
+    "enabled": true
+  }
+
+  // Secretos (NUNCA aquí): EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID,
+  // EMAILJS_PUBLIC_KEY, EMAILJS_PRIVATE_KEY
+  //   - local: .dev.vars (plantilla .dev.vars.example)
+  //   - producción: npx wrangler secret put <NOMBRE>
+}
