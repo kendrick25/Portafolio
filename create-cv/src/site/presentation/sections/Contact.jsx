@@ -1,28 +1,70 @@
-import { useState } from "react";
-import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Check, Mail, MapPin, MessageCircle, Minus, Phone } from "lucide-react";
 import { RevealOnScroll } from "../../../shared/presentation/ui/RevealOnScroll";
 import { SectionTitle } from "../../../shared/presentation/ui/SectionTitle";
 import { getIcon } from "../../../shared/presentation/icons/IconRegistry";
 import { useContent } from "../../../cms/application";
 import { glowShadow } from "../../../shared/application/theme/styleHelpers";
 import {
+  CONTACT_CONSENTS,
   CONTACT_GENERAL_SUBJECT,
   CONTACT_HONEYPOT,
   CONTACT_LIMITS,
+  contactPlans,
   contactSubjects,
 } from "../../domain/contactForm";
 import { CONTAINER } from "../../../shared/presentation/ui/layout";
+import { LegalModal } from "../../../shared/presentation/ui/LegalModal";
 
 const INITIAL_FORM = {
   name: "",
   email: "",
   phone: "",
   subject: CONTACT_GENERAL_SUBJECT,
+  plan: "",
   message: "",
+  acceptTerms: false,
+  acceptPrivacy: false,
   [CONTACT_HONEYPOT]: "",
 };
 
-/** Envía el formulario a la Pages Function (las claves de EmailJS solo viven en el servidor) */
+/**
+ * Casilla circular. `mixed` = estado intermedio (solo «Acepto todo» con una de las dos marcada).
+ * El input nativo se mantiene (teclado, lectores de pantalla); solo cambia su aspecto.
+ */
+function RoundCheck({ id, checked, mixed = false, onChange, accent, border, mark, label, children }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (ref.current) ref.current.indeterminate = mixed;
+  }, [mixed]);
+  const filled = checked || mixed;
+  const Mark = mixed ? Minus : Check;
+  return (
+    <div className="flex items-start gap-3">
+      <span className="relative mt-0.5 grid size-5 shrink-0 place-items-center">
+        <input
+          ref={ref}
+          id={id}
+          type="checkbox"
+          checked={checked}
+          onChange={(e) => onChange(e.target.checked)}
+          aria-label={label}
+          className="peer size-5 cursor-pointer appearance-none rounded-full border-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+          style={{ borderColor: filled ? accent : border, backgroundColor: filled ? accent : "transparent", outlineColor: accent }}
+        />
+        <Mark
+          aria-hidden="true"
+          strokeWidth={3.5}
+          className={`pointer-events-none absolute size-3 transition-opacity ${filled ? "opacity-100" : "opacity-0"}`}
+          style={{ color: mark }}
+        />
+      </span>
+      <div className="text-sm leading-snug">{children}</div>
+    </div>
+  );
+}
+
+/** Envía el formulario al Worker /api/contact (las claves de EmailJS solo viven en el servidor) */
 async function sendContact(formData) {
   const res = await fetch("/api/contact", {
     method: "POST",
@@ -44,7 +86,11 @@ export const Contact = () => {
   const MessageIcon = getIcon(fields.messageIcon);
   const PhoneIcon = getIcon(fields.phoneIcon);
   const SubjectIcon = getIcon(fields.subjectIcon);
+  const PlanIcon = getIcon(fields.planIcon);
   const subjects = contactSubjects(content.services);
+  const plansBySubject = contactPlans(content.services);
+  const legal = content.legal || {};
+  const [legalOpen, setLegalOpen] = useState(null); // "terms" | "privacy" | null
   const SubmitIcon = getIcon(fields.submitIcon);
   const SideTitleIcon = getIcon(services?.titleIcon || "Mail") || Mail;
   const SideEmailIcon = getIcon(services?.emailIcon || "Mail") || Mail;
@@ -61,8 +107,24 @@ export const Contact = () => {
     setFormData((prev) => ({ ...prev, [field]: e.target.value }));
   };
 
+  // Al cambiar de servicio el plan anterior deja de tener sentido
+  const handleSubjectChange = (e) => {
+    const subject = e.target.value;
+    setFormData((prev) => ({ ...prev, subject, plan: "" }));
+  };
+
+  const plans = plansBySubject[formData.subject] || [];
+  const accepted = CONTACT_CONSENTS.filter((key) => formData[key]).length;
+  const setConsent = (keys, value) =>
+    setFormData((prev) => ({ ...prev, ...Object.fromEntries(keys.map((k) => [k, value])) }));
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (accepted < CONTACT_CONSENTS.length) {
+      setStatus("error");
+      setError(fields.consentError);
+      return;
+    }
     setStatus("sending");
     setError("");
 
@@ -228,7 +290,7 @@ export const Contact = () => {
                       title={fields.subjectLabel}
                       value={formData.subject}
                       style={{ ...inputStyle, appearance: "auto" }}
-                      onChange={handleChange("subject")}
+                      onChange={handleSubjectChange}
                       onFocus={focusIn}
                       onBlur={focusOut}
                     >
@@ -240,6 +302,34 @@ export const Contact = () => {
                     </select>
                   </div>
                 </div>
+
+                {plans.length ? (
+                  <div className="relative">
+                    <label htmlFor="plan" className="sr-only">
+                      {fields.planLabel}
+                    </label>
+                    {PlanIcon ? <PlanIcon aria-hidden="true" style={iconStyle} /> : null}
+                    <select
+                      id="plan"
+                      name="plan"
+                      title={fields.planLabel}
+                      value={formData.plan}
+                      style={{ ...inputStyle, appearance: "auto" }}
+                      onChange={handleChange("plan")}
+                      onFocus={focusIn}
+                      onBlur={focusOut}
+                    >
+                      <option value="">
+                        {fields.planLabel}: {fields.planNone}
+                      </option>
+                      {plans.map((plan) => (
+                        <option key={plan.name} value={plan.name}>
+                          {plan.price ? `${plan.name} · ${plan.price}` : plan.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                ) : null}
 
                 <div className="relative">
                   <label htmlFor="message" className="sr-only">
@@ -270,6 +360,57 @@ export const Contact = () => {
                     onBlur={focusOut}
                   />
                 </div>
+
+                <fieldset className="space-y-3">
+                  <legend className="sr-only">{fields.acceptAllLabel}</legend>
+                  <RoundCheck
+                    id="accept-all"
+                    checked={accepted === CONTACT_CONSENTS.length}
+                    mixed={accepted > 0 && accepted < CONTACT_CONSENTS.length}
+                    onChange={(value) => setConsent(CONTACT_CONSENTS, value)}
+                    accent={t.buttonBg}
+                    border={t.inputBorder}
+                    mark={t.buttonText}
+                  >
+                    <label htmlFor="accept-all" className="cursor-pointer font-semibold" style={{ color: t.inputText }}>
+                      {fields.acceptAllLabel}
+                    </label>
+                  </RoundCheck>
+                  <div className="space-y-2.5 pl-8">
+                    {[
+                      ["acceptTerms", "terms", fields.acceptTermsPrefix, legal.termsLabel || "Términos y Condiciones"],
+                      ["acceptPrivacy", "privacy", fields.acceptPrivacyPrefix, legal.privacyLabel || "Política de Privacidad"],
+                    ].map(([key, doc, prefix, docLabel]) => (
+                      <RoundCheck
+                        key={key}
+                        id={key}
+                        checked={formData[key]}
+                        onChange={(value) => setConsent([key], value)}
+                        label={`${prefix} ${docLabel}`}
+                        accent={t.buttonBg}
+                        border={t.inputBorder}
+                        mark={t.buttonText}
+                      >
+                        <label htmlFor={key} className="cursor-pointer" style={{ color: t.inputText }}>
+                          {prefix}
+                        </label>{" "}
+                        {/* Fuera del <label>: un botón dentro de un label no es válido */}
+                        {legal[doc]?.sections?.length ? (
+                          <button
+                            type="button"
+                            onClick={() => setLegalOpen(doc)}
+                            className="rounded font-medium underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2"
+                            style={{ color: t.buttonBg }}
+                          >
+                            {docLabel}
+                          </button>
+                        ) : (
+                          <span style={{ color: t.inputText }}>{docLabel}</span>
+                        )}
+                      </RoundCheck>
+                    ))}
+                  </div>
+                </fieldset>
 
                 <p
                   aria-live="polite"
@@ -421,6 +562,11 @@ export const Contact = () => {
           </div>
         </div>
       </RevealOnScroll>
+      <LegalModal
+        doc={legalOpen ? legal[legalOpen] : null}
+        onClose={() => setLegalOpen(null)}
+        closeLabel={legal.closeLabel || "Cerrar"}
+      />
     </section>
   );
 };

@@ -1,7 +1,7 @@
 // POST /api/contact · Cloudflare Worker · proxy servidor → EmailJS
 // -----------------------------------------------------------------------------
 // El navegador NUNCA ve las claves de EmailJS: el formulario solo hace
-//   fetch("/api/contact", { method: "POST", body: JSON.stringify({ name, email, message }) })
+//   fetch("/api/contact", { method: "POST", body: JSON.stringify({ name, email, phone, subject, plan, message, acceptTerms, acceptPrivacy }) })
 // y el Worker (edge de Cloudflare, entrada en worker/index.js) firma la petición
 // a la API REST de EmailJS con los secretos EMAILJS_* del entorno.
 //
@@ -17,13 +17,15 @@
 
 import {
   CONTACT_HONEYPOT,
+  contactPlans,
   contactSubjects,
   validateContact,
 } from "../src/site/domain/contactForm.js";
 import siteContent from "../src/cms/infrastructure/siteContent.json" with { type: "json" };
 
-/** Asuntos válidos = servicios publicados en el contenido desplegado */
+/** Asuntos y planes válidos = servicios publicados en el contenido desplegado */
 const SUBJECTS = contactSubjects(siteContent.services);
+const PLANS = contactPlans(siteContent.services);
 
 /** Fecha y hora de recepción, hora de Panamá: {{time}} de la plantilla */
 const formatReceivedAt = (date = new Date()) =>
@@ -89,7 +91,7 @@ export async function handleContact(request, env, { fetchImpl = fetch } = {}) {
     return json({ ok: true }, 200);
   }
 
-  const parsed = validateContact(payload, { subjects: SUBJECTS });
+  const parsed = validateContact(payload, { subjects: SUBJECTS, plans: PLANS });
   if (!parsed.ok) return json({ ok: false, error: parsed.error }, 400);
 
   const service_id = env_(env, "EMAILJS_SERVICE_ID");
@@ -115,7 +117,9 @@ export async function handleContact(request, env, { fetchImpl = fetch } = {}) {
           name: parsed.value.name,
           email: parsed.value.email,
           phone: parsed.value.phone || "-",
-          subject: parsed.value.subject.toUpperCase(),
+          // «SOLICITUD DE {{subject}}» ya muestra el plan sin tocar la plantilla
+          subject: [parsed.value.subject, parsed.value.plan].filter(Boolean).join(" — ").toUpperCase(),
+          plan: parsed.value.plan || "-",
           message: parsed.value.message,
           time: formatReceivedAt(),
         },

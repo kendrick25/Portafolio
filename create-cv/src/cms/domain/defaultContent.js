@@ -205,6 +205,15 @@ export const defaultContent = {
       phonePlaceholder: "Teléfono (opcional)",
       subjectIcon: "Briefcase",
       subjectLabel: "Servicio de interés",
+      /** Solo se muestra si el servicio elegido tiene planes */
+      planIcon: "Layers",
+      planLabel: "Plan",
+      planNone: "Aún no lo sé (recomiéndame uno)",
+      acceptAllLabel: "Acepto todo",
+      acceptTermsPrefix: "He leído y acepto los",
+      acceptPrivacyPrefix: "He leído y acepto la",
+      consentError:
+        "Para enviar el mensaje debes aceptar los Términos y Condiciones y la Política de Privacidad.",
       messagePlaceholder: "Mensaje…",
       submitLabel: "Enviar mensaje",
       submitIcon: "Send",

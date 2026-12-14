@@ -660,6 +660,11 @@ export function AdminPanel({ onClose }) {
                     }
                   />
                   <IconPicker
+                    label="Icono plan"
+                    value={content.contact.fields.planIcon}
+                    onChange={(v) => set(["contact", "fields", "planIcon"], v)}
+                  />
+                  <IconPicker
                     label="Icono mensaje"
                     value={content.contact.fields.messageIcon}
                     onChange={(v) =>
@@ -701,6 +706,21 @@ export function AdminPanel({ onClose }) {
                       set(["contact", "fields", "subjectLabel"], v)
                     }
                   />
+                  {[
+                    ["planLabel", "Etiqueta plan (solo si el servicio tiene planes)"],
+                    ["planNone", "Opción «sin plan decidido»"],
+                    ["acceptAllLabel", "Casilla «aceptar todo»"],
+                    ["acceptTermsPrefix", "Texto antes de «Términos y Condiciones»"],
+                    ["acceptPrivacyPrefix", "Texto antes de «Política de Privacidad»"],
+                    ["consentError", "Aviso si falta aceptar"],
+                  ].map(([key, label]) => (
+                    <Field
+                      key={key}
+                      label={label}
+                      value={content.contact.fields[key]}
+                      onChange={(v) => set(["contact", "fields", key], v)}
+                    />
+                  ))}
                   <Field
                     label="Placeholder mensaje"
                     value={content.contact.fields.messagePlaceholder}
