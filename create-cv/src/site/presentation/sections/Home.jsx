@@ -74,7 +74,7 @@ export const Home = () => {
       {home.inkReveal?.enabled ? (
         <InkReveal
           maskColor={theme.page.background}
-          brushSize={clamp(Number(home.inkReveal.brushSize), 40, 300, 130)}
+          brushSize={clamp(Number(home.inkReveal.brushSize), 40, 300, 90)}
           duration={clamp(Number(home.inkReveal.duration), 200, 2000, 560)}
           className="-z-10"
         >

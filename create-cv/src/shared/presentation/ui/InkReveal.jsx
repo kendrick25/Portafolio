@@ -1,5 +1,4 @@
 import { useEffect, useRef } from "react";
-import { prefersReducedMotion } from "../hooks/motion";
 
 /**
  * Revelado «a tinta»: una capa (imagen o patrón) queda tapada por un <canvas>
@@ -7,7 +6,7 @@ import { prefersReducedMotion } from "../hooks/motion";
  * que crecen y se cierran solas. Solo anima mientras hay manchas vivas.
  *
  * Sin ratón (táctil): la capa se ve fija y tenue. Con «reducir movimiento» el
- * efecto sigue (solo responde al cursor del usuario) pero las manchas no crecen.
+ * efecto se mantiene: solo responde al cursor del propio usuario.
  */
 
 const DOT_START = 8; // radio inicial de cada mancha (px)
@@ -48,7 +47,7 @@ function traceBlot(ctx, x, y, r, phase) {
  */
 export function InkReveal({
   maskColor,
-  brushSize = 130,
+  brushSize = 90,
   duration = 560,
   staticOpacity = 0.15,
   className = "",
@@ -71,7 +70,6 @@ export function InkReveal({
 
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
     const interactive = finePointer.matches;
-    const calm = prefersReducedMotion(); // manchas a tamaño final, sin crecer
     // Sin ratón: capa fija y tenue, sin canvas
     canvas.hidden = !interactive;
     layer.style.opacity = interactive ? "1" : String(staticOpacity);
@@ -111,8 +109,8 @@ export function InkReveal({
           dots.splice(i, 1);
           continue;
         }
-        const grow = calm ? 1 : easeOutCubic(t);
-        const r = DOT_START + (size * d.scale - DOT_START) * grow;
+        // Nace fina junto al cursor y se ensancha mientras se desvanece: trazo fino
+        const r = DOT_START + (size * d.scale - DOT_START) * easeOutCubic(t);
         const alpha = 1 - t * t;
         const g = ctx.createRadialGradient(d.x, d.y, r * 0.2, d.x, d.y, r);
         g.addColorStop(0, `rgba(0,0,0,${alpha})`);

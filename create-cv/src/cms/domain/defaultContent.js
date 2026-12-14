@@ -80,7 +80,7 @@ export const defaultContent = {
     /** Revelado a tinta con el cursor (la 1.ª imagen de fondo, o un patrón con la marca) */
     inkReveal: {
       enabled: true,
-      brushSize: 130,
+      brushSize: 90,
       duration: 560,
     },
   },
