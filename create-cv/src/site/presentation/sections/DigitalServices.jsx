@@ -8,6 +8,7 @@ import { getIcon } from "../../../shared/presentation/icons/IconRegistry";
 import { SERVICE_INFO_GROUPS, useContent } from "../../../cms/application";
 import { withAlpha } from "../../../shared/application/theme/colorUtils";
 import { handleTablistKeyDown } from "../../../shared/presentation/hooks/focus";
+import { CONTAINER } from "../../../shared/presentation/ui/layout";
 
 /** Sub-tarjeta legible en claro y oscuro: superficie de página + acento a la izquierda */
 const subCardClass = "rounded-lg border border-l-[3px] p-3";
@@ -444,9 +445,9 @@ export const DigitalServices = () => {
   const ActiveTabIcon = getIcon(activeTab.icon);
 
   return (
-    <section id="services" className="py-24 px-6">
+    <section id="services" className="py-24">
       <RevealOnScroll>
-        <div className="max-w-6xl mx-auto w-full">
+        <div className={CONTAINER}>
           <SectionTitle iconName={s.titleIcon} theme={theme}>
             {s.title}
           </SectionTitle>

@@ -5,6 +5,7 @@ import { SectionTitle } from "../../../shared/presentation/ui/SectionTitle";
 import { CertificateCard } from "../molecules/CertificateCard";
 import { useContent } from "../../../cms/application";
 import { scrollBehavior } from "../../../shared/presentation/hooks/scroll";
+import { CONTAINER } from "../../../shared/presentation/ui/layout";
 
 export const Certificates = () => {
   const { content, theme } = useContent();
@@ -45,7 +46,7 @@ export const Certificates = () => {
     <section id="certificates" className="py-24 w-full">
       <RevealOnScroll>
         <div className="w-full">
-          <div className="max-w-5xl mx-auto px-4">
+          <div className={CONTAINER}>
             <SectionTitle iconName={certs.titleIcon} theme={theme}>
               {certs.title}
             </SectionTitle>
@@ -58,7 +59,7 @@ export const Certificates = () => {
           </div>
 
           {!isCarousel ? (
-            <div className="max-w-5xl mx-auto px-4">
+            <div className={CONTAINER}>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch">
                 {certs.items.map((cert) => (
                   <CertificateCard key={cert.id} {...cert} />
@@ -66,7 +67,7 @@ export const Certificates = () => {
               </div>
             </div>
           ) : (
-            <div className="max-w-5xl mx-auto px-4 flex items-center gap-2">
+            <div className={`${CONTAINER} flex items-center gap-2`}>
               <button
                 type="button"
                 onClick={() => scrollBy(-1)}

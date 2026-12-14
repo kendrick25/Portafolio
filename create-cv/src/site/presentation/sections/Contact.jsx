@@ -11,6 +11,7 @@ import {
   CONTACT_LIMITS,
   contactSubjects,
 } from "../../domain/contactForm";
+import { CONTAINER } from "../../../shared/presentation/ui/layout";
 
 const INITIAL_FORM = {
   name: "",
@@ -115,10 +116,10 @@ export const Contact = () => {
   return (
     <section
       id="contact"
-      className="min-h-screen flex items-center justify-center py-24 px-4 sm:px-6"
+      className="min-h-screen flex items-center justify-center py-24"
     >
       <RevealOnScroll>
-        <div className="w-full max-w-6xl mx-auto">
+        <div className={CONTAINER}>
           <SectionTitle iconName={contact.titleIcon} theme={theme}>
             {contact.title}
           </SectionTitle>

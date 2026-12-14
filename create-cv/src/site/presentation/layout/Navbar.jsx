@@ -4,6 +4,7 @@ import { BrandMark } from "../molecules/BrandMark";
 import { useContent } from "../../../cms/application";
 import { goHome } from "../navigate";
 import { useBodyScrollLock } from "../../../shared/presentation/hooks/scroll";
+import { CONTAINER } from "../../../shared/presentation/ui/layout";
 
 export const Navbar = ({ menuOpen, setMenuOpen }) => {
   const { colorMode, toggleColorMode, theme } = useContent();
@@ -25,7 +26,7 @@ export const Navbar = ({ menuOpen, setMenuOpen }) => {
         borderColor: theme.nav.barBorder,
       }}
     >
-      <div className="max-w-5xl mx-auto px-4">
+      <div className={CONTAINER}>
         <div className="flex justify-between items-center h-16">
           <BrandMark onClick={onBrandClick} className="px-2" />
 

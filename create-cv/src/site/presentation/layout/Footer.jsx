@@ -3,6 +3,7 @@ import { getIcon } from "../../../shared/presentation/icons/IconRegistry";
 import { useContent } from "../../../cms/application";
 import { LegalModal } from "../../../shared/presentation/ui/LegalModal";
 import { BrandMark } from "../molecules/BrandMark";
+import { CONTAINER } from "../../../shared/presentation/ui/layout";
 
 export const Footer = () => {
   const { content, theme } = useContent();
@@ -29,7 +30,7 @@ export const Footer = () => {
         className="border-t backdrop-blur-lg mt-auto"
         style={{ backgroundColor: t.bg, borderColor: t.border }}
       >
-        <div className="max-w-5xl mx-auto px-4 py-10 flex flex-col md:flex-row items-center justify-between gap-8">
+        <div className={`${CONTAINER} py-10 flex flex-col md:flex-row items-center justify-between gap-8`}>
           <div className="text-center md:text-left shrink-0">
             {/* Misma marca que el header → home */}
             <BrandMark />
@@ -77,7 +78,7 @@ export const Footer = () => {
 
         {/* Barra legal (patrón MILORD): Términos · Privacidad */}
         <div
-          className="max-w-5xl mx-auto px-4 pb-6 border-t pt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 md:justify-between"
+          className={`${CONTAINER} pb-6 border-t pt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 md:justify-between`}
           style={{ borderColor: t.border }}
         >
           <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 list-none m-0 p-0">

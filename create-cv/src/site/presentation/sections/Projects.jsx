@@ -2,6 +2,7 @@ import { RevealOnScroll } from "../../../shared/presentation/ui/RevealOnScroll";
 import { SectionTitle } from "../../../shared/presentation/ui/SectionTitle";
 import { ProjectCard } from "../molecules/ProjectCard";
 import { useContent } from "../../../cms/application";
+import { CONTAINER } from "../../../shared/presentation/ui/layout";
 
 export const Projects = () => {
   const { content, theme } = useContent();
@@ -10,10 +11,10 @@ export const Projects = () => {
   return (
     <section
       id="projects"
-      className="min-h-screen flex items-center justify-center px-6 py-24"
+      className="min-h-screen flex items-center justify-center py-24"
     >
       <RevealOnScroll>
-        <div className="max-w-5xl mx-auto px-4 w-full">
+        <div className={CONTAINER}>
           <SectionTitle iconName={projects.titleIcon} theme={theme}>
             {projects.title}
           </SectionTitle>

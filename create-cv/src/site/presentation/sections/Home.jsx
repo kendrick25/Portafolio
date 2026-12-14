@@ -4,6 +4,7 @@ import { getIcon } from "../../../shared/presentation/icons/IconRegistry";
 import { useContent } from "../../../cms/application";
 import { glowShadow } from "../../../shared/application/theme/styleHelpers";
 import { InkReveal } from "../../../shared/presentation/ui/InkReveal";
+import { CONTAINER } from "../../../shared/presentation/ui/layout";
 
 const clamp = (n, min, max, fallback) =>
   Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
@@ -90,9 +91,9 @@ export const Home = () => {
         </InkReveal>
       ) : null}
       <RevealOnScroll>
-        <div className="text-center z-10 px-4">
+        <div className={`${CONTAINER} text-center z-10`}>
           <h1
-            className="px-2 max-w-5xl text-5xl md:text-7xl font-bold mb-6 bg-clip-text text-transparent leading-tight text-balance"
+            className="text-5xl md:text-7xl font-bold mb-6 bg-clip-text text-transparent leading-tight text-balance"
             style={{
               backgroundImage: `linear-gradient(to right, ${t.greetingFrom}, ${t.greetingTo})`,
             }}
@@ -130,7 +131,7 @@ export const Home = () => {
           </h1>
 
           <p
-            className="px-6 text-justify text-lg mb-8 max-w-5xl mx-auto leading-relaxed text-pretty"
+            className="text-justify text-lg mb-8 leading-relaxed text-pretty"
             style={{ color: t.paragraph }}
           >
             {home.paragraph}

@@ -4,6 +4,7 @@ import { SkillBadgeList } from "../../../shared/presentation/ui/SkillBadge";
 import { ImageGallery } from "../../../shared/presentation/ui/ImageGallery";
 import { getIcon } from "../../../shared/presentation/icons/IconRegistry";
 import { useContent } from "../../../cms/application";
+import { CONTAINER } from "../../../shared/presentation/ui/layout";
 
 export const About = () => {
   const { content, theme } = useContent();
@@ -26,7 +27,7 @@ export const About = () => {
   return (
     <section id="about" className="py-24">
       <RevealOnScroll>
-        <div className="max-w-5xl mx-auto px-4 mb-2">
+        <div className={`${CONTAINER} mb-2`}>
           <SectionTitle iconName={about.titleIcon} theme={theme}>
             {about.title}
           </SectionTitle>
