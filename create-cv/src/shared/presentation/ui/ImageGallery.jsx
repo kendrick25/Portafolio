@@ -9,7 +9,25 @@ import {
 } from "lucide-react";
 import { useBodyScrollLock } from "../hooks/scroll";
 import { useModalFocus } from "../hooks/focus";
-import { FramedImage } from "./FramedImage";
+import { FramedMedia, SegmentVideo } from "./FramedMedia";
+import { isVideoSrc, readVideo } from "../../application/media";
+import { prefersReducedMotion } from "../hooks/motion";
+
+/** Miniatura fija: el primer fotograma (del recorte) en los vídeos */
+const Poster = ({ media, onError, className }) =>
+  isVideoSrc(media.src) ? (
+    <video
+      src={`${media.src}#t=${readVideo(media).start || 0.1}`}
+      muted
+      playsInline
+      preload="metadata"
+      aria-hidden="true"
+      onError={onError}
+      className={className}
+    />
+  ) : (
+    <img src={media.src} alt="" onError={onError} className={className} />
+  );
 
 /** Placeholder único para «sin imagen» (vacía, rota o sin referencia): solo el icono */
 const NoImage = ({ className = "", iconClassName = "size-8", label }) => (
@@ -52,6 +70,8 @@ export const ImageGallery = ({ images = [], label = "galería", flush = false })
     if (!lightbox || images.length === 0) return;
 
     const onKey = (e) => {
+      // Con el foco en un vídeo, las flechas avanzan/retroceden el vídeo
+      if (e.target instanceof HTMLMediaElement) return;
       if (e.key === "ArrowLeft") go(-1);
       else if (e.key === "ArrowRight") go(1);
     };
@@ -73,6 +93,14 @@ export const ImageGallery = ({ images = [], label = "galería", flush = false })
   const activeIndex = Math.min(index, images.length - 1);
   const current = images[activeIndex];
   const currentBroken = isBroken(current);
+  const currentIsVideo = isVideoSrc(current.src);
+  // Con controles nativos (barra inferior) los puntos de navegación estorban
+  const currentHasControls =
+    currentIsVideo &&
+    (() => {
+      const v = readVideo(current);
+      return v.controls || (v.autoplay && prefersReducedMotion());
+    })();
 
   return (
     <div className={flush ? "w-full" : "mb-4"}>
@@ -86,10 +114,11 @@ export const ImageGallery = ({ images = [], label = "galería", flush = false })
             className="absolute inset-0"
             label={`${label} ${activeIndex + 1}: imagen no disponible`}
           />
-        ) : (
-          <FramedImage
+        ) : lightbox && currentIsVideo ? null : (
+          // Con el vídeo abierto en pantalla completa, el de la tarjeta no suena a la vez
+          <FramedMedia
             key={current.src}
-            image={current}
+            media={current}
             alt={current.alt ?? `${label} ${activeIndex + 1}`}
             onError={() => markBroken(current.src)}
           />
@@ -100,7 +129,7 @@ export const ImageGallery = ({ images = [], label = "galería", flush = false })
         <button
           type="button"
           onClick={openLightbox}
-          aria-label="Ver imagen en pantalla completa"
+          aria-label={`Ver ${currentIsVideo ? "vídeo" : "imagen"} en pantalla completa`}
           title="Pantalla completa"
           className="absolute top-1.5 right-1.5 z-10 w-9 h-9 grid place-items-center rounded-full bg-black/60 text-white opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-150 hover:bg-black/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
         >
@@ -127,6 +156,7 @@ export const ImageGallery = ({ images = [], label = "galería", flush = false })
               <ChevronRight aria-hidden="true" className="size-5" />
             </button>
 
+            {!currentHasControls && (
             <div
               className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5"
               role="group"
@@ -145,6 +175,7 @@ export const ImageGallery = ({ images = [], label = "galería", flush = false })
                 />
               ))}
             </div>
+            )}
           </>
         )}
       </div>
@@ -163,7 +194,7 @@ export const ImageGallery = ({ images = [], label = "galería", flush = false })
             ref={lightboxRef}
             role="dialog"
             aria-modal="true"
-            aria-label={`${label}: imagen en pantalla completa`}
+            aria-label={`${label}: ${currentIsVideo ? "vídeo" : "imagen"} en pantalla completa`}
             className="fixed inset-0 z-[70] bg-black/95 flex flex-col"
             onClick={closeLightbox}
           >
@@ -212,6 +243,16 @@ export const ImageGallery = ({ images = [], label = "galería", flush = false })
                   iconClassName="size-12"
                   label={`${label} ${activeIndex + 1}: imagen no disponible`}
                 />
+              ) : currentIsVideo ? (
+                <SegmentVideo
+                  key={`lb-${current.src}`}
+                  src={current.src}
+                  video={readVideo(current)}
+                  label={current.alt ?? `${label} ${activeIndex + 1}`}
+                  controls
+                  onError={() => markBroken(current.src)}
+                  className="max-w-full max-h-full object-contain"
+                />
               ) : (
                 <img
                   key={`lb-${current.src}`}
@@ -256,9 +297,8 @@ export const ImageGallery = ({ images = [], label = "galería", flush = false })
                     {isBroken(img) ? (
                       <NoImage className="w-full h-full text-white/50" iconClassName="size-4" />
                     ) : (
-                      <img
-                        src={img.src}
-                        alt=""
+                      <Poster
+                        media={img}
                         onError={() => markBroken(img.src)}
                         className="w-full h-full object-cover"
                       />

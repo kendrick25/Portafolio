@@ -81,7 +81,10 @@ export const defaultContent = {
       enabled: true,
       /** "watermark": patrón con la marca · "image": la imagen de `image` */
       layer: "watermark",
+      /** Imagen o vídeo de fondo (ruta o URL) */
       image: "",
+      /** Encuadre ({ frame }) y, si es vídeo, recorte ({ video: { start, end } }) */
+      imageOptions: {},
       brushSize: 90,
       duration: 560,
     },

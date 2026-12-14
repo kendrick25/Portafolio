@@ -1,15 +1,14 @@
-// Biblioteca de medios: dónde se usa cada imagen del contenido y cómo cambiarla.
+// Biblioteca de medios: dónde se usa cada imagen o vídeo del contenido y cómo cambiarlo.
 // Funciones puras sobre el objeto de contenido (no tocan disco ni React).
+import { MEDIA_RE } from "../../shared/application/media";
 
-/** Carpeta pública que sirve el panel local (public/images) */
+/** Carpeta pública que sirve el panel local (public/images; también guarda vídeos) */
 export const LIBRARY_PREFIX = "/images/";
 
-const IMAGE_EXT = /\.(png|jpe?g|webp|gif|svg|avif)(\?.*)?$/i;
-
-/** ¿El texto es una referencia a imagen (ruta de la biblioteca o URL a una imagen)? */
+/** ¿El texto es una referencia a un medio (ruta de la biblioteca o URL a una imagen o vídeo)? */
 export function isImageRef(value) {
   if (typeof value !== "string" || !value) return false;
-  return value.startsWith(LIBRARY_PREFIX) || (/^https?:\/\//i.test(value) && IMAGE_EXT.test(value));
+  return value.startsWith(LIBRARY_PREFIX) || (/^https?:\/\//i.test(value) && MEDIA_RE.test(value));
 }
 
 /**

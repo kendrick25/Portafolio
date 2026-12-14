@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   Check,
   ClipboardPaste,
+  Film,
   Globe,
   Image as ImageIcon,
   ImageOff,
@@ -14,10 +15,21 @@ import {
 import { adminFetch } from "../infrastructure/adminApi";
 import { useContent } from "../application";
 import { knownAlt } from "../domain/mediaLibrary";
+import { isVideoSrc } from "../../shared/application/media";
 import { useBodyScrollLock } from "../../shared/presentation/hooks/scroll";
 import { handleTablistKeyDown, useModalFocus } from "../../shared/presentation/hooks/focus";
 
-const ACCEPT = "image/*";
+/** Máximo por archivo que sirve Cloudflare (el servidor local aplica el mismo límite) */
+const MAX_UPLOAD_MB = 25;
+
+/**
+ * Qué admite cada selector: "media" (imágenes y vídeos) o "image" (favicon…).
+ * `noun` se usa en los textos de la interfaz.
+ */
+const KINDS = {
+  media: { accept: "image/*,video/*", prefixes: ["image/", "video/"], noun: "imagen o vídeo", formats: "PNG, JPG, WEBP, GIF, SVG, MP4, WEBM, MOV" },
+  image: { accept: "image/*", prefixes: ["image/"], noun: "imagen", formats: "PNG, JPG, WEBP, GIF, SVG" },
+};
 
 const EXT_BY_TYPE = {
   "image/png": ".png",
@@ -26,11 +38,22 @@ const EXT_BY_TYPE = {
   "image/gif": ".gif",
   "image/svg+xml": ".svg",
   "image/avif": ".avif",
+  "video/mp4": ".mp4",
+  "video/webm": ".webm",
+  "video/quicktime": ".mov",
+  "video/ogg": ".ogv",
 };
 
-/** Primera imagen de una lista de archivos (drop / portapapeles) */
-const firstImage = (files) =>
-  [...(files || [])].find((f) => f.type.startsWith("image/")) || null;
+const accepts = (kind, file) => KINDS[kind].prefixes.some((p) => file?.type?.startsWith(p));
+
+/** Primer archivo admitido de una lista (drop / portapapeles) */
+const firstMedia = (files, kind) => [...(files || [])].find((f) => accepts(kind, f)) || null;
+
+const TYPE_FILTERS = [
+  { id: "all", label: "Todo" },
+  { id: "image", label: "Imágenes" },
+  { id: "video", label: "Vídeos" },
+];
 
 /**
  * Las capturas pegadas llegan como "image.png" (o sin nombre): se les da uno
@@ -46,11 +69,19 @@ function namedForUpload(file) {
 /** ¿El texto pegado es un enlace? (se lleva a la pestaña URL directa) */
 const isUrl = (text) => /^https?:\/\/\S+$/i.test(text || "");
 
-export function MediaThumb({ src, alt = "", className = "" }) {
+/**
+ * Miniatura de una imagen o del primer fotograma de un vídeo (con insignia de vídeo).
+ * @param {number} [start] segundo del fotograma (inicio del recorte)
+ */
+export function MediaThumb({ src, alt = "", className = "", start = 0 }) {
   // El estado va ligado al src: al cambiar la URL vuelve a "loading" y reintenta
   const [load, setLoad] = useState({ src, status: "loading" });
   const status = load.src === src ? load.status : "loading";
   const setStatus = (next) => setLoad({ src, status: next });
+  const video = isVideoSrc(src);
+  const mediaCls = `absolute inset-0 w-full h-full object-cover m-0 p-0 border-0 block transition-transform duration-300 ${
+    status === "ok" ? "group-hover:scale-105" : "invisible"
+  }`;
 
   return (
     <span
@@ -60,18 +91,34 @@ export function MediaThumb({ src, alt = "", className = "" }) {
         <span className="absolute inset-0 grid place-items-center text-gray-500">
           <ImageOff className="size-8 opacity-50" aria-hidden="true" />
         </span>
+      ) : video ? (
+        <video
+          key={src}
+          src={`${src}#t=${start || 0.1}`}
+          muted
+          playsInline
+          preload="metadata"
+          aria-label={alt || undefined}
+          className={mediaCls}
+          onLoadedData={() => setStatus("ok")}
+          onError={() => setStatus("error")}
+        />
       ) : (
         <img
           key={src}
           src={src}
           alt={alt}
-          className={`absolute inset-0 w-full h-full object-cover m-0 p-0 border-0 block transition-transform duration-300 ${
-            status === "ok" ? "group-hover:scale-105" : "invisible"
-          }`}
+          className={mediaCls}
           onLoad={() => setStatus("ok")}
           onError={() => setStatus("error")}
         />
       )}
+      {video && status !== "error" ? (
+        <span className="pointer-events-none absolute right-1 bottom-1 grid size-5 place-items-center rounded bg-black/75 text-white">
+          <Film aria-hidden="true" className="size-3" />
+          <span className="sr-only">Vídeo</span>
+        </span>
+      ) : null}
       {status === "loading" && src && (
         <span className="absolute inset-0 grid place-items-center">
           <Loader2 className="size-5 animate-spin text-gray-400" aria-hidden="true" />
@@ -123,7 +170,10 @@ export function MediaPicker({
   onSelect,
   folder = "misc",
   selectedSrc = null,
+  kind = "media",
 }) {
+  const { accept, noun, formats } = KINDS[kind];
+  const [typeFilter, setTypeFilter] = useState("all");
   const [tab, setTab] = useState("gallery");
   const [assets, setAssets] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -134,6 +184,7 @@ export function MediaPicker({
   useEffect(() => {
     if (!isOpen) return;
     setTab("gallery");
+    setTypeFilter("all");
     setDirectUrl("");
     setError("");
   }, [isOpen]);
@@ -170,7 +221,7 @@ export function MediaPicker({
   useEffect(() => {
     if (!isOpen) return;
     const onPaste = (e) => {
-      const file = firstImage(e.clipboardData?.files);
+      const file = firstMedia(e.clipboardData?.files, kind);
       if (file) {
         e.preventDefault();
         setTab("upload");
@@ -186,11 +237,19 @@ export function MediaPicker({
     };
     document.addEventListener("paste", onPaste);
     return () => document.removeEventListener("paste", onPaste);
-  }, [isOpen]);
+  }, [isOpen, kind]);
   useBodyScrollLock(isOpen);
   useModalFocus(dialogRef, isOpen, onClose);
 
   if (!isOpen) return null;
+
+  const visibleAssets = assets.filter((src) => {
+    const video = isVideoSrc(src);
+    if (kind === "image" && video) return false;
+    if (typeFilter === "image") return !video;
+    if (typeFilter === "video") return video;
+    return true;
+  });
 
   const pick = (src) => {
     const filename = src.split("/").pop() || "imagen";
@@ -204,8 +263,15 @@ export function MediaPicker({
 
   const handleUpload = async (picked) => {
     if (!picked || isUploading) return;
-    if (!picked.type.startsWith("image/")) {
-      setError("Solo se pueden subir imágenes");
+    if (!accepts(kind, picked)) {
+      setError(kind === "image" ? "Aquí solo se pueden subir imágenes" : "Solo se pueden subir imágenes o vídeos");
+      return;
+    }
+    if (picked.size > MAX_UPLOAD_MB * 1024 * 1024) {
+      const mb = (picked.size / 1024 / 1024).toFixed(1);
+      setError(
+        `El archivo pesa ${mb} MB y el máximo por archivo en Cloudflare es ${MAX_UPLOAD_MB} MB: comprímelo o recórtalo antes de subirlo`
+      );
       return;
     }
     const file = namedForUpload(picked);
@@ -279,10 +345,10 @@ export function MediaPicker({
       e.preventDefault();
       dragDepth.current = 0;
       setDragging(false);
-      const file = firstImage(e.dataTransfer.files);
+      const file = firstMedia(e.dataTransfer.files, kind);
       setTab("upload");
       if (file) handleUpload(file);
-      else setError("Solo se pueden subir imágenes");
+      else setError(kind === "image" ? "Aquí solo se pueden subir imágenes" : "Solo se pueden subir imágenes o vídeos");
     },
   };
 
@@ -326,7 +392,7 @@ export function MediaPicker({
               {isUploading ? "Subiendo…" : "Subir archivo"}
               <input
                 type="file"
-                accept={ACCEPT}
+                accept={accept}
                 className="sr-only"
                 disabled={isUploading}
                 onChange={(e) => {
@@ -349,7 +415,7 @@ export function MediaPicker({
         <div className="relative flex-1 overflow-y-auto p-4 pr-6 min-h-0">
           {dragging && tab !== "upload" ? (
             <div className="pointer-events-none absolute inset-3 z-10 grid place-items-center rounded-xl border-2 border-dashed border-cyan-400 bg-zinc-950/90 text-sm font-semibold text-cyan-200">
-              Suelta la imagen para subirla
+              Suelta el archivo para subirlo
             </div>
           ) : null}
           {tab === "gallery" && (
@@ -359,7 +425,7 @@ export function MediaPicker({
                   <Loader2 className="size-8 animate-spin" aria-hidden="true" />
                   <p className="text-sm">Cargando archivos…</p>
                 </div>
-              ) : assets.length === 0 ? (
+              ) : visibleAssets.length === 0 && typeFilter === "all" ? (
                 <div className="py-20 flex flex-col items-center gap-2 text-gray-500">
                   <ImageIcon
                     className="size-12 opacity-30"
@@ -371,8 +437,29 @@ export function MediaPicker({
                   <p className="text-xs">Sube uno con el botón de arriba</p>
                 </div>
               ) : (
+                <div className="space-y-3">
+                {kind === "media" ? (
+                  <div role="group" aria-label="Tipo de archivo" className="inline-flex gap-0.5 rounded-lg border border-white/10 bg-black/30 p-0.5">
+                    {TYPE_FILTERS.map((f) => (
+                      <button
+                        key={f.id}
+                        type="button"
+                        aria-pressed={typeFilter === f.id}
+                        onClick={() => setTypeFilter(f.id)}
+                        className={`min-h-8 rounded-md px-2.5 text-[11px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 ${
+                          typeFilter === f.id ? "bg-cyan-500/20 text-cyan-200" : "text-gray-400 hover:bg-white/5 hover:text-white"
+                        }`}
+                      >
+                        {f.label}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+                {visibleAssets.length === 0 ? (
+                  <p className="py-10 text-center text-sm text-gray-500">No hay archivos de este tipo</p>
+                ) : (
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-                  {assets.map((src) => {
+                  {visibleAssets.map((src) => {
                     const isSelected = selectedSrc === src;
                     const filename = src.split("/").pop() || src;
                     return (
@@ -403,6 +490,8 @@ export function MediaPicker({
                     );
                   })}
                 </div>
+                )}
+                </div>
               )}
             </>
           )}
@@ -416,8 +505,8 @@ export function MediaPicker({
                 Vincular recurso por URL
               </h4>
               <p className="text-xs text-gray-500">
-                Enlace directo a una imagen alojada en la web
-                (CDN, Unsplash, etc.)
+                Enlace directo a una {noun} alojada en la web (CDN, Unsplash…).
+                {kind === "media" ? " Los vídeos necesitan la URL del archivo (.mp4, .webm), no la de YouTube." : ""}
               </p>
               <div className="relative text-left">
                 <Link2
@@ -436,7 +525,7 @@ export function MediaPicker({
                   }}
                   placeholder="https://ejemplo.com/imagen.jpg"
                   className="w-full pl-9 pr-3 py-2.5 bg-white/5 border border-white/10 rounded-lg text-sm text-white focus:outline-none focus:border-cyan-500/60 focus-visible:ring-2 focus-visible:ring-cyan-500/30"
-                  aria-label="URL de la imagen"
+                  aria-label={`URL de la ${noun}`}
                 />
               </div>
               {directUrl.trim() && (
@@ -488,8 +577,8 @@ export function MediaPicker({
               <div>
                 <p className="font-semibold text-sm">
                   {dragging
-                    ? "Suelta la imagen para subirla"
-                    : "Arrastra, pega o selecciona una imagen"}
+                    ? "Suelta el archivo para subirlo"
+                    : `Arrastra, pega o selecciona una ${noun}`}
                 </p>
                 <p className="text-xs text-gray-500 mt-1">
                   Pega con{" "}
@@ -503,7 +592,7 @@ export function MediaPicker({
                   una captura o una imagen copiada
                 </p>
                 <p className="text-xs text-gray-500 mt-1">
-                  PNG, JPG, WEBP, GIF, SVG · se guarda en{" "}
+                  {formats} · máx. {MAX_UPLOAD_MB} MB · se guarda en{" "}
                   <code className="text-gray-400">public/images/{folder}/</code>
                 </p>
               </div>
@@ -526,7 +615,7 @@ export function MediaPicker({
                 {isUploading ? "Subiendo…" : "Elegir archivo"}
                 <input
                   type="file"
-                  accept={ACCEPT}
+                  accept={accept}
                   className="sr-only"
                   disabled={isUploading}
                   onChange={(e) => {
@@ -548,7 +637,7 @@ export function MediaPicker({
 
         <footer className="px-4 py-3 border-t border-white/10 flex items-center justify-between gap-3">
           <span className="text-[11px] text-gray-500">
-            Arrastra o pega (Ctrl+V) una imagen en cualquier pestaña
+            Arrastra o pega (Ctrl+V) una {noun} en cualquier pestaña
           </span>
           <button
             type="button"

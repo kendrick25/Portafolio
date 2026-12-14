@@ -285,6 +285,7 @@ export function AdminPanel({ onClose }) {
                 <MediaField
                   label="Icono de pestaña (favicon)"
                   folder="favicon"
+                  kind="image"
                   placeholder="/images/favicon.svg o https://…"
                   value={content.meta.favicon || ""}
                   onChange={(v) => set(["meta", "favicon"], v)}

@@ -13,7 +13,7 @@ const GROUPS = [
 
 const LAYERS = [
   { id: "watermark", label: "Marca de agua", hint: "Patrón con el nombre de la marca" },
-  { id: "image", label: "Imagen", hint: "De la biblioteca, por URL o subida" },
+  { id: "image", label: "Imagen o vídeo", hint: "De la biblioteca, por URL o subido" },
 ];
 
 function GroupFields({ id, content, set }) {
@@ -136,10 +136,13 @@ function GroupFields({ id, content, set }) {
           </fieldset>
           {layer === "image" ? (
             <MediaField
-              label="Imagen de fondo"
+              label="Imagen o vídeo de fondo"
               folder="hero"
+              background
               value={home.inkReveal?.image || ""}
               onChange={(v) => set(["home", "inkReveal", "image"], v)}
+              options={home.inkReveal?.imageOptions}
+              onOptionsChange={(v) => set(["home", "inkReveal", "imageOptions"], v)}
             />
           ) : null}
           <div className="grid gap-3 sm:grid-cols-2">
@@ -162,7 +165,7 @@ function GroupFields({ id, content, set }) {
             />
           </div>
           <p className="text-xs text-gray-500">
-            Con «Imagen» y ninguna elegida se usa la marca de agua. En móvil el
+            Con «Imagen o vídeo» y nada elegido se usa la marca de agua. Un vídeo de fondo va siempre sin sonido y en bucle. En móvil el
             fondo se muestra fijo y tenue.
           </p>
         </div>

@@ -11,21 +11,17 @@ import {
   buildSitemap,
 } from "./src/cms/infrastructure/seo.js";
 import { handleContact } from "./worker/contact.js";
+import { IMAGE_EXTENSIONS, VIDEO_EXTENSIONS } from "./src/shared/application/media.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const contentFile = path.join(__dirname, "src", "cms", "infrastructure", "siteContent.json");
 const publicImages = path.join(__dirname, "public", "images");
-const ALLOWED_EXT = new Set([
-  ".png",
-  ".jpg",
-  ".jpeg",
-  ".webp",
-  ".gif",
-  ".svg",
-  ".avif",
-]);
+/** Imágenes y vídeos de la biblioteca (public/images, aunque se llame así) */
+const ALLOWED_EXT = new Set([...IMAGE_EXTENSIONS, ...VIDEO_EXTENSIONS].map((e) => `.${e}`));
 
 const MAX_BODY_BYTES = 15 * 1024 * 1024;
+/** Cloudflare (Workers static assets) no sirve archivos de más de 25 MiB */
+const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 
 function httpError(status, message) {
   return Object.assign(new Error(message), { status });
@@ -58,14 +54,19 @@ function resolveLibraryFile(src) {
 const toPublicUrl = (full) =>
   `/images/${path.relative(publicImages, full).split(path.sep).join("/")}`;
 
-function readBody(req, limit = MAX_BODY_BYTES) {
+function readBody(req, limit = MAX_BODY_BYTES, tooLarge = "Archivo demasiado grande") {
   return new Promise((resolve, reject) => {
+    // Rechazo antes de leer: así el navegador recibe el 413 y no una conexión cortada
+    if (Number(req.headers["content-length"]) > limit) {
+      reject(httpError(413, tooLarge));
+      return;
+    }
     const chunks = [];
     let size = 0;
     req.on("data", (c) => {
       size += c.length;
       if (size > limit) {
-        reject(httpError(413, "Archivo demasiado grande"));
+        reject(httpError(413, tooLarge));
         req.destroy();
         return;
       }
@@ -178,9 +179,13 @@ function adminApiPlugin() {
               .replace(/[^a-zA-Z0-9_-]/g, "")
               .slice(0, 64);
             const destDir = path.join(publicImages, folder);
+            // El multipart añade unos bytes de cabeceras al archivo
+            const body = await readBody(
+              req,
+              MAX_UPLOAD_BYTES + 64 * 1024,
+              "El archivo supera 25 MB, el máximo por archivo en Cloudflare: comprímelo o recórtalo antes de subirlo"
+            );
             fs.mkdirSync(destDir, { recursive: true });
-
-            const body = await readBody(req);
             const contentType = req.headers["content-type"] || "";
             let filename = url.searchParams.get("name") || "";
             let buffer = body;

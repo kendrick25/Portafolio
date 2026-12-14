@@ -1,4 +1,4 @@
-// Biblioteca de medios: archivos de public/images, dónde se usa cada uno,
+// Biblioteca de medios: imágenes y vídeos de public/images, dónde se usa cada uno,
 // renombrar, texto alternativo, quitar referencias y eliminar archivos sin uso.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -29,11 +29,13 @@ import {
 import { MediaPicker, MediaThumb } from "./MediaPicker";
 import { AdminSection } from "./fields";
 import { inputCls } from "../../shared/presentation/ui/formStyles";
+import { isVideoSrc } from "../../shared/application/media";
 
 const FILTERS = [
   { id: "all", label: "Todas" },
   { id: "used", label: "En uso" },
   { id: "unused", label: "Sin uso" },
+  { id: "video", label: "Vídeos" },
 ];
 
 const btn =
@@ -140,7 +142,19 @@ function FileDetail({ file, refs, content, updateContent, commitContent, onRenam
   return (
     <AdminSection title="Detalle">
       <div className="overflow-hidden rounded-lg border border-white/10 bg-[repeating-conic-gradient(#1f1f23_0_25%,#16161a_0_50%)] bg-[length:16px_16px]">
-        <img src={file.src} alt="" className="mx-auto block max-h-56 w-auto object-contain" />
+        {isVideoSrc(file.src) ? (
+          <video
+            key={file.src}
+            src={file.src}
+            controls
+            playsInline
+            preload="metadata"
+            aria-label={`Vista previa de ${fileName(file.src)}`}
+            className="mx-auto block max-h-56 w-full bg-black"
+          />
+        ) : (
+          <img src={file.src} alt="" className="mx-auto block max-h-56 w-auto object-contain" />
+        )}
       </div>
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
         <dt className="text-gray-500">Ruta</dt>
@@ -192,7 +206,9 @@ function FileDetail({ file, refs, content, updateContent, commitContent, onRenam
               ? "Sin usos con texto alternativo"
               : alt === null
                 ? "Distinto en cada uso: escribe para unificarlo"
-                : "Describe la imagen"
+                : isVideoSrc(file.src)
+                  ? "Describe el vídeo"
+                  : "Describe la imagen"
           }
           className={`${inputCls} disabled:opacity-50`}
         />
@@ -304,6 +320,7 @@ export function LibraryPanel({ content, updateContent, commitContent, onOpenTab 
     const used = bySrc.has(f.src);
     if (filter === "used" && !used) return false;
     if (filter === "unused" && used) return false;
+    if (filter === "video" && !isVideoSrc(f.src)) return false;
     return !query || f.src.toLowerCase().includes(query.trim().toLowerCase());
   });
   const current = files?.find((f) => f.src === selected) ?? null;
@@ -311,14 +328,14 @@ export function LibraryPanel({ content, updateContent, commitContent, onOpenTab 
 
   return (
     <div className="space-y-4">
-      <AdminSection title="Biblioteca de imágenes">
+      <AdminSection title="Biblioteca de imágenes y vídeos">
         <p className="text-xs text-gray-500">
           Archivos de <code className="text-gray-400">public/images</code>. Elige uno para
           renombrarlo, editar su texto alternativo, ver dónde se usa o quitarlo.
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <label className="relative min-w-48 flex-1">
-            <span className="sr-only">Buscar imagen</span>
+            <span className="sr-only">Buscar archivo</span>
             <Search aria-hidden="true" className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-gray-500" />
             <input
               type="search"

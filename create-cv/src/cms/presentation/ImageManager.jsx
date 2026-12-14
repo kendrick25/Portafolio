@@ -1,4 +1,4 @@
-// Galería de imágenes estilo MILORD MediaFileCards + acceso al MediaPicker
+// Galería de imágenes y vídeos estilo MILORD MediaFileCards + acceso al MediaPicker
 import { useEffect, useState } from "react";
 import {
   ChevronLeft,
@@ -7,11 +7,15 @@ import {
   Image as ImageIcon,
   Link2,
   Pencil,
+  Scissors,
+  SlidersHorizontal,
   Trash2,
   Upload,
+  Volume2,
 } from "lucide-react";
 import { MediaPicker, MediaThumb } from "./MediaPicker";
-import { FrameEditor } from "./FrameEditor";
+import { MediaEditor } from "./MediaEditor";
+import { isVideoSrc, readVideo, trimLabel, withMediaOptions } from "../../shared/application/media";
 import { inputCls } from "../../shared/presentation/ui/formStyles";
 
 
@@ -49,19 +53,17 @@ export function ImageManager({
     onChange(images.map((img, i) => (i === index ? { ...img, ...patch } : img)));
   };
 
-  /** Sin `frame` = encuadre por defecto (centrado, sin zoom): no se guarda la clave */
   const replaceAt = (index, next) => {
     onChange(images.map((img, i) => (i === index ? next : img)));
-  };
-  const withFrame = (img, frame) => {
-    const { frame: _old, ...rest } = img;
-    return frame ? { ...rest, frame } : rest;
   };
 
   const handlePick = ({ src, alt }) => {
     if (editingIndex != null) {
-      // Otra imagen: el encuadre de la anterior no le sirve
-      replaceAt(editingIndex, withFrame({ ...images[editingIndex], src, alt: alt || images[editingIndex]?.alt || "" }, null));
+      // Otro archivo: el encuadre y el recorte del anterior no le sirven
+      replaceAt(
+        editingIndex,
+        withMediaOptions({ ...images[editingIndex], src, alt: alt || images[editingIndex]?.alt || "" }, {})
+      );
     } else {
       onChange([...images, { src, alt: alt || "" }]);
     }
@@ -109,7 +111,7 @@ export function ImageManager({
       {images.length === 0 ? (
         <div className="rounded-lg border border-dashed border-white/15 bg-white/[0.03] py-10 flex flex-col items-center gap-2 text-gray-500">
           <ImageIcon className="size-10 opacity-30" aria-hidden="true" />
-          <p className="text-sm font-medium">Sin imágenes</p>
+          <p className="text-sm font-medium">Sin imágenes ni vídeos</p>
           <p className="text-xs">Usa «Agregar» para subir o elegir un archivo</p>
         </div>
       ) : (
@@ -118,6 +120,10 @@ export function ImageManager({
             const number = String(index + 1).padStart(2, "0");
             const canPrev = index > 0;
             const canNext = index < images.length - 1;
+            const isVideo = isVideoSrc(img.src);
+            const video = isVideo ? readVideo(img) : null;
+            const trim = video ? trimLabel(video) : null;
+            const noun = isVideo ? "vídeo" : "imagen";
 
             return (
               <div
@@ -127,7 +133,8 @@ export function ImageManager({
                 <div className="relative aspect-[4/3] overflow-hidden m-0 p-0">
                   <MediaThumb
                     src={img.src}
-                    alt={img.alt || `Imagen ${number}`}
+                    start={video?.start}
+                    alt={img.alt || `Archivo ${number}`}
                     className="absolute inset-0 w-full h-full m-0 p-0"
                   />
 
@@ -146,6 +153,18 @@ export function ImageManager({
                       <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-cyan-500/90 text-white">
                         <Crop aria-hidden="true" className="size-2.5" />
                         Encuadre
+                      </span>
+                    ) : null}
+                    {trim ? (
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold tabular-nums bg-cyan-500/90 text-white">
+                        <Scissors aria-hidden="true" className="size-2.5" />
+                        {trim}
+                      </span>
+                    ) : null}
+                    {video && !video.muted ? (
+                      <span className="inline-flex items-center px-1 py-0.5 rounded bg-cyan-500/90 text-white" title="Con sonido">
+                        <Volume2 aria-hidden="true" className="size-2.5" />
+                        <span className="sr-only">Con sonido</span>
                       </span>
                     ) : null}
                   </span>
@@ -179,8 +198,8 @@ export function ImageManager({
                     <button
                       type="button"
                       onClick={() => openEdit(index)}
-                      title="Editar / reemplazar"
-                      aria-label={`Editar imagen ${number}`}
+                      title="Reemplazar"
+                      aria-label={`Reemplazar ${noun} ${number}`}
                       className={`${ACTION_BTN} hover:text-cyan-300 hover:border-cyan-400/50 pointer-events-auto`}
                     >
                       <Pencil aria-hidden="true" className="size-3.5" />
@@ -189,17 +208,17 @@ export function ImageManager({
                       type="button"
                       onClick={() => setFramingIndex(index)}
                       disabled={!img.src}
-                      title="Ajustar encuadre"
-                      aria-label={`Ajustar encuadre de la imagen ${number}`}
+                      title={isVideo ? "Encuadre, sonido y recorte" : "Ajustar encuadre"}
+                      aria-label={`Ajustar ${noun} ${number}`}
                       className={`${ACTION_BTN} hover:text-cyan-300 hover:border-cyan-400/50 pointer-events-auto`}
                     >
-                      <Crop aria-hidden="true" className="size-3.5" />
+                      <SlidersHorizontal aria-hidden="true" className="size-3.5" />
                     </button>
                     <button
                       type="button"
                       onClick={() => removeAt(index)}
                       title="Eliminar"
-                      aria-label={`Eliminar imagen ${number}`}
+                      aria-label={`Eliminar ${noun} ${number}`}
                       className={`${ACTION_BTN} text-rose-400 hover:text-rose-300 hover:border-rose-400/50 pointer-events-auto`}
                     >
                       <Trash2 aria-hidden="true" className="size-3.5" />
@@ -211,9 +230,9 @@ export function ImageManager({
                   <input
                     value={img.alt || ""}
                     onChange={(e) => setAt(index, { alt: e.target.value })}
-                    placeholder="Texto alternativo"
+                    placeholder={isVideo ? "Descripción del vídeo" : "Texto alternativo"}
                     className={`${inputCls} text-xs py-1.5`}
-                    aria-label={`Texto alternativo imagen ${number}`}
+                    aria-label={`${isVideo ? "Descripción del vídeo" : "Texto alternativo imagen"} ${number}`}
                   />
                   <div className="flex items-center gap-1 min-w-0">
                     <Link2
@@ -246,11 +265,11 @@ export function ImageManager({
         selectedSrc={editingIndex != null ? images[editingIndex]?.src : null}
       />
 
-      <FrameEditor
-        image={framingIndex != null ? images[framingIndex] : null}
+      <MediaEditor
+        media={framingIndex != null ? images[framingIndex] : null}
         onClose={() => setFramingIndex(null)}
-        onApply={(frame) => {
-          replaceAt(framingIndex, withFrame(images[framingIndex], frame));
+        onApply={(options) => {
+          replaceAt(framingIndex, withMediaOptions(images[framingIndex], options));
           setFramingIndex(null);
         }}
       />

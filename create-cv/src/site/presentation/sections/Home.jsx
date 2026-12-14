@@ -6,15 +6,27 @@ import { glowShadow } from "../../../shared/application/theme/styleHelpers";
 import { InkReveal } from "../../../shared/presentation/ui/InkReveal";
 import { CONTAINER } from "../../../shared/presentation/ui/layout";
 import { clampNumber } from "../../../shared/application/number";
+import { FramedMedia } from "../../../shared/presentation/ui/FramedMedia";
+import { DEFAULT_VIDEO, readVideo } from "../../../shared/application/media";
 
-/** Capa que descubre la tinta: la imagen elegida en el panel o, si no hay, la marca en patrón */
-const HeroInkLayer = ({ image, brand, colors }) => {
+/**
+ * Capa que descubre la tinta: la imagen o el vídeo elegido en el panel (con su encuadre)
+ * o, si no hay, la marca en patrón. Un vídeo de fondo siempre va silenciado, solo y en bucle.
+ */
+const HeroInkLayer = ({ image, options = {}, brand, colors }) => {
   if (image) {
+    const { start, end } = readVideo(options);
     return (
-      <div
-        className="absolute inset-0 bg-cover bg-center"
-        style={{ backgroundImage: `url("${encodeURI(image)}")` }}
-      />
+      <div className="absolute inset-0 overflow-hidden">
+        <FramedMedia
+          media={{ src: image, frame: options.frame }}
+          video={{ ...DEFAULT_VIDEO, start, end }}
+          controls={false}
+          alt=""
+          loading="eager"
+          draggable={false}
+        />
+      </div>
     );
   }
   const word = `${brand.prefix}${brand.middle}${brand.suffix}${brand.tag}`;
@@ -81,6 +93,7 @@ export const Home = () => {
             image={
               home.inkReveal.layer === "image" ? home.inkReveal.image?.trim() : ""
             }
+            options={home.inkReveal.imageOptions}
             brand={content.brand}
             colors={{
               from: t.greetingFrom,
