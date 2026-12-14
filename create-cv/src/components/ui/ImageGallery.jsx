@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   ChevronLeft,
@@ -8,6 +8,7 @@ import {
   X,
 } from "lucide-react";
 import { useBodyScrollLock } from "../../utils/scroll";
+import { useModalFocus } from "../../utils/focus";
 
 /** Placeholder único para «sin imagen» (vacía, rota o sin referencia): solo el icono */
 const NoImage = ({ className = "", iconClassName = "size-8", label }) => (
@@ -41,15 +42,16 @@ export const ImageGallery = ({ images = [], label = "galería", flush = false })
   const openLightbox = useCallback(() => setLightbox(true), []);
   const closeLightbox = useCallback(() => setLightbox(false), []);
 
+  const lightboxRef = useRef(null);
   useBodyScrollLock(lightbox && images.length > 0);
+  useModalFocus(lightboxRef, lightbox && images.length > 0, closeLightbox);
 
   /* ESC + flechas cuando el modal está abierto */
   useEffect(() => {
     if (!lightbox || images.length === 0) return;
 
     const onKey = (e) => {
-      if (e.key === "Escape") closeLightbox();
-      else if (e.key === "ArrowLeft") go(-1);
+      if (e.key === "ArrowLeft") go(-1);
       else if (e.key === "ArrowRight") go(1);
     };
 
@@ -162,6 +164,7 @@ export const ImageGallery = ({ images = [], label = "galería", flush = false })
       {lightbox &&
         createPortal(
           <div
+            ref={lightboxRef}
             role="dialog"
             aria-modal="true"
             aria-label={`${label}: imagen en pantalla completa`}

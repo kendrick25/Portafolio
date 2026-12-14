@@ -2,7 +2,7 @@
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useContent } from "../../content/ContentContext";
-import { maxPageScroll, usePageScrollFrame } from "../../utils/scroll";
+import { maxPageScroll, usePageScrollFrame, scrollBehavior } from "../../utils/scroll";
 
 export function PageScrollbar() {
   const { theme } = useContent();
@@ -88,7 +88,7 @@ export function PageScrollbar() {
           "--sb-page-step"
         )
       ) || 120;
-    window.scrollBy({ top: dir * steps, behavior: "smooth" });
+    window.scrollBy({ top: dir * steps, behavior: scrollBehavior() });
   };
 
   return (

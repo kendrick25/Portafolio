@@ -1,23 +1,29 @@
+import { useRef } from "react";
 import { X } from "lucide-react";
 import { NavLinks } from "./molecules/NavLinks";
 import { useContent } from "../content/ContentContext";
+import { useModalFocus } from "../utils/focus";
 
 export const MobileMenu = ({ menuOpen, setMenuOpen }) => {
   const { theme } = useContent();
+  const menuRef = useRef(null);
   const close = () => setMenuOpen(false);
+  useModalFocus(menuRef, menuOpen, close);
 
   return (
     <div
+      ref={menuRef}
       id="mobile-menu"
+      inert={!menuOpen}
+      aria-hidden={!menuOpen}
       role="dialog"
       aria-modal="true"
       aria-label="Menú de navegación"
-      className={`fixed top-0 left-0 w-full z-40 flex flex-col items-center justify-center
-                     transition-[height,opacity] duration-300 ease-in-out ${
-                       menuOpen
-                         ? "h-screen opacity-100 pointer-events-auto"
-                         : "h-0 opacity-0 pointer-events-none"
-                     }`}
+      className={`fixed inset-0 z-40 flex flex-col items-center justify-center transition-[opacity,visibility] duration-300 ease-in-out ${
+        menuOpen
+          ? "visible opacity-100 pointer-events-auto"
+          : "invisible opacity-0 pointer-events-none"
+      }`}
       style={{ backgroundColor: theme.nav.menuBg }}
     >
       <button

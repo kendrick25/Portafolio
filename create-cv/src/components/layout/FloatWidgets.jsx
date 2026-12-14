@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUp } from "lucide-react";
 import { useContent } from "../../content/ContentContext";
 import { withAlpha } from "../../content/colorUtils";
-import { pageScrollProgress, usePageScrollFrame } from "../../utils/scroll";
+import { pageScrollProgress, usePageScrollFrame, scrollBehavior } from "../../utils/scroll";
 
 /** Barra fina de progreso de scroll en el borde superior del header (continua, sin transition). */
 export function ScrollProgress() {
@@ -13,7 +13,7 @@ export function ScrollProgress() {
 
   usePageScrollFrame(() => {
     if (fillRef.current) {
-      fillRef.current.style.width = `${pageScrollProgress() * 100}%`;
+      fillRef.current.style.transform = `scaleX(${pageScrollProgress()})`;
     }
   });
 
@@ -24,7 +24,7 @@ export function ScrollProgress() {
     >
       <div
         ref={fillRef}
-        className="h-full w-0 will-change-[width]"
+        className="h-full w-full origin-left scale-x-0 will-change-transform"
         style={{
           background: `linear-gradient(90deg, ${w.progressFrom}, ${w.progressTo})`,
         }}
@@ -95,7 +95,7 @@ export function RightWidget() {
             onClick={(e) => {
               e.preventDefault();
               const el = document.querySelector(n.href);
-              if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+              if (el) el.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
             }}
           >
             {/* Etiqueta al hover / activa */}
@@ -107,7 +107,7 @@ export function RightWidget() {
             </span>
             <span
               aria-hidden="true"
-              className="block size-2.5 rounded-full border-2 transition-all duration-200"
+              className="block size-2.5 rounded-full border-2 transition-[background-color,box-shadow] duration-200"
               style={{
                 borderColor: accent,
                 backgroundColor: isActive ? accent : "transparent",
@@ -122,7 +122,7 @@ export function RightWidget() {
 
       <button
         type="button"
-        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        onClick={() => window.scrollTo({ top: 0, behavior: scrollBehavior() })}
         aria-label="Volver arriba"
         title="Volver arriba"
         className="relative mt-1.5 grid size-8 cursor-pointer place-items-center rounded-full border-none p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"

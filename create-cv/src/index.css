@@ -29,13 +29,6 @@ body {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .animate-blink,
-  .animate-loading-bar {
-    animation: none;
-  }
-}
-
 @layer utilities {
   @keyframes blink {
     0%,

@@ -1,3 +1,4 @@
+import { scrollBehavior } from "./scroll";
 /**
  * Navega al home (sección #home) desde cualquier punto.
  * Si la ruta activa es otro hash (#/admin u otra), se limpia y se va a home.
@@ -19,9 +20,9 @@ export function goHome(event) {
 
   const el = document.getElementById("home");
   if (el) {
-    el.scrollIntoView({ behavior: "smooth", block: "start" });
+    el.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
   } else {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
   }
 
   if (window.location.hash !== "#home") {

@@ -101,9 +101,9 @@ export const LoadingScreen = ({ onComplete }) => {
         aria-valuemax={100}
       >
         <div
-          className="h-full rounded-full transition-[width] duration-150 ease-out"
+          className="h-full w-full origin-left rounded-full transition-transform duration-150 ease-out"
           style={{
-            width: `${progress}%`,
+            transform: `scaleX(${progress / 100})`,
             backgroundColor: theme.loading.bar,
             boxShadow: `0 0 12px ${theme.loading.bar}`,
           }}

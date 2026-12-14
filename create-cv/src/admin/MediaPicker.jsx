@@ -1,5 +1,5 @@
 // MediaPicker local — patrón MILORD (biblioteca / URL / subir) adaptado a /__admin/*
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Check,
   Globe,
@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { adminFetch } from "../utils/adminApi";
 import { useBodyScrollLock } from "../utils/scroll";
+import { useModalFocus } from "../utils/focus";
 
 const ACCEPT = "image/*";
 
@@ -129,7 +130,9 @@ export function MediaPicker({
     setUrlStatus(url ? "loading" : "idle");
   }, [directUrl]);
 
+  const dialogRef = useRef(null);
   useBodyScrollLock(isOpen);
+  useModalFocus(dialogRef, isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -171,6 +174,7 @@ export function MediaPicker({
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label="Multimedia"
@@ -250,7 +254,7 @@ export function MediaPicker({
                         key={src}
                         type="button"
                         onClick={() => pick(src)}
-                        className={`relative group aspect-square overflow-hidden border-2 text-left bg-black transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 ${
+                        className={`relative group aspect-square overflow-hidden border-2 text-left bg-black transition-[border-color,box-shadow] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 ${
                           isSelected
                             ? "border-cyan-400 ring-2 ring-cyan-400/30"
                             : "border-white/10 hover:border-white/30"

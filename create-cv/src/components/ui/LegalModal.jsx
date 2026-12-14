@@ -1,7 +1,8 @@
-import { useEffect } from "react";
+import { useRef } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { useBodyScrollLock } from "../../utils/scroll";
+import { useModalFocus } from "../../utils/focus";
 
 /**
  * Modal legal estilo MILORD (LegalModal / openLegalModal):
@@ -9,22 +10,15 @@ import { useBodyScrollLock } from "../../utils/scroll";
  * Se monta en document.body para no quedar atrapado por transforms.
  */
 export const LegalModal = ({ doc, onClose, closeLabel = "Cerrar" }) => {
+  const dialogRef = useRef(null);
   useBodyScrollLock(Boolean(doc));
-
-  useEffect(() => {
-    if (!doc) return;
-    const onKey = (e) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-
-    return () => window.removeEventListener("keydown", onKey);
-  }, [doc, onClose]);
+  useModalFocus(dialogRef, Boolean(doc), onClose);
 
   if (!doc) return null;
 
   return createPortal(
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label={doc.title}

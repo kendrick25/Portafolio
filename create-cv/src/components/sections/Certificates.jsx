@@ -4,6 +4,7 @@ import { RevealOnScroll } from "../RevealOnScroll";
 import { SectionTitle } from "../ui/SectionTitle";
 import { CertificateCard } from "../molecules/CertificateCard";
 import { useContent } from "../../content/ContentContext";
+import { scrollBehavior } from "../../utils/scroll";
 
 export const Certificates = () => {
   const { content, theme } = useContent();
@@ -35,7 +36,7 @@ export const Certificates = () => {
     const el = trackRef.current;
     if (!el) return;
     const amount = Math.max(el.clientWidth * 0.85, 320);
-    el.scrollBy({ left: dir * amount, behavior: "smooth" });
+    el.scrollBy({ left: dir * amount, behavior: scrollBehavior() });
   };
 
   const isCarousel = certs.items.length > 2;

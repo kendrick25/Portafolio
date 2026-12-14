@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { useContent, updatePath } from "../content/ContentContext";
 import { useBodyScrollLock } from "../utils/scroll";
+import { useModalFocus } from "../utils/focus";
 import { ColorField } from "./ColorField";
 import { MasterDetailList } from "./MasterDetailList";
 import { ImageManager } from "./ImageManager";
@@ -104,9 +105,12 @@ export function AdminPanel({ onClose }) {
 
   // Bloquea el scroll de la página de fondo mientras el panel está abierto
   useBodyScrollLock();
+  const dialogRef = useRef(null);
+  useModalFocus(dialogRef, true, onClose);
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label="Panel de administración local"
@@ -120,7 +124,7 @@ export function AdminPanel({ onClose }) {
       }}
     >
       <div
-        className={`ml-auto h-full bg-zinc-950 border-l border-white/10 flex flex-col shadow-2xl transition-[width] duration-200 ${
+        className={`ml-auto h-full bg-zinc-950 border-l border-white/10 flex flex-col shadow-2xl ${
           expanded ? "w-full max-w-none" : "w-full max-w-2xl"
         }`}
       >
@@ -746,7 +750,7 @@ export function AdminPanel({ onClose }) {
           <div
             key={toast.id}
             role="status"
-            className={`pointer-events-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border shadow-xl text-sm font-medium backdrop-blur-sm transition-all duration-200 ${
+            className={`pointer-events-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border shadow-xl text-sm font-medium backdrop-blur-sm ${
               toast.tone === "err"
                 ? "border-red-500/40 bg-red-950/90 text-red-200"
                 : toast.tone === "ok"

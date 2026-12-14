@@ -1,5 +1,12 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 
+/** "smooth" salvo que el usuario pida reducir movimiento (la regla CSS global no cubre scroll por JS) */
+export function scrollBehavior() {
+  return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ? "auto"
+    : "smooth";
+}
+
 /** Desplazamiento máximo de la página en px */
 export function maxPageScroll() {
   return document.documentElement.scrollHeight - window.innerHeight;

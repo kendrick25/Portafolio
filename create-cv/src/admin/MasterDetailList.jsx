@@ -251,7 +251,7 @@ export function MasterDetailList({
                           }
                         : undefined
                     }
-                    className={`flex items-center rounded-lg border cursor-pointer transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 ${
+                    className={`flex items-center rounded-lg border cursor-pointer transition-[border-color,background-color,box-shadow] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 ${
                       collapsed ? "p-2 justify-center" : "gap-2 p-2.5"
                     } ${
                       isSelected
