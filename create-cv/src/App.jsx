@@ -1,8 +1,9 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import "./index.css";
 import "./shared/presentation/styles/scrollbars.css";
 import { ContentProvider, useContent } from "./cms/application";
-import { LoadingScreen } from "./site/presentation/layout/LoadingScreen";
+import { LoadingScreen, shouldShowSplash } from "./site/presentation/layout/LoadingScreen";
+import { prefersReducedMotion } from "./shared/presentation/hooks/motion";
 import { ThemeTransition } from "./site/presentation/layout/ThemeTransition";
 import { Navbar } from "./site/presentation/layout/Navbar";
 import { MobileMenu } from "./site/presentation/layout/MobileMenu";
@@ -23,12 +24,16 @@ const AdminLauncher = import.meta.env.DEV
     )
   : null;
 
+/** Duración del overlay al cambiar claro ↔ oscuro (antes 780 ms) */
+const THEME_WIPE_MS = 420;
+
 function Site() {
   const { content, colorMode, theme } = useContent();
-  const [isLoaded, setIsLoaded] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(() => !shouldShowSplash());
   const [menuOpen, setMenuOpen] = useState(false);
   const [themeWipe, setThemeWipe] = useState(false);
   const skipFirstMode = useRef(true);
+  const markLoaded = useCallback(() => setIsLoaded(true), []);
 
   // Animación de carga/descarga al cambiar claro ↔ oscuro
   useEffect(() => {
@@ -36,8 +41,9 @@ function Site() {
       skipFirstMode.current = false;
       return;
     }
+    if (prefersReducedMotion()) return;
     setThemeWipe(true);
-    const t = setTimeout(() => setThemeWipe(false), 780);
+    const t = setTimeout(() => setThemeWipe(false), THEME_WIPE_MS);
     return () => clearTimeout(t);
   }, [colorMode]);
 
@@ -72,10 +78,10 @@ function Site() {
 
   return (
     <>
-      {!isLoaded && <LoadingScreen onComplete={() => setIsLoaded(true)} />}
+      {!isLoaded && <LoadingScreen onComplete={markLoaded} />}
       {themeWipe && <ThemeTransition mode={colorMode} />}
       <div
-        className={`min-h-screen transition-opacity duration-700 flex flex-col ${
+        className={`min-h-screen transition-opacity duration-300 flex flex-col ${
           isLoaded ? "opacity-100" : "opacity-0"
         }`}
         style={{

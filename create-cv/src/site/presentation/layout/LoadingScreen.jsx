@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useContent } from "../../../cms/application";
+import { prefersReducedMotion } from "../../../shared/presentation/hooks/motion";
 
 const styleSegments = (text, theme) => {
   const segments = [];
@@ -50,14 +51,34 @@ const styleSegments = (text, theme) => {
   return segments;
 };
 
+const SPLASH_KEY = "portafolio-splash-seen";
+const TYPE_MS = 45;
+const HOLD_MS = 300;
+
+/** El splash se muestra una vez por sesión y nunca con «reducir movimiento» */
+export function shouldShowSplash() {
+  if (prefersReducedMotion()) return false;
+  try {
+    return sessionStorage.getItem(SPLASH_KEY) !== "1";
+  } catch {
+    return true;
+  }
+}
+
 export const LoadingScreen = ({ onComplete }) => {
   const { content, theme } = useContent();
   const fullText = content.loading?.fullText || "<MailTo.Code/>";
   const [text, setText] = useState("");
   const [progress, setProgress] = useState(0);
 
+  const done = useRef(onComplete);
+  useLayoutEffect(() => {
+    done.current = onComplete;
+  });
+
   useEffect(() => {
     let index = 0;
+    let holdTimer = 0;
     const total = fullText.length || 1;
     const interval = setInterval(() => {
       index += 1;
@@ -68,13 +89,22 @@ export const LoadingScreen = ({ onComplete }) => {
       if (index >= fullText.length) {
         clearInterval(interval);
         setProgress(100);
-        const timeout = setTimeout(() => onComplete(), 600);
-        return () => clearTimeout(timeout);
+        holdTimer = setTimeout(() => {
+          try {
+            sessionStorage.setItem(SPLASH_KEY, "1");
+          } catch {
+            /* ignore */
+          }
+          done.current();
+        }, HOLD_MS);
       }
-    }, 70);
+    }, TYPE_MS);
 
-    return () => clearInterval(interval);
-  }, [fullText, onComplete]);
+    return () => {
+      clearInterval(interval);
+      clearTimeout(holdTimer);
+    };
+  }, [fullText]);
 
   return (
     <div

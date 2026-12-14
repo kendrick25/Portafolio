@@ -14,7 +14,7 @@ export function ThemeTransition({ mode }) {
     doneRef.current = false;
     let raf = 0;
     const start = performance.now();
-    const duration = 720;
+    const duration = 360;
 
     const tick = (now) => {
       if (doneRef.current) return;
@@ -47,7 +47,7 @@ export function ThemeTransition({ mode }) {
       style={{
         backgroundColor: t.bg,
         color: t.text,
-        animation: "themeWipeIn 0.35s ease forwards",
+        animation: "themeWipeIn 0.2s ease forwards",
       }}
     >
       <div
