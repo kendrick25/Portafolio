@@ -27,6 +27,7 @@ import {
   FolderOpen,
   GitBranch,
   Globe,
+  Glasses,
   GraduationCap,
   Heart,
   Home,
@@ -100,6 +101,8 @@ import {
   GithubActions,
   Gitkraken,
   Firebase,
+  Cisco,
+  Aws,
 } from "./BrandIcons";
 
 /** Nombre de icono (en contenido) → componente Lucide o marca. */
@@ -204,6 +207,9 @@ export const ICON_MAP = {
   GithubActions,
   Gitkraken,
   Firebase,
+  Cisco,
+  Aws,
+  Glasses,
 };
 
 export const ICON_NAMES = Object.keys(ICON_MAP).sort();

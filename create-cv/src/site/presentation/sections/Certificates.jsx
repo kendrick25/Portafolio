@@ -93,13 +93,16 @@ export const Certificates = () => {
                   className="flex min-w-full gap-3 pt-2 pb-4"
                   style={{ justifyContent: "safe center" }}
                 >
-                  {/* Visibles por breakpoint (1 / 2 / 3) sin recortar la siguiente; gap-3 = 0.75rem */}
+                  {/*
+                    Visibles por breakpoint (1 / 2 / 3) sin recortar la siguiente; gap-3 = 0.75rem.
+                    min-w-0: ancho fijo aunque el texto (emisor · fecha, sin salto) sea largo.
+                  */}
                   {certs.items.map((cert) => (
                     <div
                       key={cert.id}
-                      className="snap-start shrink-0 flex basis-full sm:basis-[calc((100%_-_0.75rem)/2)] lg:basis-[calc((100%_-_1.5rem)/3)]"
+                      className="snap-start shrink-0 min-w-0 flex basis-full sm:basis-[calc((100%_-_0.75rem)/2)] lg:basis-[calc((100%_-_1.5rem)/3)]"
                     >
-                      <div className="w-full flex">
+                      <div className="w-full min-w-0 flex">
                         <CertificateCard {...cert} />
                       </div>
                     </div>

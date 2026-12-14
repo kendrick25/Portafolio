@@ -19,7 +19,7 @@ export const CertificateCard = ({
   const CardIcon = getIcon(icon);
 
   return (
-    <MediaCard tokens={t} title={title} images={images} className="h-full">
+    <MediaCard tokens={t} title={title} images={images} className="h-full w-full min-w-0">
       <div className="flex items-start gap-3">
         <span
           className="mt-0.5 shrink-0 w-9 h-9 rounded-lg grid place-items-center"
@@ -34,7 +34,7 @@ export const CertificateCard = ({
           >
             {title}
           </h3>
-          <p className="text-sm truncate" style={{ color: t.body }}>
+          <p className="text-sm break-words" style={{ color: t.body }}>
             {issuer}
             {date ? (
               <>
