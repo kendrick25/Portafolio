@@ -8,6 +8,7 @@ import {
 } from "react";
 import defaultContent from "./defaultContent";
 import siteContent from "./siteContent.json";
+import { adminFetch } from "../utils/adminApi";
 
 const ContentContext = createContext(null);
 const DRAFT_KEY = "portafolio-content-draft-v2";
@@ -167,7 +168,7 @@ export function ContentProvider({ children }) {
     try {
       const payload = { ...content };
       if (payload.nav) payload.nav = normalizeNav(payload.nav);
-      const res = await fetch("/__admin/content", {
+      const res = await adminFetch("/__admin/content", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload, null, 2),

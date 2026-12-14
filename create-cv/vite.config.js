@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { ADMIN_API_HEADER } from "./src/utils/adminApi.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const contentFile = path.join(__dirname, "src", "content", "siteContent.json");
@@ -18,13 +19,47 @@ const ALLOWED_EXT = new Set([
   ".avif",
 ]);
 
-function readBody(req) {
+const MAX_BODY_BYTES = 15 * 1024 * 1024;
+
+function httpError(status, message) {
+  return Object.assign(new Error(message), { status });
+}
+
+function readBody(req, limit = MAX_BODY_BYTES) {
   return new Promise((resolve, reject) => {
     const chunks = [];
-    req.on("data", (c) => chunks.push(c));
+    let size = 0;
+    req.on("data", (c) => {
+      size += c.length;
+      if (size > limit) {
+        reject(httpError(413, "Archivo demasiado grande"));
+        req.destroy();
+        return;
+      }
+      chunks.push(c);
+    });
     req.on("end", () => resolve(Buffer.concat(chunks)));
     req.on("error", reject);
   });
+}
+
+/**
+ * Anti-CSRF: solo peticiones del propio origen y con el header custom
+ * (un <form> de otra web no puede enviarlo sin pasar un preflight).
+ */
+function isTrustedAdminRequest(req) {
+  if (req.headers[ADMIN_API_HEADER] !== "1") return false;
+  const site = req.headers["sec-fetch-site"];
+  if (site && site !== "same-origin") return false;
+  const origin = req.headers.origin;
+  if (origin) {
+    try {
+      return new URL(origin).host === req.headers.host;
+    } catch {
+      return false;
+    }
+  }
+  return true;
 }
 
 function adminApiPlugin() {
@@ -34,6 +69,13 @@ function adminApiPlugin() {
       server.middlewares.use(async (req, res, next) => {
         const url = new URL(req.url ?? "/", "http://localhost");
         if (!url.pathname.startsWith("/__admin")) return next();
+
+        res.setHeader("Content-Type", "application/json");
+        if (!isTrustedAdminRequest(req)) {
+          res.statusCode = 403;
+          res.end(JSON.stringify({ error: "Forbidden" }));
+          return;
+        }
 
         try {
           if (req.method === "GET" && url.pathname === "/__admin/content") {
@@ -104,7 +146,8 @@ function adminApiPlugin() {
                 const idx = part.indexOf("\r\n\r\n");
                 if (idx === -1) continue;
                 const raw = part.slice(idx + 4);
-                const cleaned = raw.replace(/\r\n--\s*$/, "");
+                // Cada parte termina en CRLF antes del siguiente delimitador
+                const cleaned = raw.endsWith("\r\n") ? raw.slice(0, -2) : raw;
                 fileField = {
                   name: match ? match[1].trim() : "",
                   buffer: Buffer.from(cleaned, "binary"),
@@ -142,7 +185,7 @@ function adminApiPlugin() {
           res.statusCode = 404;
           res.end(JSON.stringify({ error: "Not found" }));
         } catch (err) {
-          res.statusCode = 500;
+          res.statusCode = err.status || 500;
           res.end(JSON.stringify({ error: String(err) }));
         }
       });

@@ -81,7 +81,7 @@ export const Certificates = () => {
 
               <div
                 ref={trackRef}
-                className="flex-1 min-w-0 overflow-x-auto overscroll-x-contain snap-x snap-mandatory pb-2"
+                className="flex-1 min-w-0 overflow-x-auto overscroll-x-contain snap-x snap-mandatory scrollbar-none"
                 tabIndex={0}
                 aria-label="Carrusel de certificados"
               >

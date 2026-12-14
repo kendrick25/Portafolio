@@ -34,7 +34,14 @@ export function MasterDetailList({
    * El panel local no usa esta flag y conserva su chrome.
    */
   minimal = false,
+  /**
+   * Colores opcionales (p. ej. tema público claro/oscuro). Sin palette se usan
+   * los estilos oscuros fijos del panel local.
+   * { border, surface, panel, text, muted, accent, accentSoft }
+   */
+  palette = null,
 }) {
+  const p = palette;
   const [activeId, setActiveId] = useState(() =>
     items.length ? getItemId(items[0], 0) : null
   );
@@ -136,14 +143,27 @@ export function MasterDetailList({
     ) : null;
 
   return (
-    <section className="rounded-xl border border-white/10 bg-white/[0.03] overflow-hidden">
+    <section
+      className="rounded-xl border border-white/10 bg-white/[0.03] overflow-hidden"
+      style={p ? { borderColor: p.border, backgroundColor: p.surface } : undefined}
+    >
       {/* Cabecera: solo título + badge + contraer (sin alta) */}
-      <header className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-white/10 bg-white/[0.02]">
+      <header
+        className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-white/10 bg-white/[0.02]"
+        style={p ? { borderColor: p.border, backgroundColor: "transparent" } : undefined}
+      >
         <div className="flex items-center gap-2 min-w-0">
-          <span className="text-cyan-400 shrink-0" aria-hidden="true">
+          <span
+            className="text-cyan-400 shrink-0"
+            aria-hidden="true"
+            style={p ? { color: p.accent } : undefined}
+          >
             <Icon className="size-5" />
           </span>
-          <h3 className="text-xs font-bold uppercase tracking-wider text-gray-300 truncate">
+          <h3
+            className="text-xs font-bold uppercase tracking-wider text-gray-300 truncate"
+            style={p ? { color: p.muted } : undefined}
+          >
             {title}
           </h3>
           {!minimal && (
@@ -218,6 +238,16 @@ export function MasterDetailList({
                     title={
                       collapsed ? `${title} ${number}: ${label}` : undefined
                     }
+                    style={
+                      p
+                        ? {
+                            borderColor: isSelected ? p.accent : p.border,
+                            backgroundColor: isSelected
+                              ? p.accentSoft
+                              : "transparent",
+                          }
+                        : undefined
+                    }
                     className={`flex items-center rounded-lg border cursor-pointer transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 ${
                       collapsed ? "p-2 justify-center" : "gap-2 p-2.5"
                     } ${
@@ -226,6 +256,7 @@ export function MasterDetailList({
                         : "bg-white/[0.02] border-white/10 hover:border-white/25"
                     }`}
                   >
+                    {!(selectOnly && minimal) && (
                     <div
                       className={`flex size-8 shrink-0 items-center justify-center rounded-md font-mono text-[11px] font-black ${
                         isSelected
@@ -236,10 +267,16 @@ export function MasterDetailList({
                     >
                       {number}
                     </div>
+                    )}
 
                     {!collapsed && (
                       <>
-                        <span className="flex-1 min-w-0 font-bold text-xs text-gray-200 truncate">
+                        <span
+                          className="flex-1 min-w-0 font-bold text-xs text-gray-200 truncate"
+                          style={
+                            p ? { color: isSelected ? p.text : p.muted } : undefined
+                          }
+                        >
                           {label}
                         </span>
 
@@ -321,9 +358,15 @@ export function MasterDetailList({
                 <div
                   key={String(id)}
                   className="rounded-xl border border-white/10 bg-zinc-900/70 p-0 overflow-hidden"
+                  style={
+                    p ? { borderColor: p.border, backgroundColor: p.panel } : undefined
+                  }
                 >
                   <div className="flex items-center justify-between gap-2 px-4 pt-4 pb-2">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                    <span
+                      className="text-[11px] font-bold uppercase tracking-wider text-gray-500"
+                      style={p ? { color: p.muted } : undefined}
+                    >
                       {title} · {getItemLabel(item)}
                     </span>
                     {!selectOnly && (

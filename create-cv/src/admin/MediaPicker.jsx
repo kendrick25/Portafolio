@@ -10,6 +10,7 @@ import {
   Upload,
   X,
 } from "lucide-react";
+import { adminFetch } from "../utils/adminApi";
 
 const ACCEPT = "image/*";
 
@@ -107,7 +108,7 @@ export function MediaPicker({
     setIsLoading(true);
     (async () => {
       try {
-        const res = await fetch("/__admin/images");
+        const res = await adminFetch("/__admin/images");
         const list = res.ok ? await res.json() : [];
         if (active && Array.isArray(list)) setAssets(list);
         else if (active) setAssets([]);
@@ -160,7 +161,7 @@ export function MediaPicker({
     try {
       const fd = new FormData();
       fd.append("file", file);
-      const res = await fetch(
+      const res = await adminFetch(
         `/__admin/upload?folder=${encodeURIComponent(folder)}&name=${encodeURIComponent(file.name)}`,
         { method: "POST", body: fd }
       );

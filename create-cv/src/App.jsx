@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import "./index.css";
 import "./styles/scrollbars.css";
 import { ContentProvider, useContent } from "./content/ContentContext";
 import { resolveTheme } from "./content/theme";
-import { AdminLauncher } from "./admin/AdminLauncher";
 import { LoadingScreen } from "./components/LoadingScreen";
 import { ThemeTransition } from "./components/ThemeTransition";
 import { Navbar } from "./components/Navbar";
@@ -17,6 +16,13 @@ import { Projects } from "./components/sections/Projects";
 import { Certificates } from "./components/sections/Certificates";
 import { DigitalServices } from "./components/sections/DigitalServices";
 import { Contact } from "./components/sections/Contact";
+
+// Panel local solo en dev: en build la rama se elimina y el admin no entra al bundle
+const AdminLauncher = import.meta.env.DEV
+  ? lazy(() =>
+      import("./admin/AdminLauncher").then((m) => ({ default: m.AdminLauncher }))
+    )
+  : null;
 
 function Site() {
   const { content, colorMode } = useContent();
@@ -93,7 +99,11 @@ function Site() {
         <Footer />
         <PageScrollbar />
         <RightWidget />
-        <AdminLauncher />
+        {AdminLauncher && (
+          <Suspense fallback={null}>
+            <AdminLauncher />
+          </Suspense>
+        )}
       </div>
     </>
   );

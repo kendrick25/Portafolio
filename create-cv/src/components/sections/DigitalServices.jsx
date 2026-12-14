@@ -407,6 +407,15 @@ function InfoGroups({ s, theme }) {
       onChange={() => {}}
       selectOnly
       minimal
+      palette={{
+        border: theme.projects.cardBorder,
+        surface: theme.projects.cardBg,
+        panel: theme.page.background,
+        text: theme.projects.title,
+        muted: theme.projects.body,
+        accent: accent,
+        accentSoft: withAlpha(accent, 0.12),
+      }}
       getItemId={(item) => item.id}
       getItemLabel={(item) => item.label}
       emptyMessage="Sin información."

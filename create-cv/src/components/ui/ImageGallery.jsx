@@ -8,24 +8,28 @@ import {
   X,
 } from "lucide-react";
 
-const FALLBACK =
-  "data:image/svg+xml;utf8," +
-  encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
-      <rect width="640" height="360" fill="#111827"/>
-      <text x="50%" y="50%" fill="#6b7280" font-family="sans-serif" font-size="20" text-anchor="middle" dominant-baseline="middle">Sin imagen</text>
-    </svg>`
-  );
-
-const onImgError = (e) => {
-  if (e.currentTarget.src !== FALLBACK) {
-    e.currentTarget.src = FALLBACK;
-  }
-};
+/** Placeholder único para «sin imagen» (vacía, rota o sin referencia): solo el icono */
+const NoImage = ({ className = "", iconClassName = "size-8", label }) => (
+  <div
+    className={`grid place-items-center text-gray-500 ${className}`}
+    role={label ? "img" : undefined}
+    aria-label={label}
+  >
+    <ImageOff aria-hidden="true" className={`${iconClassName} opacity-70`} />
+  </div>
+);
 
 export const ImageGallery = ({ images = [], label = "galería", flush = false }) => {
   const [index, setIndex] = useState(0);
   const [lightbox, setLightbox] = useState(false);
+  const [broken, setBroken] = useState(() => new Set());
+
+  const markBroken = useCallback(
+    (src) =>
+      setBroken((prev) => (prev.has(src) ? prev : new Set(prev).add(src))),
+    []
+  );
+  const isBroken = (img) => !img?.src || broken.has(img.src);
 
   const go = useCallback(
     (delta) =>
@@ -61,35 +65,45 @@ export const ImageGallery = ({ images = [], label = "galería", flush = false })
 
   if (images.length === 0) {
     return (
-      <div
-        className={`${flush ? "w-full mb-0" : "mb-4"} aspect-video border border-dashed border-white/10 bg-white/[0.02] grid place-items-center text-gray-500`}
-        role="img"
-        aria-label={`${label}: sin imágenes`}
-      >
-        <ImageOff aria-hidden="true" className="size-8 opacity-70" />
-      </div>
+      <NoImage
+        className={`${flush ? "w-full mb-0" : "mb-4"} aspect-video border border-dashed border-white/10 bg-white/[0.02]`}
+        label={`${label}: sin imágenes`}
+      />
     );
   }
 
   // Si el admin borra imágenes, el índice guardado puede quedar fuera de rango
   const activeIndex = Math.min(index, images.length - 1);
   const current = images[activeIndex];
+  const currentBroken = isBroken(current);
 
   return (
     <div className={flush ? "w-full" : "mb-4"}>
-      <div className="relative w-full aspect-video overflow-hidden bg-black group m-0 p-0">
-        <img
-          key={current.src}
-          src={current.src}
-          alt={current.alt ?? `${label} ${activeIndex + 1}`}
-          width={640}
-          height={360}
-          loading="lazy"
-          onError={onImgError}
-          className="absolute inset-0 w-full h-full object-cover m-0 p-0 border-0 block"
-        />
+      <div
+        className={`relative w-full aspect-video overflow-hidden group m-0 p-0 ${
+          currentBroken ? "bg-white/[0.02]" : "bg-black"
+        }`}
+      >
+        {currentBroken ? (
+          <NoImage
+            className="absolute inset-0"
+            label={`${label} ${activeIndex + 1}: imagen no disponible`}
+          />
+        ) : (
+          <img
+            key={current.src}
+            src={current.src}
+            alt={current.alt ?? `${label} ${activeIndex + 1}`}
+            width={640}
+            height={360}
+            loading="lazy"
+            onError={() => markBroken(current.src)}
+            className="absolute inset-0 w-full h-full object-cover m-0 p-0 border-0 block"
+          />
+        )}
 
-        {/* Ampliar: transparente fuera de hover; borde superior derecho */}
+        {/* Ampliar: transparente fuera de hover; borde superior derecho (no aplica a imagen rota) */}
+        {!currentBroken && (
         <button
           type="button"
           onClick={openLightbox}
@@ -99,6 +113,7 @@ export const ImageGallery = ({ images = [], label = "galería", flush = false })
         >
           <Maximize2 aria-hidden="true" className="size-4" />
         </button>
+        )}
 
         {images.length > 1 && (
           <>
@@ -198,13 +213,21 @@ export const ImageGallery = ({ images = [], label = "galería", flush = false })
                 </button>
               )}
 
-              <img
-                key={`lb-${current.src}`}
-                src={current.src}
-                alt={current.alt ?? `${label} ${activeIndex + 1}`}
-                onError={onImgError}
-                className="max-w-full max-h-full object-contain select-none"
-              />
+              {currentBroken ? (
+                <NoImage
+                  className="flex-1 self-stretch text-white/50"
+                  iconClassName="size-12"
+                  label={`${label} ${activeIndex + 1}: imagen no disponible`}
+                />
+              ) : (
+                <img
+                  key={`lb-${current.src}`}
+                  src={current.src}
+                  alt={current.alt ?? `${label} ${activeIndex + 1}`}
+                  onError={() => markBroken(current.src)}
+                  className="max-w-full max-h-full object-contain select-none"
+                />
+              )}
 
               {images.length > 1 && (
                 <button
@@ -237,12 +260,16 @@ export const ImageGallery = ({ images = [], label = "galería", flush = false })
                         : "border-white/20 opacity-60 hover:opacity-100"
                     }`}
                   >
-                    <img
-                      src={img.src}
-                      alt=""
-                      onError={onImgError}
-                      className="w-full h-full object-cover"
-                    />
+                    {isBroken(img) ? (
+                      <NoImage className="w-full h-full text-white/50" iconClassName="size-4" />
+                    ) : (
+                      <img
+                        src={img.src}
+                        alt=""
+                        onError={() => markBroken(img.src)}
+                        className="w-full h-full object-cover"
+                      />
+                    )}
                   </button>
                 ))}
               </div>
