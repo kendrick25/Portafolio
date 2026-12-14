@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
 import { getIcon, ICON_NAMES } from "../../shared/presentation/icons/IconRegistry";
 import { normalizeTech } from "../../shared/presentation/icons/techs.jsx";
@@ -54,11 +54,34 @@ export function SelectField({ label, value, onChange, options }) {
   );
 }
 
-export function IconPicker({ label, value, onChange }) {
+/**
+ * Selector de icono del registry.
+ * @param {boolean} [compact] solo el icono (cuadrado), sin etiqueta visible ni nombre;
+ *   la lista se abre flotando debajo. `label` queda como nombre accesible.
+ */
+export function IconPicker({ label, value, onChange, compact = false }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const selected = value || "";
   const SelectedIcon = getIcon(selected);
+  const rootRef = useRef(null);
+  const triggerRef = useRef(null);
+
+  const close = (refocus = false) => {
+    setOpen(false);
+    setQuery("");
+    if (refocus) triggerRef.current?.focus();
+  };
+
+  // Clic fuera cierra la lista
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (e) => {
+      if (!rootRef.current?.contains(e.target)) close();
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [open]);
 
   const filtered = query.trim()
     ? ICON_NAMES.filter((n) =>
@@ -67,7 +90,34 @@ export function IconPicker({ label, value, onChange }) {
     : ICON_NAMES;
 
   return (
-    <div className="space-y-1.5">
+    <div
+      ref={rootRef}
+      className={compact ? "relative" : "space-y-1.5"}
+      onKeyDown={(e) => {
+        // Escape cierra solo la lista, no el panel que la contiene
+        if (e.key === "Escape" && open) {
+          e.stopPropagation();
+          close(true);
+        }
+      }}
+    >
+      {compact ? (
+        <button
+          ref={triggerRef}
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-label={`${label || "Icono"}: ${selected || "sin icono"}. Cambiar`}
+          title={selected ? `${selected} · cambiar icono` : "Elegir icono"}
+          className="grid size-9 shrink-0 place-items-center rounded border border-white/10 bg-white/5 text-cyan-300 hover:border-cyan-400/50 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+        >
+          {SelectedIcon ? (
+            <SelectedIcon aria-hidden="true" className="size-4" />
+          ) : (
+            <span aria-hidden="true" className="text-xs text-gray-500">—</span>
+          )}
+        </button>
+      ) : (
       <div className="space-y-1.5">
         {label ? (
           <span className="block text-xs font-medium text-gray-400">
@@ -75,6 +125,7 @@ export function IconPicker({ label, value, onChange }) {
           </span>
         ) : null}
         <button
+          ref={triggerRef}
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
@@ -96,9 +147,14 @@ export function IconPicker({ label, value, onChange }) {
           </span>
         </button>
       </div>
+      )}
 
       {open && (
-        <div className="rounded-lg border border-white/10 bg-zinc-900/95 p-2 space-y-2 shadow-xl">
+        <div
+          className={`rounded-lg border border-white/10 bg-zinc-900/95 p-2 space-y-2 shadow-xl ${
+            compact ? "absolute left-0 top-full z-30 mt-1 w-[min(22rem,80vw)] backdrop-blur" : ""
+          }`}
+        >
           <div className="flex gap-2">
             <input
               value={query}
@@ -112,7 +168,7 @@ export function IconPicker({ label, value, onChange }) {
               type="button"
               onClick={() => {
                 onChange("");
-                setQuery("");
+                close(true);
               }}
               className="text-xs px-2 rounded bg-white/5 text-gray-300 hover:bg-white/10 min-h-9 shrink-0"
               title="Quitar icono"
@@ -138,8 +194,7 @@ export function IconPicker({ label, value, onChange }) {
                   title={name}
                   onClick={() => {
                     onChange(name);
-                    setOpen(false);
-                    setQuery("");
+                    close(true);
                   }}
                   className={`aspect-square grid place-items-center rounded border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 ${
                     isActive
@@ -369,7 +424,6 @@ export function TechChips({ label, value = [], onChange }) {
 
       <div className="space-y-2">
         {items.map((tech, i) => {
-          const Icon = tech.icon ? getIcon(tech.icon) : null;
           return (
             // key por índice: el nombre se edita en el propio input (remontaría y perdería foco)
             <div
@@ -378,25 +432,18 @@ export function TechChips({ label, value = [], onChange }) {
               className={`flex flex-wrap items-center gap-2 rounded border border-white/10 bg-white/[0.03] px-2 py-1.5 transition-colors ${rowClass(i)}`}
             >
               <DragHandle {...handleProps(i, tech.name || `tech ${i + 1}`)} />
-              <span
-                className="size-7 grid place-items-center rounded bg-white/5 text-cyan-300 shrink-0"
-                aria-hidden="true"
-              >
-                {Icon ? <Icon className="size-4" /> : <span className="text-[10px] text-gray-500">—</span>}
-              </span>
+              <IconPicker
+                compact
+                label={`Icono de ${tech.name || `tech ${i + 1}`}`}
+                value={tech.icon || ""}
+                onChange={(v) => patchAt(i, { icon: v })}
+              />
               <input
                 value={tech.name}
                 onChange={(e) => patchAt(i, { name: e.target.value })}
                 className={`${inputCls} flex-1 min-w-[7rem] !py-1.5`}
                 aria-label={`Nombre tech ${i + 1}`}
               />
-              <div className="shrink-0">
-                <IconPicker
-                  label=""
-                  value={tech.icon || ""}
-                  onChange={(v) => patchAt(i, { icon: v })}
-                />
-              </div>
               <button
                 type="button"
                 onClick={() => removeAt(i)}
