@@ -38,13 +38,15 @@
         "bg": "#3b82f6",
         "text": "#ffffff",
         "border": "rgba(59, 130, 246, 0.5)",
-        "hoverBg": "rgba(59, 130, 246, 0.1)"
+        "hoverBg": "rgba(59, 130, 246, 0.1)",
+        "hoverText": "#ffffff"
       },
       "ctaSecondary": {
         "bg": "#22c55e",
         "text": "#ffffff",
         "border": "rgba(34, 197, 94, 0.5)",
-        "hoverBg": "rgba(34, 197, 94, 0.1)"
+        "hoverBg": "rgba(34, 197, 94, 0.1)",
+        "hoverText": "#ffffff"
       }
     },
     "about": {
@@ -135,6 +137,11 @@
   },
   "services": {
     "title": "Servicios digitales",
+    "labels": {
+      "ideal": "Ideal",
+      "info": "Información",
+      "infoEmpty": "Sin información."
+    },
     "titleIcon": "Rocket",
     "intro": {
       "heading": "¿Cómo ayudamos a crecer tu negocio?",
@@ -558,6 +565,8 @@
       }
     ],
     "combos": {
+      "tabTitle": "Paquetes 360°",
+      "tabIcon": "Rocket",
       "title": "Paquetes integrales (combos 360°)",
       "description": "Soluciones completas que combinan estrategia, web y datos en un solo plan, con mejor precio que contratarlos por separado.",
       "items": [
@@ -727,6 +736,13 @@
       "label": "Contáctame",
       "href": "#contact",
       "icon": "Mail"
+    },
+    "inkReveal": {
+      "enabled": true,
+      "layer": "image",
+      "image": "/images/favicon/MAILTOCODE.svg",
+      "brushSize": 50,
+      "duration": 500
     }
   },
   "about": {
@@ -919,6 +935,10 @@
       "messageIcon": "MessageSquare",
       "namePlaceholder": "Nombre…",
       "emailPlaceholder": "ejemplo@gmail.com",
+      "phoneIcon": "Phone",
+      "phonePlaceholder": "Teléfono (opcional)",
+      "subjectIcon": "Briefcase",
+      "subjectLabel": "Servicio de interés",
       "messagePlaceholder": "Mensaje…",
       "submitLabel": "Enviar mensaje",
       "submitIcon": "Send"
