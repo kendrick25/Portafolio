@@ -77,6 +77,12 @@ export const defaultContent = {
       icon: "Mail",
     },
     backgroundImages: [],
+    /** Revelado a tinta con el cursor (la 1.ª imagen de fondo, o un patrón con la marca) */
+    inkReveal: {
+      enabled: true,
+      brushSize: 130,
+      duration: 560,
+    },
   },
   about: {
     title: "Acerca de mí",

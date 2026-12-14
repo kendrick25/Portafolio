@@ -3,6 +3,42 @@ import { RevealOnScroll } from "../../../shared/presentation/ui/RevealOnScroll";
 import { getIcon } from "../../../shared/presentation/icons/IconRegistry";
 import { useContent } from "../../../cms/application";
 import { glowShadow } from "../../../shared/application/theme/styleHelpers";
+import { InkReveal } from "../../../shared/presentation/ui/InkReveal";
+
+const clamp = (n, min, max, fallback) =>
+  Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+
+/** Capa que descubre la tinta: la 1.ª imagen de fondo o, sin imágenes, la marca en patrón */
+const HeroInkLayer = ({ image, brand, colors }) => {
+  if (image?.src) {
+    return (
+      <div
+        className="absolute inset-0 bg-cover bg-center"
+        style={{ backgroundImage: `url("${encodeURI(image.src)}")` }}
+      />
+    );
+  }
+  const word = `${brand.prefix}${brand.middle}${brand.suffix}${brand.tag}`;
+  return (
+    <div
+      className="absolute -inset-x-24 inset-y-0 flex -rotate-6 flex-col justify-center gap-3 font-mono text-4xl font-bold whitespace-nowrap select-none md:text-6xl"
+      style={{
+        // Tenue, como una marca de agua: no debe competir con el texto del hero
+        opacity: 0.35,
+        backgroundImage: `linear-gradient(110deg, ${colors.from}, ${colors.to}, ${colors.accent})`,
+        WebkitBackgroundClip: "text",
+        backgroundClip: "text",
+        color: "transparent",
+      }}
+    >
+      {Array.from({ length: 9 }, (_, row) => (
+        <span key={row} style={{ marginLeft: `${(row % 3) * -4}rem` }}>
+          {Array(8).fill(word).join("  ")}
+        </span>
+      ))}
+    </div>
+  );
+};
 
 /** CTA del hero: colores normal/hover del tema (panel local → Tema → Inicio) vía variables CSS */
 const CtaLink = ({ href, tokens, children }) => (
@@ -33,8 +69,26 @@ export const Home = () => {
   return (
     <section
       id="home"
-      className="min-h-screen flex items-center justify-center relative"
+      className="min-h-screen flex items-center justify-center relative isolate"
     >
+      {home.inkReveal?.enabled ? (
+        <InkReveal
+          maskColor={theme.page.background}
+          brushSize={clamp(Number(home.inkReveal.brushSize), 40, 300, 130)}
+          duration={clamp(Number(home.inkReveal.duration), 200, 2000, 560)}
+          className="-z-10"
+        >
+          <HeroInkLayer
+            image={home.backgroundImages?.[0]}
+            brand={content.brand}
+            colors={{
+              from: t.greetingFrom,
+              to: t.greetingTo,
+              accent: theme.sectionTitle.from,
+            }}
+          />
+        </InkReveal>
+      ) : null}
       <RevealOnScroll>
         <div className="text-center z-10 px-4">
           <h1

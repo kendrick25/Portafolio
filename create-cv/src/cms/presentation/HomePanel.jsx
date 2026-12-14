@@ -88,12 +88,48 @@ function GroupFields({ id, content, set }) {
       );
     case "images":
       return (
-        <ImageManager
-          label="Imágenes de fondo / hero"
-          folder="projects"
-          images={home.backgroundImages || []}
-          onChange={(v) => set(["home", "backgroundImages"], v)}
-        />
+        <div className="grid gap-4">
+          <label className="flex items-center gap-2 text-xs text-gray-300 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={Boolean(home.inkReveal?.enabled)}
+              onChange={(e) =>
+                set(["home", "inkReveal", "enabled"], e.target.checked)
+              }
+              className="size-3.5 accent-cyan-400"
+            />
+            Revelar el fondo con el cursor (efecto tinta)
+          </label>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field
+              label="Tamaño de la mancha (px)"
+              type="number"
+              min={40}
+              max={300}
+              value={home.inkReveal?.brushSize}
+              onChange={(v) => set(["home", "inkReveal", "brushSize"], Number(v))}
+            />
+            <Field
+              label="Duración de la mancha (ms)"
+              type="number"
+              min={200}
+              max={2000}
+              step={20}
+              value={home.inkReveal?.duration}
+              onChange={(v) => set(["home", "inkReveal", "duration"], Number(v))}
+            />
+          </div>
+          <p className="text-xs text-gray-500">
+            Se revela la primera imagen de la lista; sin imágenes, un patrón con
+            la marca. En móvil o con «reducir movimiento» se muestra fija y tenue.
+          </p>
+          <ImageManager
+            label="Imágenes de fondo / hero"
+            folder="projects"
+            images={home.backgroundImages || []}
+            onChange={(v) => set(["home", "backgroundImages"], v)}
+          />
+        </div>
       );
     default:
       return null;
