@@ -27,6 +27,16 @@ import siteContent from "../src/cms/infrastructure/siteContent.json" with { type
 const SUBJECTS = contactSubjects(siteContent.services);
 const PLANS = contactPlans(siteContent.services);
 
+/**
+ * Plan elegido tal como lo ve el visitante en el desplegable («Profesional · $1,200 – $2,200»).
+ * Vacío si eligió «Aún no lo sé».
+ */
+function planLabel(subject: string, plan: string): string {
+  if (!plan) return "";
+  const price = (PLANS[subject] || []).find((p) => p.name === plan)?.price;
+  return price ? `${plan} · ${price}` : plan;
+}
+
 /** Fecha y hora de recepción, hora de Panamá: {{time}} de la plantilla */
 const formatReceivedAt = (date = new Date()) =>
   new Intl.DateTimeFormat("es-PA", {
@@ -107,6 +117,12 @@ export async function handleContact(
     return json({ ok: false, error: "email_not_configured" }, 500);
   }
 
+  const plan = planLabel(parsed.value.subject, parsed.value.plan);
+  // La plantilla no muestra {{plan}}: va al inicio del mensaje para que siempre se vea
+  const message = plan
+    ? `Plan de interés: ${plan}\n\n${parsed.value.message}`
+    : parsed.value.message;
+
   try {
     const res = await fetchImpl(EMAILJS_ENDPOINT, {
       method: "POST",
@@ -123,8 +139,8 @@ export async function handleContact(
           phone: parsed.value.phone || "-",
           // «SOLICITUD DE {{subject}}» ya muestra el plan sin tocar la plantilla
           subject: [parsed.value.subject, parsed.value.plan].filter(Boolean).join(" — ").toUpperCase(),
-          plan: parsed.value.plan || "-",
-          message: parsed.value.message,
+          plan: plan || "-",
+          message,
           time: formatReceivedAt(),
         },
       }),

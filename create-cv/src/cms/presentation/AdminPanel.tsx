@@ -45,14 +45,10 @@ import {
 } from "./fields";
 import type { ContentStatus } from "../application";
 import type { Theme } from "../../shared/application/theme/defaultTheme";
+import { Toast } from "../../shared/presentation/ui/Toast";
+import { useToast, type ToastTone } from "../../shared/presentation/ui/useToast";
 import type { LucideIcon } from "lucide-react";
 
-interface Toast {
-  id: number;
-  text: string;
-  tone: "info" | "ok" | "err";
-  icon: LucideIcon;
-}
 
 const TABS = [
   { id: "theme", label: "Tema" },
@@ -70,7 +66,7 @@ const TABS = [
 const toolbarBtn =
   "w-8 h-8 grid place-items-center rounded text-gray-200 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 shrink-0";
 
-const TOAST_META: Partial<Record<ContentStatus, Omit<Toast, "id">>> = {
+const TOAST_META: Partial<Record<ContentStatus, { text: string; tone: ToastTone; icon: LucideIcon }>> = {
   saving: { text: "Guardando…", tone: "info", icon: Info },
   saved: { text: "Guardado en disco ✓", tone: "ok", icon: CheckCircle2 },
   error: {
@@ -97,8 +93,7 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
   } = useContent();
   const [tab, setTab] = useState("theme");
   const [expanded, setExpanded] = useState(false);
-  const [toast, setToast] = useState<Toast | null>(null);
-  const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const { toast, show: showToast, hide: hideToast } = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
 
   const set = (path: ContentPath, value: unknown) =>
@@ -113,13 +108,12 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
     if (!status || status === "idle") return;
     const meta = TOAST_META[status];
     if (!meta) return;
-    setToast({ id: Date.now(), ...meta });
-    clearTimeout(toastTimer.current);
-    if (status !== "saving") {
-      toastTimer.current = setTimeout(() => setToast(null), 2800);
-    }
-    return () => clearTimeout(toastTimer.current);
-  }, [status, lastSavedAt]);
+    // «Guardando…» sigue hasta que llega el resultado; el resto se cierra solo
+    showToast(meta.text, meta.tone, {
+      icon: meta.icon,
+      duration: status === "saving" ? 0 : 2800,
+    });
+  }, [status, lastSavedAt, showToast]);
 
   // Bloquea el scroll de la página de fondo mientras el panel está abierto
   useBodyScrollLock();
@@ -872,46 +866,8 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
         </ScrollArea>
       </div>
 
-      {/* Toast flotante de estado */}
-      <div
-        aria-live="polite"
-        aria-atomic="true"
-        className="pointer-events-none fixed inset-x-0 bottom-6 z-[80] flex justify-center px-4"
-      >
-        {toast && (
-          <div
-            key={toast.id}
-            role="status"
-            className={`pointer-events-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border shadow-xl text-sm font-medium backdrop-blur-sm ${
-              toast.tone === "err"
-                ? "border-red-500/40 bg-red-950/90 text-red-200"
-                : toast.tone === "ok"
-                  ? "border-emerald-500/40 bg-emerald-950/90 text-emerald-100"
-                  : "border-cyan-500/40 bg-zinc-900/95 text-cyan-100"
-            }`}
-          >
-            <toast.icon
-              aria-hidden="true"
-              className={`size-4 shrink-0 ${
-                toast.tone === "err"
-                  ? "text-red-400"
-                  : toast.tone === "ok"
-                    ? "text-emerald-400"
-                    : "text-cyan-400"
-              }`}
-            />
-            <span>{toast.text}</span>
-            <button
-              type="button"
-              onClick={() => setToast(null)}
-              aria-label="Cerrar aviso"
-              className="ml-1 p-0.5 rounded hover:bg-white/10 text-current/70 hover:text-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
-            >
-              <X aria-hidden="true" className="size-3.5" />
-            </button>
-          </div>
-        )}
-      </div>
+      {/* Aviso flotante de estado */}
+      <Toast toast={toast} onClose={hideToast} />
     </div>
   );
 }

@@ -22,12 +22,16 @@ import {
   CONTACT_LIMITS,
   contactPlans,
   contactSubjects,
+  validateContact,
   type ContactConsent,
+  type ContactError,
 } from "../../domain/contactForm";
 import type { LegalContent } from "../../../cms/domain/types";
 import { CONTAINER } from "../../../shared/presentation/ui/layout";
 import { LegalModal } from "../../../shared/presentation/ui/LegalModal";
 import { CONTACT_PLAN_EVENT, type ContactPlanDetail } from "../navigate";
+import { Toast } from "../../../shared/presentation/ui/Toast";
+import { useToast } from "../../../shared/presentation/ui/useToast";
 
 /** Datos del formulario; la casilla trampa (honeypot) viaja vacía */
 type ContactFormState = {
@@ -113,6 +117,43 @@ function RoundCheck({
   );
 }
 
+/**
+ * Errores del Worker que el visitante puede corregir: se muestran tal cual.
+ * El resto (EmailJS caído o sin configurar, red…) usa el mensaje genérico del panel.
+ */
+const FIXABLE_ERRORS: Record<string, string> = {
+  missing_fields: "Completa tu nombre, correo y mensaje.",
+  invalid_name: "El nombre es demasiado largo (máximo 100 caracteres).",
+  invalid_email: "Revisa tu correo electrónico: no parece válido.",
+  invalid_phone: "Revisa el teléfono: usa solo números, espacios, +, - o paréntesis (7 a 20 caracteres).",
+  invalid_subject: "Ese servicio ya no está disponible: elige otro de la lista.",
+  invalid_plan: "Ese plan ya no está disponible: elige otro de la lista.",
+  invalid_message: "El mensaje es demasiado largo (máximo 5000 caracteres).",
+  payload_too_large: "El mensaje es demasiado largo.",
+};
+
+/** Campo al que se lleva el foco según el error (con «faltan campos», el primero vacío) */
+function fieldForError(code: ContactError, data: ContactFormState): string | null {
+  switch (code) {
+    case "missing_fields":
+      return (["name", "email", "message"] as const).find((k) => !data[k].trim()) ?? null;
+    case "invalid_name":
+      return "name";
+    case "invalid_email":
+      return "email";
+    case "invalid_phone":
+      return "phone";
+    case "invalid_subject":
+      return "subject";
+    case "invalid_plan":
+      return "plan";
+    case "invalid_message":
+      return "message";
+    default:
+      return null;
+  }
+}
+
 /** Envía el formulario al Worker /api/contact (las claves de EmailJS solo viven en el servidor) */
 async function sendContact(formData: ContactFormState): Promise<void> {
   const res = await fetch("/api/contact", {
@@ -155,8 +196,8 @@ export const Contact = () => {
   const phoneDigits = services?.phone?.replace(/\D/g, "") || "";
 
   const [formData, setFormData] = useState(INITIAL_FORM);
-  const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
-  const [error, setError] = useState("");
+  const [sending, setSending] = useState(false);
+  const { toast, show: showToast, hide: hideToast } = useToast();
 
   const handleChange = (field: TextField) => (e: ChangeEvent<FieldElement>) => {
     setFormData((prev) => ({ ...prev, [field]: e.target.value }));
@@ -175,8 +216,7 @@ export const Contact = () => {
       const subject = detail.subject?.trim();
       const plan = detail.plan?.trim();
       if (!subject && !plan) return;
-      setStatus("idle");
-      setError("");
+      hideToast();
       setFormData((prev) => ({
         ...prev,
         ...(subject && subjects.includes(subject) ? { subject } : {}),
@@ -186,7 +226,7 @@ export const Contact = () => {
     window.addEventListener(CONTACT_PLAN_EVENT, onPick);
     return () => window.removeEventListener(CONTACT_PLAN_EVENT, onPick);
     // `subjects` es estable (mismo contenido); solo re-registrar si cambia la lista
-  }, [subjects]);
+  }, [subjects, hideToast]);
 
   const plans = plansBySubject[formData.subject] || [];
   const accepted = CONTACT_CONSENTS.filter((key) => formData[key]).length;
@@ -195,21 +235,42 @@ export const Contact = () => {
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (accepted < CONTACT_CONSENTS.length) {
-      setStatus("error");
-      setError(fields.consentError);
+    // Mismas reglas que el servidor, antes de enviar: el aviso flotante sustituye a las
+    // burbujas del navegador (el form es noValidate). El consentimiento se revisa después.
+    const check = validateContact(
+      { ...formData, acceptTerms: true, acceptPrivacy: true },
+      { subjects, plans: plansBySubject }
+    );
+    if (!check.ok) {
+      showToast(FIXABLE_ERRORS[check.error] || contact.errorMessage, "err");
+      const field = fieldForError(check.error, formData);
+      if (field) document.getElementById(field)?.focus();
       return;
     }
-    setStatus("sending");
-    setError("");
+    if (accepted < CONTACT_CONSENTS.length) {
+      showToast(fields.consentError, "err");
+      return;
+    }
+    setSending(true);
+    // Sigue en pantalla hasta que llega la respuesta
+    showToast(contact.sendingLabel, "info", { duration: 0 });
 
     try {
       await sendContact(formData);
-      setStatus("success");
+      showToast(contact.successMessage, "ok", { duration: 5000 });
       setFormData(INITIAL_FORM);
-    } catch {
-      setStatus("error");
-      setError(contact.errorMessage);
+    } catch (err) {
+      const code = err instanceof Error ? err.message : "";
+      showToast(
+        code === "consent_required"
+          ? fields.consentError
+          : FIXABLE_ERRORS[code] || contact.errorMessage,
+        "err"
+      );
+      // El motivo exacto queda en la consola (el servidor lo registra con más detalle)
+      console.warn("[contacto] envío rechazado:", code);
+    } finally {
+      setSending(false);
     }
   };
 
@@ -267,7 +328,7 @@ export const Contact = () => {
               className="lg:col-span-7 rounded-xl border p-6 sm:p-8"
               style={infoCard}
             >
-              <form className="space-y-5" onSubmit={handleSubmit}>
+              <form className="space-y-5" onSubmit={handleSubmit} noValidate>
                 {/* Honeypot anti-bots: invisible y fuera del orden de tabulación */}
                 <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
                   <label htmlFor={CONTACT_HONEYPOT}>No rellenar</label>
@@ -343,6 +404,9 @@ export const Contact = () => {
                       name="phone"
                       autoComplete="tel"
                       maxLength={CONTACT_LIMITS.phone}
+                      // Misma regla que el servidor (PHONE_RE): el navegador avisa antes de enviar
+                      pattern="[0-9+\s\(\)\.\-]{7,20}"
+                      title="De 7 a 20 caracteres: números, espacios, +, - o paréntesis"
                       value={formData.phone}
                       style={inputStyle}
                       placeholder={fields.phonePlaceholder}
@@ -489,28 +553,9 @@ export const Contact = () => {
                   </div>
                 </fieldset>
 
-                <p
-                  aria-live="polite"
-                  className="text-sm min-h-5"
-                  style={{
-                    color:
-                      status === "success"
-                        ? t.success
-                        : status === "error"
-                          ? t.error
-                          : "transparent",
-                  }}
-                >
-                  {status === "success"
-                    ? contact.successMessage
-                    : status === "error"
-                      ? error
-                      : "·"}
-                </p>
-
                 <button
                   type="submit"
-                  disabled={status === "sending"}
+                  disabled={sending}
                   className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded font-medium transition-[transform,box-shadow,opacity] duration-150 relative overflow-hidden hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-not-allowed min-h-12"
                   style={{
                     backgroundColor: t.buttonBg,
@@ -527,9 +572,7 @@ export const Contact = () => {
                   {SubmitIcon ? (
                     <SubmitIcon aria-hidden="true" className="size-5" />
                   ) : null}
-                  {status === "sending"
-                    ? contact.sendingLabel
-                    : fields.submitLabel}
+                  {sending ? contact.sendingLabel : fields.submitLabel}
                 </button>
               </form>
             </div>
@@ -644,6 +687,8 @@ export const Contact = () => {
         onClose={() => setLegalOpen(null)}
         closeLabel={legal.closeLabel || "Cerrar"}
       />
+      {/* Avisos del formulario (enviando, enviado, errores), como los del panel */}
+      <Toast toast={toast} onClose={hideToast} colors={{ ok: t.success, err: t.error }} />
     </section>
   );
 };
