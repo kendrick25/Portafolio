@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Portafolio | MailTo.Code",
-    "description": "Portafolio de Kendrick Alejandro Sánchez Beitia — desarrollo web y de escritorio con React, Node.js y stack moderno.",
+    "description": "Conoce los proyectos de Kendrick Alejandro Sánchez Beitia, desarrollador especializado en crear software limpio, escalable y de alto rendimiento para web y escritorio.",
     "favicon": "/images/favicon/MAILTOCODE.svg",
     "author": "Kendrick Alejandro Sánchez Beitia",
     "siteUrl": "https://mailtocode.mailtocode3.workers.dev",
@@ -727,7 +727,11 @@
     "greeting": "Hola",
     "greetingSuffix": ",",
     "name": "soy Kendrick Sánchez",
-    "paragraph": "Soy un desarrollador que disfruta creando aplicaciones de escritorio y web, de forma que sean limpias y escalables. Mi objetivo es crear soluciones que ofrezcan un rendimiento óptimo y una experiencia de usuario excepcional.",
+    "paragraph": "Desarrollo aplicaciones web y de escritorio rápidas, escalables y centradas en el usuario. Transformo ideas complejas en software limpio y eficiente.",
+    "typing": {
+      "enabled": true,
+      "speed": 70
+    },
     "ctaPrimary": {
       "label": "Ver proyectos",
       "href": "#projects",
@@ -742,7 +746,7 @@
     "inkReveal": {
       "enabled": true,
       "layer": "image",
-      "image": "/images/hero/imagen.png",
+      "image": "/images/hero/hero_Mv1.mp4",
       "imageOptions": {},
       "brushSize": 50,
       "duration": 500
@@ -751,7 +755,7 @@
   "about": {
     "title": "Acerca de mí",
     "titleIcon": "User",
-    "paragraph": "Soy un desarrollador al que le gusta crear aplicaciones de escritorio y sitios web limpios y escalables. Mi objetivo es desarrollar soluciones que ofrezcan un rendimiento óptimo y una experiencia de usuario excepcional. A continuación, presento algunos de los conocimientos y habilidades que he adquirido a lo largo de mi trayectoria:",
+    "paragraph": "Me apasiona construir software que no solo funcione bien por dentro, sino que sea intuitivo por fuera. A lo largo de mi trayectoria me he enfocado en escribir código mantenible, optimizar el rendimiento y cuidar cada detalle de la interfaz. Estas son algunas de las tecnologías y habilidades con las que trabajo día a día:",
     "skills": [
       {
         "id": "frontend",
@@ -783,8 +787,20 @@
             "icon": "Vue"
           },
           {
-            "name": "Tailwind",
+            "name": "Next.js",
+            "icon": "Nextjs"
+          },
+          {
+            "name": "Vite",
+            "icon": ""
+          },
+          {
+            "name": "Tailwind CSS",
             "icon": "Tailwind"
+          },
+          {
+            "name": "Flutter",
+            "icon": "Flutter"
           }
         ]
       },
@@ -804,6 +820,14 @@
           {
             "name": "Django",
             "icon": "Django"
+          },
+          {
+            "name": "EmailJS",
+            "icon": "EmailJS"
+          },
+          {
+            "name": "Cloudflare Pages/Workers",
+            "icon": "Cloudflare"
           }
         ]
       },
@@ -836,8 +860,16 @@
             "icon": "Sql"
           },
           {
+            "name": "MariaDB",
+            "icon": "Sql"
+          },
+          {
             "name": "MongoDB",
             "icon": "Mongodb"
+          },
+          {
+            "name": "Drizzle ORM",
+            "icon": "Drizzle"
           },
           {
             "name": "Firebase",
@@ -846,6 +878,10 @@
           {
             "name": "Cloudflare D1/R2",
             "icon": "Cloudflare"
+          },
+          {
+            "name": "Docker",
+            "icon": "Docker"
           }
         ]
       },
@@ -889,7 +925,7 @@
       },
       {
         "id": "skill-mxn1bgvs",
-        "label": "IA",
+        "label": "Herramientas de IA y Automatizaciones",
         "icon": "Sparkles",
         "items": [
           {
@@ -903,17 +939,56 @@
           {
             "name": "Xiaomi MiMo",
             "icon": "Xiaomi"
+          },
+          {
+            "name": "Power Automate",
+            "icon": "PowerAutomate"
+          },
+          {
+            "name": "n8n",
+            "icon": "N8n"
           }
         ]
       },
       {
         "id": "skill-mxn1bl82",
-        "label": "Análisis de datos",
+        "label": "Datos y análisis",
         "icon": "ChartColumn",
         "items": [
           {
             "name": "Power BI",
             "icon": "PowerBi"
+          },
+          {
+            "name": "SharePoint Online",
+            "icon": "SharePoint"
+          },
+          {
+            "name": "Pandas",
+            "icon": "Pandas"
+          },
+          {
+            "name": "Plotly",
+            "icon": "Plotly"
+          }
+        ]
+      },
+      {
+        "id": "skill-ml-vision",
+        "label": "Machine Learning y visión",
+        "icon": "Cpu",
+        "items": [
+          {
+            "name": "TensorFlow",
+            "icon": "Tensorflow"
+          },
+          {
+            "name": "OpenCV",
+            "icon": "Opencv"
+          },
+          {
+            "name": "Google Colab",
+            "icon": "GoogleColab"
           }
         ]
       }
@@ -945,7 +1020,7 @@
         {
           "id": "exp-1",
           "heading": "Práctica Profesional",
-          "description": "Realice práctica profesional, instalacion de equipos de seguridad en Genetic Computer."
+          "description": "Instalación de equipos de seguridad en Genetic Computer."
         }
       ],
       "heading": "Experiencia laboral",
@@ -953,8 +1028,8 @@
     },
     "images": [
       {
-        "src": "/images/projects/Services_v2.mp4",
-        "alt": "Services_v2"
+        "src": "/images/projects/Services_Mv2.mp4",
+        "alt": "Services_Mv2"
       }
     ]
   },
@@ -963,49 +1038,307 @@
     "titleIcon": "FolderOpen",
     "items": [
       {
-        "id": "dfacescan-1",
-        "title": "dfacescan",
-        "description": "Reconocimiento de estudiantes para asistencia autónoma. En cada carpeta se probaron distintos enfoques; el uso de los códigos se documenta en cada README.",
+        "id": "milord-constructions",
+        "title": "MILORD E & F & G CONSTRUCTIONS",
+        "description": "Sitio web y CMS de MILORD E & F & G CONSTRUCTIONS, cuenta con un sitio público, un portal para los clientes, donde se le puede dar seguimientos a los proyectos en curso, y un panel administrativo en un solo proyecto Next.js, desplegado en Cloudflare Workers con OpenNext. Datos en D1 y archivos en R2; panel React con roles, bloqueos colaborativos y auditoría; login protegido con Turnstile; contenidos multi-idioma (ES/EN) y CI/CD con GitHub Actions y Wrangler.",
         "techs": [
-          "Python"
+          {
+            "name": "Next.js",
+            "icon": "Nextjs"
+          },
+          {
+            "name": "React",
+            "icon": "React"
+          },
+          {
+            "name": "TypeScript",
+            "icon": "Typescript"
+          },
+          {
+            "name": "Tailwind CSS",
+            "icon": "Tailwind"
+          },
+          {
+            "name": "Cloudflare Workers D1/R2",
+            "icon": "Cloudflare"
+          },
+          {
+            "name": "Drizzle ORM",
+            "icon": "Drizzle"
+          },
+          {
+            "name": "GitHub Actions",
+            "icon": "GithubActions"
+          }
         ],
-        "images": [],
-        "href": "https://github.com/kendrick25/dfacescan",
-        "repo": true
-      },
-      {
-        "id": "dfacescan-2",
-        "title": "dfacescan (web)",
-        "description": "Variante con interfaz React para explorar resultados del reconocimiento y acompañar el flujo de asistencia.",
-        "techs": [
-          "React",
-          "Python"
+        "images": [
+          {
+            "src": "/images/projects/milord-constructions/Multimedia_v3.mp4",
+            "alt": "Multimedia_v3"
+          },
+          {
+            "src": "/images/projects/milord-constructions/imagen.png",
+            "alt": "imagen"
+          },
+          {
+            "src": "/images/projects/milord-constructions/imagen-2.png",
+            "alt": "imagen-2"
+          },
+          {
+            "src": "/images/projects/milord-constructions/imagen-3.png",
+            "alt": "imagen-3"
+          }
         ],
-        "images": [],
-        "href": "https://github.com/kendrick25/dfacescan",
-        "repo": true
+        "href": "https://milordefgcontructions.com/",
+        "repo": true,
+        "showGithub": false
       },
       {
         "id": "dfacescan-3",
-        "title": "dfacescan (experimentos)",
-        "description": "Pruebas de modelos y preprocesamiento; cada iteración queda aislada para comparar resultados.",
+        "title": "INSLAB PANAMÁ",
+        "description": "Landing page corporativa de INSLAB Group, empresa de inspección y servicios de laboratorio en Panamá. Desarrollada con React, Vite y TailwindCSS: navegación responsive y secciones de servicios, certificaciones, sedes, noticias y equipo. El formulario de cotización envía correos mediante EmailJS a través de un proxy en Cloudflare Pages Functions. Incluye contenidos multi-idioma (ES/EN), modo claro/oscuro y despliegue continuo en Cloudflare Pages con Wrangler.",
         "techs": [
-          "Python"
+          {
+            "name": "React",
+            "icon": "React"
+          },
+          {
+            "name": "Vite",
+            "icon": "Vue"
+          },
+          {
+            "name": "Tailwind CSS",
+            "icon": "Tailwind"
+          },
+          {
+            "name": "Cloudflare Pages",
+            "icon": "Cloudflare"
+          },
+          {
+            "name": "EmailJS",
+            "icon": "EmailJS"
+          },
+          {
+            "name": "Node.js",
+            "icon": "Nodejs"
+          },
+          {
+            "name": "JavaScript",
+            "icon": "Javascript"
+          }
         ],
-        "images": [],
-        "href": "https://github.com/kendrick25/dfacescan",
-        "repo": true
+        "images": [
+          {
+            "src": "/images/projectsdfacescan-3/Multimedia_v2.mp4",
+            "alt": "Multimedia_v2"
+          }
+        ],
+        "href": "https://inslabgroup.com/",
+        "repo": true,
+        "showGithub": false
+      },
+      {
+        "id": "dfacescan-2",
+        "title": "DASHBOARD DE CONTROL DE OPERACIONES",
+        "description": "Desarrollo de un dashboard en Power BI conectado a SharePoint Online, para centralizar y visualizar indicadores clave de las inspecciones de INSLAB PANAMÁ. El objetivo de este proyecto fue llevar las consultas de información en tiempo real, análisis de tendencias, identificación de cuellos de botella, seguimiento de procesos y apoyo a auditorías y certificaciones de calidad.",
+        "techs": [
+          {
+            "name": "Power BI",
+            "icon": "PowerBi"
+          },
+          {
+            "name": "Sharepoint Online",
+            "icon": "SharePoint"
+          }
+        ],
+        "images": [
+          {
+            "src": "/images/projectsdfacescan-2/imagen-5.png",
+            "alt": "imagen-5"
+          },
+          {
+            "src": "/images/projectsdfacescan-2/imagen.png",
+            "alt": "imagen"
+          },
+          {
+            "src": "/images/projectsdfacescan-2/imagen-2.png",
+            "alt": "imagen-2"
+          },
+          {
+            "src": "/images/projectsdfacescan-2/imagen-3.png",
+            "alt": "imagen-3"
+          },
+          {
+            "src": "/images/projectsdfacescan-2/imagen-4.png",
+            "alt": "imagen-4"
+          }
+        ],
+        "href": "",
+        "repo": false,
+        "showGithub": false
+      },
+      {
+        "id": "p-1797301771580",
+        "title": "MeatMetrics",
+        "description": "Plataforma web en Django para analizar los datos de sacrificio de ganado vacuno y porcino en Panamá (2016–2024). Incluye dashboard con gráficas Plotly, vistas de análisis, carga y filtrado de datos CSV, login de usuarios y administración de registros. El backend se apoya en pandas y matplotlib, con base MariaDB en Docker y estilos en Tailwind CSS.",
+        "techs": [
+          {
+            "name": "Django",
+            "icon": "Django"
+          },
+          {
+            "name": "Python",
+            "icon": "Python"
+          },
+          {
+            "name": "Tailwind CSS",
+            "icon": "Tailwind"
+          },
+          {
+            "name": "Plotly",
+            "icon": ""
+          },
+          {
+            "name": "Pandas",
+            "icon": ""
+          },
+          {
+            "name": "MariaDB",
+            "icon": "Sql"
+          },
+          {
+            "name": "Docker",
+            "icon": ""
+          }
+        ],
+        "images": [
+          {
+            "src": "/images/projects/p-1797301771580/imagen.png",
+            "alt": "imagen"
+          },
+          {
+            "src": "/images/projects/p-1797301771580/imagen-7.png",
+            "alt": "imagen-7"
+          },
+          {
+            "src": "/images/projects/p-1797301771580/imagen-2.png",
+            "alt": "imagen-2"
+          },
+          {
+            "src": "/images/projects/p-1797301771580/imagen-3.png",
+            "alt": "imagen-3"
+          },
+          {
+            "src": "/images/projects/p-1797301771580/imagen-4.png",
+            "alt": "imagen-4"
+          },
+          {
+            "src": "/images/projects/p-1797301771580/imagen-5.png",
+            "alt": "imagen-5"
+          },
+          {
+            "src": "/images/projects/p-1797301771580/imagen-6.png",
+            "alt": "imagen-6"
+          },
+          {
+            "src": "/images/projects/p-1797301771580/imagen-8.png",
+            "alt": "imagen-8"
+          },
+          {
+            "src": "/images/projects/p-1797301771580/imagen-9.png",
+            "alt": "imagen-9"
+          }
+        ],
+        "href": "",
+        "repo": false,
+        "github": "https://github.com/YERCKEN/MeatMetrics",
+        "showGithub": true
+      },
+      {
+        "id": "dfacescan-1",
+        "title": "Skin Dease",
+        "description": "El propósito de este prototipo de aplicación fue la creación de  un sistema basado en el conocimiento de un modelo entrenado, reconocer de manera eficaz los síntomas de la dermatitis atópica al tomar una foto al área a evaluar. El objetivo de esta aplicación es ayudar a tanto doctores como a pacientes en el reconocimiento de la afección, ofreciendo una posible recomendación. Se hicieron las pruebas necesarias con imágenes, con un porcentaje de confianza aceptable entre los rangos evaluados. Pese a que los resultados son moderadamente certeros, esto motiva a seguir mejorando el prototipo para crear mejores versiones con detecciones más eficientes y precisas.",
+        "techs": [
+          {
+            "name": "Python",
+            "icon": "Python"
+          },
+          {
+            "name": "Google Colab",
+            "icon": ""
+          },
+          {
+            "name": "Flutter",
+            "icon": ""
+          },
+          {
+            "name": "Firebase",
+            "icon": "Firebase"
+          }
+        ],
+        "images": [
+          {
+            "src": "/images/projects/dfacescan-1/imagen.png",
+            "alt": "imagen"
+          },
+          {
+            "src": "/images/projects/dfacescan-1/imagen-2.png",
+            "alt": "imagen-2"
+          },
+          {
+            "src": "/images/projectsdfacescan-1/imagen-9.png",
+            "alt": "imagen-9"
+          },
+          {
+            "src": "/images/projectsdfacescan-1/imagen-10.png",
+            "alt": "imagen-10"
+          },
+          {
+            "src": "/images/projectsdfacescan-1/imagen-11.png",
+            "alt": "imagen-11"
+          }
+        ],
+        "href": "",
+        "repo": false,
+        "showGithub": true,
+        "github": "https://github.com/cesarMarquinez0220/willy/tree/main"
       },
       {
         "id": "dfacescan-4",
-        "title": "dfacescan (docs)",
-        "description": "Documentación y scripts de apoyo del proyecto de asistencia autónoma.",
+        "title": "Dfacescan",
+        "description": "dfacescan es un sistema de inteligencia artificial para tomar asistencia de forma autónoma: a partir de una foto o un frame de video del salón de clases, detecta todas las caras presentes, reconoce a qué estudiante pertenece cada una y marca como desconocido a quien no está registrado. El repositorio documenta también la investigación que llevó a esa solución: se probaron varios detectores de rostros y varios enfoques de reconocimiento antes de elegir el que se implementó.",
         "techs": [
-          "Python"
+          {
+            "name": "Python",
+            "icon": "Python"
+          },
+          {
+            "name": "TensorFlow",
+            "icon": "Tensorflow"
+          },
+          {
+            "name": "OpenCV",
+            "icon": "Opencv"
+          }
         ],
-        "images": [],
-        "href": "https://github.com/kendrick25/dfacescan",
-        "repo": true
+        "images": [
+          {
+            "src": "/images/projects/dfacescan-4/imagen.png",
+            "alt": "imagen"
+          },
+          {
+            "src": "/images/projects/dfacescan-4/imagen-4.png",
+            "alt": "imagen-4"
+          },
+          {
+            "src": "/images/projects/dfacescan-4/imagen-5.png",
+            "alt": "imagen-5"
+          }
+        ],
+        "href": "",
+        "repo": false,
+        "github": "https://github.com/kendrick25/dfacescan",
+        "showGithub": true
       }
     ]
   },
@@ -1189,9 +1522,15 @@
         "icon": "Github"
       },
       {
-        "href": "mailto:kendrick@example.com",
+        "href": "mailto:mailtocode3@gmail.com",
         "label": "Correo",
         "icon": "Mail"
+      },
+      {
+        "id": "social-1797320650909",
+        "href": "https://wa.me/50765921274",
+        "label": "WhatsApp",
+        "icon": "WhatsApp"
       },
       {
         "href": "https://www.linkedin.com/",
