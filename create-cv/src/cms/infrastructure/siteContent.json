@@ -1279,7 +1279,13 @@
         "images": [
           {
             "src": "/images/projects/dfacescan-1/imagen.png",
-            "alt": "imagen"
+            "alt": "imagen",
+            "frame": {
+              "fit": "cover",
+              "x": 0,
+              "y": 7.3,
+              "zoom": 1
+            }
           },
           {
             "src": "/images/projects/dfacescan-1/imagen-2.png",
@@ -1533,7 +1539,7 @@
         "icon": "WhatsApp"
       },
       {
-        "href": "https://www.linkedin.com/",
+        "href": "https://www.linkedin.com/in/kendrick-alejandro-s%C3%A1nchez-beitia-a7627615a/",
         "label": "LinkedIn",
         "icon": "Linkedin"
       }
