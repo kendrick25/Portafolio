@@ -1,0 +1,10 @@
+{
+  // vite.config.ts: corre en Node (fs, path, http). Separado de tsconfig.json para que
+  // los tipos de Node (process, Buffer…) no se cuelen en el código del navegador.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": ["node"]
+  },
+  "include": ["vite.config.ts"]
+}
