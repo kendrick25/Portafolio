@@ -72,12 +72,12 @@ export function ImageManager({
   };
 
   const handlePick = ({ src, alt }: PickedMedia) => {
-    if (editingIndex != null) {
-      // Otro archivo: el encuadre y el recorte del anterior no le sirven
-      replaceAt(
-        editingIndex,
-        withMediaOptions({ ...images[editingIndex], src, alt: alt || images[editingIndex]?.alt || "" }, {})
-      );
+    const current = editingIndex != null ? images[editingIndex] : undefined;
+    if (editingIndex != null && current) {
+      const next = { ...current, src, alt: alt || current.alt || "" };
+      // Otro archivo: el encuadre y el recorte del anterior no le sirven.
+      // El mismo archivo (p. ej. «Reemplazar» y confirmar el que ya estaba) los conserva.
+      replaceAt(editingIndex, src === current.src ? next : withMediaOptions(next, {}));
     } else {
       onChange([...images, { src, alt: alt || "" }]);
     }

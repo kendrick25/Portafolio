@@ -32,7 +32,7 @@ export const MediaCard = ({
     }}
   >
     <div className="w-full shrink-0">
-      <ImageGallery images={images} label={title} flush collection={collection} />
+      <ImageGallery images={images} label={title} flush collection={collection} zoomOnHover />
     </div>
     <div className="flex flex-1 flex-col p-6">{children}</div>
   </article>

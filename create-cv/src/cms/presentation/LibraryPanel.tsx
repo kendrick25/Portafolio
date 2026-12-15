@@ -1,8 +1,10 @@
 // Biblioteca de medios: imágenes y vídeos de public/images, dónde se usa cada uno,
-// renombrar, texto alternativo, quitar referencias y eliminar archivos sin uso.
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+// renombrar, texto alternativo, quitar referencias y eliminar archivos sin uso (uno o varios).
+import { useCallback, useEffect, useMemo, useState, type MouseEvent, type ReactNode } from "react";
 import {
   AlertTriangle,
+  Check,
+  ListChecks,
   ExternalLink,
   FileText,
   FolderOpen,
@@ -14,6 +16,7 @@ import {
   Search,
   Trash2,
   Unlink,
+  X,
 } from "lucide-react";
 import { adminFetch } from "../infrastructure/adminApi";
 import {
@@ -350,6 +353,13 @@ export function LibraryPanel({ content, updateContent, commitContent, onOpenTab 
   const [selected, setSelected] = useState<string | null>(null);
   /** Referencia rota a reemplazar */
   const [replacing, setReplacing] = useState<ImageRef | null>(null);
+  /** Selección múltiple para eliminar varios archivos sin uso a la vez */
+  const [selecting, setSelecting] = useState(false);
+  const [picked, setPicked] = useState<Set<string>>(() => new Set());
+  /** Último archivo marcado: Mayús + clic marca el rango hasta él */
+  const [anchor, setAnchor] = useState<string | null>(null);
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const [bulkMessage, setBulkMessage] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
 
   const load = useCallback(async () => {
     setLoadError("");
@@ -381,6 +391,78 @@ export function LibraryPanel({ content, updateContent, commitContent, onOpenTab 
   });
   const current = files?.find((f) => f.src === selected) ?? null;
   const unusedCount = (files || []).filter((f) => !bySrc.has(f.src)).length;
+
+  // Solo cuentan los marcados que siguen existiendo y sin uso (un uso nuevo los desmarca)
+  const pickedFiles = (files || []).filter((f) => picked.has(f.src) && !bySrc.has(f.src));
+  const visibleUnused = visible.filter((f) => !bySrc.has(f.src));
+  const allVisiblePicked = visibleUnused.length > 0 && visibleUnused.every((f) => picked.has(f.src));
+
+  const startSelecting = () => {
+    setSelecting(true);
+    setSelected(null);
+    setBulkMessage(null);
+  };
+  const stopSelecting = () => {
+    setSelecting(false);
+    setPicked(new Set());
+    setAnchor(null);
+  };
+
+  const togglePick = (src: string, e: MouseEvent) => {
+    setBulkMessage(null);
+    setPicked((prev) => {
+      const next = new Set(prev);
+      const from = anchor ? visibleUnused.findIndex((f) => f.src === anchor) : -1;
+      const to = visibleUnused.findIndex((f) => f.src === src);
+      if (e.shiftKey && from >= 0 && to >= 0) {
+        // Rango: todos los visibles sin uso entre el anterior y este quedan marcados
+        const [a, b] = from < to ? [from, to] : [to, from];
+        visibleUnused.slice(a, b + 1).forEach((f) => next.add(f.src));
+      } else if (next.has(src)) {
+        next.delete(src);
+      } else {
+        next.add(src);
+      }
+      return next;
+    });
+    setAnchor(src);
+  };
+
+  const toggleAllVisible = () => {
+    setBulkMessage(null);
+    setPicked((prev) => {
+      const next = new Set(prev);
+      visibleUnused.forEach((f) => (allVisiblePicked ? next.delete(f.src) : next.add(f.src)));
+      return next;
+    });
+  };
+
+  const removePicked = async () => {
+    const targets = pickedFiles;
+    if (!targets.length) return;
+    const total = formatSize(targets.reduce((sum, f) => sum + f.size, 0));
+    if (!confirm(`¿Eliminar definitivamente ${targets.length} archivo(s) del disco (${total})? No se puede deshacer.`)) return;
+    setBulkBusy(true);
+    setBulkMessage(null);
+    const failed: string[] = [];
+    // De uno en uno: un fallo no detiene el resto y se informa al final
+    for (const file of targets) {
+      try {
+        await readJson(await adminFetch(`/__admin/images?src=${encodeURIComponent(file.src)}`, { method: "DELETE" }));
+      } catch {
+        failed.push(fileName(file.src));
+      }
+    }
+    const deleted = targets.length - failed.length;
+    setPicked(new Set(failed.length ? targets.filter((f) => failed.includes(fileName(f.src))).map((f) => f.src) : []));
+    setBulkMessage(
+      failed.length
+        ? { tone: "err", text: `Eliminados ${deleted} de ${targets.length}. No se pudieron eliminar: ${failed.join(", ")}` }
+        : { tone: "ok", text: `${deleted} archivo(s) eliminado(s).` }
+    );
+    setBulkBusy(false);
+    await load();
+  };
 
   return (
     <div className="space-y-4">
@@ -417,10 +499,56 @@ export function LibraryPanel({ content, updateContent, commitContent, onOpenTab 
               </button>
             ))}
           </div>
+          <button
+            type="button"
+            onClick={selecting ? stopSelecting : startSelecting}
+            aria-pressed={selecting}
+            className={`${btnNeutral} ${selecting ? "border-cyan-400/60 text-cyan-200" : ""}`}
+            title="Marcar varios archivos sin uso para eliminarlos a la vez"
+          >
+            <ListChecks aria-hidden="true" className="size-3.5 text-cyan-400" />
+            Seleccionar
+          </button>
           <button type="button" onClick={load} className={btnNeutral} aria-label="Recargar la biblioteca" title="Recargar">
             <RefreshCw aria-hidden="true" className="size-3.5" />
           </button>
         </div>
+        {selecting ? (
+          <div className="flex flex-wrap items-center gap-2 rounded-lg border border-cyan-400/30 bg-cyan-500/[0.06] px-3 py-2">
+            <span className="text-xs font-semibold text-cyan-100" aria-live="polite">
+              {pickedFiles.length} seleccionado(s)
+              {pickedFiles.length
+                ? ` · ${formatSize(pickedFiles.reduce((sum, f) => sum + f.size, 0))}`
+                : ""}
+            </span>
+            <span className="text-[11px] text-gray-500">
+              Solo archivos sin uso · Mayús + clic marca un rango
+            </span>
+            <div className="ml-auto flex flex-wrap gap-2">
+              <button type="button" onClick={toggleAllVisible} disabled={!visibleUnused.length || bulkBusy} className={btnNeutral}>
+                <Check aria-hidden="true" className="size-3.5 text-cyan-400" />
+                {allVisiblePicked ? "Desmarcar los visibles" : `Marcar los visibles sin uso (${visibleUnused.length})`}
+              </button>
+              <button type="button" onClick={removePicked} disabled={!pickedFiles.length || bulkBusy} className={btnDanger}>
+                {bulkBusy ? (
+                  <Loader2 aria-hidden="true" className="size-3.5 animate-spin" />
+                ) : (
+                  <Trash2 aria-hidden="true" className="size-3.5" />
+                )}
+                Eliminar ({pickedFiles.length})
+              </button>
+              <button type="button" onClick={stopSelecting} disabled={bulkBusy} className={btnNeutral}>
+                <X aria-hidden="true" className="size-3.5" />
+                Cancelar
+              </button>
+            </div>
+          </div>
+        ) : null}
+        {bulkMessage ? (
+          <p role={bulkMessage.tone === "err" ? "alert" : "status"} className={`text-xs ${bulkMessage.tone === "err" ? "text-red-400" : "text-emerald-400"}`}>
+            {bulkMessage.text}
+          </p>
+        ) : null}
         {loadError ? (
           <p role="alert" className="text-xs text-red-400">
             {loadError}
@@ -465,7 +593,7 @@ export function LibraryPanel({ content, updateContent, commitContent, onOpenTab 
 
       {/* Dos columnas solo si el panel es ancho (container query) y hay una imagen elegida */}
       <div className="@container">
-      <div className={`grid gap-4 ${current ? "@4xl:grid-cols-[minmax(0,1fr)_24rem]" : ""}`}>
+      <div className={`grid gap-4 ${current && !selecting ? "@4xl:grid-cols-[minmax(0,1fr)_24rem]" : ""}`}>
         <section aria-label="Archivos" className="min-w-0">
           {files === null ? (
             <div className="flex flex-col items-center gap-2 py-16 text-gray-500">
@@ -481,19 +609,41 @@ export function LibraryPanel({ content, updateContent, commitContent, onOpenTab 
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-3">
               {visible.map((file) => {
                 const uses = bySrc.get(file.src)?.length ?? 0;
-                const isSelected = file.src === selected;
+                // En modo selección: marcado para eliminar; si no, abierto en el detalle
+                const isPicked = selecting && picked.has(file.src);
+                const isSelected = selecting ? isPicked : file.src === selected;
+                const locked = selecting && uses > 0;
                 return (
                   <li key={file.src}>
                     <button
                       type="button"
                       aria-pressed={isSelected}
-                      onClick={() => setSelected(isSelected ? null : file.src)}
-                      className={`group w-full overflow-hidden rounded-lg border-2 bg-black text-left transition-[border-color,box-shadow] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 ${
-                        isSelected ? "border-cyan-400 ring-2 ring-cyan-400/30" : "border-white/10 hover:border-white/30"
+                      aria-label={selecting ? `${isPicked ? "Desmarcar" : "Marcar"} ${fileName(file.src)}` : undefined}
+                      disabled={locked}
+                      title={locked ? "En uso: quita antes sus usos para poder eliminarlo" : undefined}
+                      onClick={(e) =>
+                        selecting ? togglePick(file.src, e) : setSelected(isSelected ? null : file.src)
+                      }
+                      className={`group w-full overflow-hidden rounded-lg border-2 bg-black text-left transition-[border-color,box-shadow,opacity] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 disabled:cursor-not-allowed disabled:opacity-40 ${
+                        isSelected
+                          ? selecting
+                            ? "border-red-400 ring-2 ring-red-400/30"
+                            : "border-cyan-400 ring-2 ring-cyan-400/30"
+                          : "border-white/10 enabled:hover:border-white/30"
                       }`}
                     >
                       <span className="relative block">
                         <MediaThumb src={file.src} alt="" className="aspect-square w-full" />
+                        {selecting && !locked ? (
+                          <span
+                            aria-hidden="true"
+                            className={`absolute right-1.5 top-1.5 grid size-5 place-items-center rounded border-2 shadow ${
+                              isPicked ? "border-red-400 bg-red-500 text-white" : "border-white/70 bg-black/60 text-transparent"
+                            }`}
+                          >
+                            <Check className="size-3.5" strokeWidth={3} />
+                          </span>
+                        ) : null}
                         <span
                           className={`absolute left-1.5 top-1.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold shadow ${
                             uses ? "bg-cyan-500 text-white" : "bg-black/75 text-gray-300"
@@ -519,7 +669,7 @@ export function LibraryPanel({ content, updateContent, commitContent, onOpenTab 
           )}
         </section>
 
-        {current ? (
+        {current && !selecting ? (
           <div className="order-first @4xl:order-none">
             <FileDetail
               file={current}

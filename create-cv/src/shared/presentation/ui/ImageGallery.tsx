@@ -228,6 +228,7 @@ const Lightbox = ({
  * `{ items, offset, onClose? }` — `offset` = posición de la 1.ª imagen de esta
  * tarjeta en `items`; `onClose(i)` recibe el último elemento visto.
  * `fullscreen={false}` quita el botón de pantalla completa (p. ej. «Acerca de mí»).
+ * `zoomOnHover`: acercamiento leve al pasar el ratón por la imagen (tarjetas).
  */
 export const ImageGallery = ({
   images = [],
@@ -235,12 +236,14 @@ export const ImageGallery = ({
   flush = false,
   collection,
   fullscreen = true,
+  zoomOnHover = false,
 }: {
   images?: MediaItem[];
   label?: string;
   flush?: boolean;
   collection?: GalleryCollection;
   fullscreen?: boolean;
+  zoomOnHover?: boolean;
 }) => {
   const [index, setIndex] = useState(0);
   /** Posición abierta en el modal (null = cerrado) */
@@ -304,13 +307,23 @@ export const ImageGallery = ({
             label={`${label} ${activeIndex + 1}: imagen no disponible`}
           />
         ) : lightbox && currentIsVideo ? null : (
-          // Con el vídeo abierto en pantalla completa, el de la tarjeta no suena a la vez
-          <FramedMedia
-            key={current.src}
-            media={current}
-            alt={current.alt ?? `${label} ${activeIndex + 1}`}
-            onError={() => markBroken(current.src)}
-          />
+          // Con el vídeo abierto en pantalla completa, el de la tarjeta no suena a la vez.
+          // El acercamiento va en un envoltorio: el encuadre (zoom del panel) usa su propio
+          // transform dentro. Sin él en vídeos con controles, que quedarían recortados.
+          <div
+            className={`absolute inset-0 ${
+              zoomOnHover && !currentHasControls
+                ? "transition-transform duration-500 ease-out group-hover:scale-105"
+                : ""
+            }`}
+          >
+            <FramedMedia
+              key={current.src}
+              media={current}
+              alt={current.alt ?? `${label} ${activeIndex + 1}`}
+              onError={() => markBroken(current.src)}
+            />
+          </div>
         )}
         {/* Contador: esquina superior izquierda, siempre visible (la ampliación va a la derecha) */}
         {images.length > 1 && (
