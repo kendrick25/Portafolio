@@ -1,0 +1,27 @@
+{
+  // Todo src/ y worker/ es TypeScript estricto (`npm run typecheck`).
+  // Vite (y Wrangler en el Worker) transpilan solos: tsc solo verifica (noEmit).
+  // vite.config.ts corre en Node: se verifica aparte con tsconfig.node.json.
+  // eslint.config.js queda en JS.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "types": ["vite/client"],
+
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true
+  },
+  "include": ["src", "worker"]
+}

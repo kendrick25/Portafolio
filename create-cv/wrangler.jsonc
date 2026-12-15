@@ -2,7 +2,7 @@
   "$schema": "https://unpkg.com/wrangler@latest/config-schema.json",
   // Nombre del Worker → URL https://mailtocode.mailtocode3.workers.dev
   "name": "mailtocode",
-  "main": "worker/index.js",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-09-03",
 
   // Sitio estático (vite build → dist). Solo /api/* ejecuta el Worker;
