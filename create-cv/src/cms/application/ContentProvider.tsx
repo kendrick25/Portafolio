@@ -31,22 +31,25 @@ function fingerprint(text: string): string {
 let diskContent: unknown = siteContent;
 let diskFingerprint = fingerprint(JSON.stringify(siteContent));
 
-/** Borrador del panel (contenido parcial o antiguo: se fusiona sobre la base) */
-function readDraft(): unknown {
+/**
+ * Borrador del panel. `full`: copia completa hecha sobre el disco actual (misma huella);
+ * si no, es un borrador antiguo y parcial que se fusiona sobre lo guardado.
+ */
+function readDraft(): { content: unknown; full: boolean } | null {
   try {
     const legacy = localStorage.getItem(LEGACY_DRAFT_KEY);
     if (legacy !== null) {
       localStorage.removeItem(LEGACY_DRAFT_KEY);
       // En DEV se adopta una vez para no perder ediciones sin guardar
       if (DRAFTS_ENABLED && localStorage.getItem(DRAFT_KEY) === null) {
-        return JSON.parse(legacy);
+        return { content: JSON.parse(legacy), full: false };
       }
     }
     if (!DRAFTS_ENABLED) return null;
     const raw = localStorage.getItem(DRAFT_KEY);
     if (!raw) return null;
     const { base, content } = JSON.parse(raw);
-    return base === diskFingerprint ? content : null;
+    return base === diskFingerprint ? { content, full: true } : null;
   } catch {
     return null; // borrador corrupto o storage bloqueado
   }
@@ -144,9 +147,13 @@ function normalizeContent(data: Content): Content {
 }
 
 function loadInitial(): Content {
-  const base = deepMerge(defaultContent, diskContent);
   const draft = readDraft();
-  return normalizeContent(draft ? deepMerge(base, draft) : base);
+  // Un borrador completo ya contiene el disco con los cambios: fusionarlo sobre el disco
+  // resucitaría lo que se quitó (p. ej. un encuadre restablecido), porque deepMerge no borra
+  // claves. Solo se rellena con los valores por defecto de campos nuevos.
+  if (draft?.full) return normalizeContent(deepMerge(defaultContent, draft.content));
+  const base = deepMerge(defaultContent, diskContent);
+  return normalizeContent(draft ? deepMerge(base, draft.content) : base);
 }
 
 export function ContentProvider({ children }: { children: ReactNode }) {
