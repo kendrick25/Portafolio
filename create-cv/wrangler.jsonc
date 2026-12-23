@@ -1,5 +1,10 @@
 {
   "$schema": "https://unpkg.com/wrangler@latest/config-schema.json",
+
+  // Cuenta Cloudflare (no es secreto): mailtocode3 — evita desplegar con otra sesión.
+  // Mismo valor que GitHub Secrets → CLOUDFLARE_ACCOUNT_ID.
+  "account_id": "56211714681e156f5f70904408154647",
+
   // Nombre del Worker → URL https://mailtocode.mailtocode3.workers.dev
   "name": "mailtocode",
   "main": "worker/index.ts",
@@ -21,5 +26,6 @@
   // Secretos (NUNCA aquí): EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID,
   // EMAILJS_PUBLIC_KEY, EMAILJS_PRIVATE_KEY
   //   - local: .dev.vars (plantilla .dev.vars.example)
-  //   - producción: npx wrangler secret put <NOMBRE>
+  //   - producción: npx wrangler secret put <NOMBRE> o panel del Worker
+  //   - NO van en GitHub Actions: wrangler deploy no borra los secretos ya puestos
 }

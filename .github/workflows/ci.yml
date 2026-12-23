@@ -1,0 +1,52 @@
+name: CI
+
+# Validación del Portafolio (Vite + React + Worker Cloudflare).
+# No usa secrets de Cloudflare: solo comprueba que el proyecto compila.
+#
+# El despliegue está en deploy.yml (push a main).
+
+on:
+  push:
+    branches: [main, fix/review-2026-12-13]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  validate:
+    name: Vite — typecheck + lint + build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: create-cv
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: create-cv/.nvmrc
+          cache: npm
+          cache-dependency-path: create-cv/package-lock.json
+
+      - name: Instalar dependencias (npm ci)
+        run: npm ci
+
+      - name: TypeScript (tsc --noEmit)
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build (Vite)
+        run: npm run build
+
+      - name: Verificar dist/index.html
+        run: test -f dist/index.html
