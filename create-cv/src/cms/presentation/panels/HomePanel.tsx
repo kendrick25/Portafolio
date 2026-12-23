@@ -303,6 +303,7 @@ export function HomePanel({ content, set }: PanelProps) {
   return (
     <MasterDetailList
       title="Hero"
+      memoryKey="admin-hero"
       icon={HomeIcon}
       items={GROUPS}
       onChange={() => {}}

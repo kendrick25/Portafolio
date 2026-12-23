@@ -206,7 +206,13 @@ export const Contact = () => {
                     style={{ borderColor: theme.projects.cardBorder, color: theme.projects.body }}
                   >
                     Para
-                    <span style={{ color: theme.projects.title }}>{services.email}</span>
+                    <a
+                      href={`mailto:${services.email}`}
+                      className="break-all underline decoration-1 underline-offset-4 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-4"
+                      style={{ color: theme.projects.title }}
+                    >
+                      {services.email}
+                    </a>
                   </p>
                 ) : null}
                 <form className="space-y-5 p-6 sm:p-8" onSubmit={handleSubmit} noValidate>

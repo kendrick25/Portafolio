@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import { opensUpward, useAnchored } from "../../../shared/presentation/hooks/anchored";
+import { useAnchored } from "../../../shared/presentation/hooks/anchored";
 import { getIcon, ICON_NAMES } from "../../../shared/presentation/icons/IconRegistry";
 import { inputCls } from "../../../shared/presentation/ui/formStyles";
 import { ScrollArea } from "../../../shared/presentation/ui/ScrollArea";
@@ -36,19 +36,16 @@ export function IconPicker({
     if (refocus) triggerRef.current?.focus();
   };
 
-  /** Debajo del botón, o encima si abajo no cabe; siempre dentro de la ventana */
+  /** Siempre debajo del botón, sin salirse por los lados */
   const position = useCallback(() => {
     const button = triggerRef.current;
     const list = listRef.current;
     if (!button || !list) return;
     const box = button.getBoundingClientRect();
-    const { offsetWidth: width, offsetHeight: height } = list;
-    const up = opensUpward(box, height, PICKER_GAP + PICKER_MARGIN);
-    const inside = (at: number, size: number, limit: number) =>
-      Math.max(PICKER_MARGIN, Math.min(at, limit - size - PICKER_MARGIN));
+    const maxLeft = window.innerWidth - list.offsetWidth - PICKER_MARGIN;
     setPlace({
-      left: inside(box.left, width, window.innerWidth),
-      top: inside(up ? box.top - height - PICKER_GAP : box.bottom + PICKER_GAP, height, window.innerHeight),
+      left: Math.max(PICKER_MARGIN, Math.min(box.left, maxLeft)),
+      top: box.bottom + PICKER_GAP,
     });
   }, []);
 

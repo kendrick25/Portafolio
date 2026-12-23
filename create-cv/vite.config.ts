@@ -155,9 +155,13 @@ function isTrustedAdminRequest(req: IncomingMessage): boolean {
 const errorStatus = (err: unknown): number | undefined =>
   typeof (err as Partial<HttpError> | null)?.status === "number" ? (err as HttpError).status : undefined;
 
+/** Margen tras «Guardar» en el que un cambio de siteContent.json es del panel */
+const PANEL_SAVE_MS = 3000;
+
 function adminApiPlugin(): Plugin {
   /** Último JSON escrito por «Guardar»: ese cambio no debe recargar la página */
   let savedByPanel: string | null = null;
+  let savedAt = 0;
 
   return {
     name: "local-admin-api",
@@ -168,6 +172,8 @@ function adminApiPlugin(): Plugin {
      */
     hotUpdate({ file, read }) {
       if (path.resolve(file) !== contentFile || savedByPanel === null) return;
+      // Recién guardado, el vigilante puede avisar con el archivo a medio escribir (en Windows)
+      if (Date.now() - savedAt < PANEL_SAVE_MS) return [];
       return Promise.resolve(read()).then((text) => (text === savedByPanel ? [] : undefined));
     },
     configureServer(server) {
@@ -197,6 +203,7 @@ function adminApiPlugin(): Plugin {
             JSON.parse(body.toString("utf8"));
             fs.mkdirSync(path.dirname(contentFile), { recursive: true });
             savedByPanel = body.toString("utf8");
+            savedAt = Date.now();
             fs.writeFileSync(contentFile, body);
             res.statusCode = 200;
             res.end(JSON.stringify({ ok: true }));

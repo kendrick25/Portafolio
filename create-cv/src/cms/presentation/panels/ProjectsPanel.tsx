@@ -19,6 +19,7 @@ export function ProjectsPanel({ content, set, header }: PanelProps & { header?: 
   return (
     <MasterDetailList
       title="Proyectos"
+      memoryKey="admin-projects"
       header={header}
       icon={FolderOpen}
       pinned={[

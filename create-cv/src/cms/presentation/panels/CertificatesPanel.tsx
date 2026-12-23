@@ -16,6 +16,7 @@ export function CertificatesPanel({ content, set, header }: PanelProps & { heade
   return (
     <MasterDetailList
       title="Certificados"
+      memoryKey="admin-certificates"
       header={header}
       icon={Award}
       pinned={[

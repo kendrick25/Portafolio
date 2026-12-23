@@ -3,6 +3,7 @@
 import { askConfirm } from "../../../shared/presentation/ui/confirm";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { FileText, Loader2 } from "lucide-react";
+import { useStoredState } from "../../../shared/presentation/hooks/storedState";
 import { emptyResume, type Resume } from "../../domain/resume";
 import { resumeHref, type ResumePdf } from "../../domain/resumePdf";
 import type { ContentContextValue } from "../../application";
@@ -33,7 +34,7 @@ const defaultPdfName = (name: string) => {
 export function ResumePanel({ content, commitContent }: Pick<ContentContextValue, "content" | "commitContent">) {
   const [resume, setResume] = useState<Resume | null>(null);
   const [pdfs, setPdfs] = useState<ResumePdf[]>([]);
-  const [view, setView] = useState<View>("data");
+  const [view, setView] = useStoredState<View>("admin-resume-view", "data", (v) => VIEWS.some((view) => view.id === v));
   const [busy, setBusy] = useState<"" | "pdf" | "action">("");
   const [error, setError] = useState("");
   const [fresh, setFresh] = useState("");

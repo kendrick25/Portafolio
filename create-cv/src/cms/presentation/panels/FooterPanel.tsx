@@ -11,6 +11,7 @@ export function FooterPanel({ content, set }: PanelProps) {
   return (
     <MasterDetailList
       title="Footer"
+      memoryKey="admin-footer"
       icon={Share2}
       pinned={[
         {

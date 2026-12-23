@@ -33,6 +33,7 @@ function EduItemsList({ content, set }: PanelProps) {
   return (
     <MasterDetailList
       title="Ítems educación"
+      memoryKey="admin-education"
       icon={GraduationCap}
       items={items}
       onChange={(v) => set(["about", "education", "items"], v)}
@@ -77,6 +78,7 @@ function ExpItemsList({ content, set }: PanelProps) {
   return (
     <MasterDetailList
       title="Ítems experiencia"
+      memoryKey="admin-experience"
       icon={Briefcase}
       items={items}
       onChange={(v) => set(["about", "experience", "items"], v)}
@@ -195,6 +197,7 @@ export function AboutPanel({ content, set, header }: PanelProps & { header?: Lis
   return (
     <MasterDetailList
       title="Acerca"
+      memoryKey="admin-about"
       header={header}
       icon={User}
       items={GROUPS}

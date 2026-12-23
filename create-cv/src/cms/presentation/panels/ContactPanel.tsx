@@ -205,6 +205,7 @@ export function ContactPanel({ content, set, header }: PanelProps & { header?: L
   return (
     <MasterDetailList
       title="Contacto"
+      memoryKey="admin-contact"
       header={header}
       icon={Mail}
       items={GROUPS}

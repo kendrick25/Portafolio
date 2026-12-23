@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Settings } from "lucide-react";
+import { useContent } from "../application/useContent";
 import { AdminPanel } from "./AdminPanel";
+import { ReloadNotice } from "./molecules/ReloadNotice";
 
 const ADMIN_KEY = "portafolio-admin-open";
 
@@ -9,7 +11,14 @@ function readHashOpen() {
 }
 
 export function AdminLauncher() {
+  const { lastSavedAt } = useContent();
   const [open, setOpen] = useState(readHashOpen);
+  /** Guardado cuyo aviso ya se cerró: el siguiente vuelve a mostrarlo */
+  const [dismissed, setDismissed] = useState<Date | null>(null);
+  const notice = (className?: string) =>
+    lastSavedAt && lastSavedAt !== dismissed ? (
+      <ReloadNotice onClose={() => setDismissed(lastSavedAt)} className={className} />
+    ) : null;
 
   useEffect(() => {
     const onHash = () => setOpen(readHashOpen());
@@ -54,7 +63,8 @@ export function AdminLauncher() {
       >
         <Settings aria-hidden="true" className="size-5" />
       </button>
-      {open && <AdminPanel onClose={closePanel} />}
+      {/* Con el panel abierto va dentro de él: es un diálogo modal y el foco no sale */}
+      {open ? <AdminPanel onClose={closePanel} notice={notice()} /> : notice("fixed inset-x-0 top-0 z-[70]")}
     </>
   );
 }

@@ -50,6 +50,7 @@ export function ThemePanel({
       <ThemePaintEditor content={content} set={set} />
       <MasterDetailList
         title="Tema"
+        memoryKey="admin-theme"
         icon={Palette}
         items={GROUPS}
         onChange={() => {}}

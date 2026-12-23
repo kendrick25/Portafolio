@@ -13,7 +13,7 @@ import {
 import { createPortal } from "react-dom";
 import { Check, ChevronDown } from "lucide-react";
 import { stripAccents } from "../../application/text";
-import { opensUpward, useAnchored } from "../hooks/anchored";
+import { LIST_MARGIN, LIST_MAX_HEIGHT, useAnchored } from "../hooks/anchored";
 import { getIcon } from "../icons/IconRegistry";
 import type { IconComponent } from "../icons/IconRegistry";
 
@@ -49,7 +49,6 @@ const PANEL_PALETTE: SelectPalette = {
 };
 
 const GAP = 6;
-const MAX_HEIGHT = 400;
 /** Tiempo sin teclear tras el que empieza una búsqueda nueva */
 const TYPE_AHEAD_MS = 600;
 
@@ -119,20 +118,16 @@ export function Select({
     if (option && option.value !== value) onChange(option.value);
   };
 
-  /** Debajo del botón, o encima si abajo no cabe */
+  /** Siempre debajo del botón; si no cabe entera, se desplaza por dentro */
   const position = useCallback(() => {
-    const button = buttonRef.current;
-    const list = listRef.current;
-    if (!button || !list) return;
-    const box = button.getBoundingClientRect();
-    const wanted = Math.min(MAX_HEIGHT, list.scrollHeight + 2);
-    const up = opensUpward(box, wanted, GAP * 2);
-    const room = (up ? box.top : window.innerHeight - box.bottom) - GAP * 2;
+    const box = buttonRef.current?.getBoundingClientRect();
+    if (!box) return;
+    const room = window.innerHeight - box.bottom - LIST_MARGIN;
     setPlace({
       left: box.left,
       width: box.width,
-      maxHeight: Math.max(96, Math.min(MAX_HEIGHT, room)),
-      ...(up ? { bottom: window.innerHeight - box.top + GAP } : { top: box.bottom + GAP }),
+      top: box.bottom + GAP,
+      maxHeight: Math.max(96, Math.min(LIST_MAX_HEIGHT, room)),
     });
   }, []);
 

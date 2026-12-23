@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import {
   AlertCircle,
   CheckCircle2,
@@ -17,6 +17,7 @@ import { useContent } from "../application/useContent";
 import { updatePath } from "../application/updatePath";
 import { useBodyScrollLock } from "../../shared/presentation/hooks/scroll";
 import { useModalFocus } from "../../shared/presentation/hooks/focus";
+import { useStoredScroll, useStoredState } from "../../shared/presentation/hooks/storedState";
 import { type ListHeader } from "../../shared/presentation/ui/MasterDetailList";
 import { ScrollArea } from "../../shared/presentation/ui/ScrollArea";
 import { ThemePanel } from "./panels/ThemePanel";
@@ -31,7 +32,7 @@ import { FooterPanel } from "./panels/FooterPanel";
 import { AboutPanel } from "./panels/AboutPanel";
 import { ServicesPanel } from "./panels/ServicesPanel";
 import { ResumePanel } from "./panels/ResumePanel";
-import { SectionsColumn, SectionsDropdown, VisibilityButton, type PanelTab } from "./organisms/SectionsNav";
+import { SectionsColumn, SectionsDropdown, VisibilityButton, isPanelTab, type PanelTab } from "./organisms/SectionsNav";
 import { libraryApi } from "../infrastructure/libraryApi";
 import { tidyLibrary } from "../application/tidyLibrary";
 import { isSectionHidden, PAGE_SECTIONS, withNav } from "../domain/pageSections";
@@ -60,7 +61,8 @@ const TOAST_META: Partial<Record<ContentStatus, { text: string; tone: ToastTone;
   reset: { text: "Contenido restaurado", tone: "ok", icon: CheckCircle2 },
 };
 
-export function AdminPanel({ onClose }: { onClose: () => void }) {
+/** `notice`: franja a todo el ancho, encima del panel */
+export function AdminPanel({ onClose, notice }: { onClose: () => void; notice?: ReactNode }) {
   const {
     content,
     updateContent,
@@ -73,8 +75,10 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
     lastSavedAt,
     theme,
   } = useContent();
-  const [tab, setTab] = useState<PanelTab>("home");
-  const [expanded, setExpanded] = useState(false);
+  const [tab, setTab] = useStoredState<PanelTab>("admin-tab", "home", isPanelTab);
+  const [expanded, setExpanded] = useStoredState("admin-expanded", false);
+  const editorRef = useRef<HTMLElement>(null);
+  useStoredScroll(editorRef, "admin-scroll", tab);
   const { toast, show: showToast, hide: hideToast } = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -165,7 +169,7 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
       role="dialog"
       aria-modal="true"
       aria-label="Panel de administración local"
-      className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex"
+      className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex flex-col"
       onWheel={(e) => {
         // No dejar que la rueda scrollee el fondo (solo el panel interno)
         if (e.target === e.currentTarget) e.preventDefault();
@@ -174,8 +178,9 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
         if (e.target === e.currentTarget) e.preventDefault();
       }}
     >
+      {notice}
       <div
-        className={`ml-auto h-full bg-zinc-950 border-l border-white/10 flex flex-col shadow-2xl ${
+        className={`ml-auto min-h-0 flex-1 bg-zinc-950 border-l border-white/10 flex flex-col shadow-2xl ${
           expanded ? "w-full max-w-none" : "w-full max-w-5xl"
         }`}
       >
@@ -280,8 +285,8 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
 
         <div className="flex min-h-0 flex-1">
           <SectionsColumn {...navProps} />
-          {/* key: cada sección se abre desde arriba */}
-          <ScrollArea key={tab} outerClassName="min-w-0 flex-1 pr-(--sb-edge)" className="p-4 pr-2 space-y-4">
+          {/* key: al cambiar de sección se abre desde arriba */}
+          <ScrollArea key={tab} scrollRef={editorRef} outerClassName="min-w-0 flex-1 pr-(--sb-edge)" className="p-4 pr-2 space-y-4">
             {tab === "library" && (
               <LibraryPanel
                 content={content}

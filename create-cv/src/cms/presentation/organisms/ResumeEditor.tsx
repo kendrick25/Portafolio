@@ -126,6 +126,7 @@ export function ResumeEditor({ resume, patch }: { resume: Resume; patch: Patch }
       </AdminSection>
       <MasterDetailList
         title="Secciones del currículum"
+        memoryKey="admin-resume"
         icon={Layers}
         items={resume.sections}
         onChange={(sections) => patch({ sections })}

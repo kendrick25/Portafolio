@@ -315,6 +315,7 @@ export function ServicesPanel({ content, set, header }: PanelProps & { header?: 
     <>
       <MasterDetailList
         title="Servicios"
+        memoryKey="admin-services"
         header={header}
         icon={Rocket}
         items={GROUPS}

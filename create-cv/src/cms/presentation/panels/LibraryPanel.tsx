@@ -3,6 +3,7 @@
 import { askConfirm } from "../../../shared/presentation/ui/confirm";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { ListChecks, Image as ImageIcon, Loader2, RefreshCw, Search } from "lucide-react";
+import { useStoredState } from "../../../shared/presentation/hooks/storedState";
 import { libraryApi } from "../../infrastructure/libraryApi";
 import {
   LIBRARY_PREFIX,
@@ -42,8 +43,8 @@ export function LibraryPanel({ content, updateContent, commitContent, onOpenTab 
   const [files, setFiles] = useState<LibraryFile[] | null>(null);
   const [loadError, setLoadError] = useState("");
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<LibraryFilter>("all");
-  const [selected, setSelected] = useState<string | null>(null);
+  const [filter, setFilter] = useStoredState<LibraryFilter>("admin-library-filter", "all");
+  const [selected, setSelected] = useStoredState<string | null>("admin-library-file", null);
   /** Referencia rota a reemplazar */
   const [replacing, setReplacing] = useState<ImageRef | null>(null);
   /** Selección múltiple para eliminar varios archivos sin uso a la vez */

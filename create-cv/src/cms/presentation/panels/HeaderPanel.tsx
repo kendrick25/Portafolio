@@ -25,6 +25,7 @@ export function HeaderPanel({
   return (
     <MasterDetailList
       title="Header"
+      memoryKey="admin-header"
       icon={Menu}
       pinned={[
         {

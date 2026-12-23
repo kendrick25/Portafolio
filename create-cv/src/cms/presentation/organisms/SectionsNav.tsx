@@ -26,6 +26,7 @@ import {
   Wrench,
   type LucideIcon,
 } from "lucide-react";
+import { useStoredState } from "../../../shared/presentation/hooks/storedState";
 import {
   isSectionHidden,
   sectionOrder,
@@ -55,6 +56,7 @@ const ITEMS = {
 } satisfies Record<string, { label: string; icon: LucideIcon }>;
 
 export type PanelTab = keyof typeof ITEMS;
+export const isPanelTab = (value: unknown): value is PanelTab => typeof value === "string" && Object.hasOwn(ITEMS, value);
 
 const GLOBALS: PanelTab[] = ["theme", "resume", "library"];
 
@@ -214,7 +216,7 @@ function SectionList({ content, updateContent, tab, onSelect, compact = false }:
 
 /** Pantallas anchas: columna a la izquierda del editor, contraíble a iconos */
 export function SectionsColumn(props: NavProps) {
-  const [compact, setCompact] = useState(false);
+  const [compact, setCompact] = useStoredState("admin-compact", false);
   const label = compact ? "Expandir lista de secciones" : "Contraer lista de secciones";
   return (
     <nav

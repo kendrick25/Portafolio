@@ -13,6 +13,7 @@ import {
 import { askConfirm } from "./confirm";
 import { EyeButton } from "./EyeButton";
 import { inputCls } from "./formStyles";
+import { useStoredState } from "../hooks/storedState";
 import { ScrollArea } from "./ScrollArea";
 import type { IconComponent } from "../icons/IconRegistry";
 
@@ -73,6 +74,8 @@ export interface MasterDetailListProps<T> {
   /** false: los elementos no se pueden eliminar */
   canDelete?: boolean;
   visibility?: ListVisibility<T>;
+  /** Con ella se recuerda el elemento abierto y si la lista está contraída */
+  memoryKey?: string;
   selectOnly?: boolean;
   minimal?: boolean;
   palette?: MasterDetailPalette | null;
@@ -139,6 +142,7 @@ export function MasterDetailList<T>({
   confirmDelete = true,
   canDelete = true,
   visibility,
+  memoryKey,
   /** Lista fija (p. ej. grupos de tema): sin alta, orden ni borrado */
   selectOnly = false,
   /**
@@ -156,10 +160,10 @@ export function MasterDetailList<T>({
   detailHeader = true,
 }: MasterDetailListProps<T>) {
   const p = palette;
-  const [activeId, setActiveId] = useState<Key | null>(() =>
+  const [activeId, setActiveId] = useStoredState<Key | null>(memoryKey && `${memoryKey}-item`, () =>
     pinned[0]?.id ?? (items[0] !== undefined ? getItemId(items[0], 0) : null)
   );
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useStoredState(memoryKey && `${memoryKey}-collapsed`, false);
   const [draft, setDraft] = useState("");
   const knownRef = useRef(items.map((it, i) => getItemId(it, i)));
 

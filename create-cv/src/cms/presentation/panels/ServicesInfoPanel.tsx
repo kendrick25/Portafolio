@@ -170,6 +170,7 @@ export function ServicesInfoPanel({ content, set }: PanelProps) {
   return (
     <MasterDetailList
       title="Información"
+      memoryKey="admin-services-info"
       icon={Info}
       items={SERVICE_INFO_GROUPS}
       onChange={() => {}}
