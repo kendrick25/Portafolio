@@ -19,6 +19,16 @@ body {
   color: #fff;
 }
 
+/* Fade del overlay de transición de tema (claro ↔ oscuro) */
+@keyframes themeWipeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @layer utilities {
   @keyframes blink {
     0%,
@@ -69,14 +79,15 @@ body {
     transition: none;
   }
 
-  .animate-blink,
-  .animate-loading-bar {
+  /* data-motion="always": animaciones que se ven igualmente (pantalla de carga) */
+  .animate-blink:not([data-motion="always"] *),
+  .animate-loading-bar:not([data-motion="always"] *) {
     animation: none;
   }
 
-  *,
-  *::before,
-  *::after {
+  *:not([data-motion="always"], [data-motion="always"] *),
+  *:not([data-motion="always"] *)::before,
+  *:not([data-motion="always"] *)::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;

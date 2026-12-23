@@ -1,0 +1,1718 @@
+{
+  "meta": {
+    "title": "Portafolio | MailTo.Code",
+    "description": "Conoce los proyectos de Kendrick Alejandro Sánchez Beitia, desarrollador especializado en crear software limpio, escalable y de alto rendimiento para web y escritorio.",
+    "favicon": "/images/favicon/MAILTOCODE.svg",
+    "author": "Kendrick Alejandro Sánchez Beitia",
+    "siteUrl": "https://mailtocode.mailtocode3.workers.dev",
+    "image": ""
+  },
+  "theme": {
+    "page": {
+      "background": "#0a0a0a",
+      "text": "#f3f4f6"
+    },
+    "brand": {
+      "prefix": "#ffffff",
+      "middle": "#3b82f6",
+      "suffix": "#22c55e",
+      "tag": "#22c55e"
+    },
+    "nav": {
+      "base": "#d1d5db",
+      "barBg": "rgba(10, 10, 10, 0.8)",
+      "barBorder": "rgba(255, 255, 255, 0.1)",
+      "menuBg": "rgba(10, 10, 10, 0.92)"
+    },
+    "sectionTitle": {
+      "from": "#2563eb",
+      "to": "#22d3ee"
+    },
+    "home": {
+      "greetingFrom": "#16a34a",
+      "greetingTo": "#4ade80",
+      "nameFrom": "#9ca3af",
+      "nameTo": "#f3f4f6",
+      "paragraph": "#9ca3af",
+      "ctaPrimary": {
+        "bg": "#3b82f6",
+        "text": "#ffffff",
+        "border": "rgba(59, 130, 246, 0.5)",
+        "hoverBg": "rgba(59, 130, 246, 0.1)",
+        "hoverText": "#ffffff"
+      },
+      "ctaSecondary": {
+        "bg": "#22c55e",
+        "text": "#ffffff",
+        "border": "rgba(34, 197, 94, 0.5)",
+        "hoverBg": "rgba(34, 197, 94, 0.1)",
+        "hoverText": "#ffffff"
+      }
+    },
+    "about": {
+      "bodyText": "#d1d5db",
+      "muted": "#9ca3af",
+      "strong": "#ffffff",
+      "eduIcon": "#3b82f6",
+      "expIcon": "#22c55e",
+      "panelBorder": "rgba(255, 255, 255, 0.1)",
+      "panelBg": "rgba(255, 255, 255, 0.02)"
+    },
+    "badge": {
+      "blue": {
+        "bg": "rgba(59, 130, 246, 0.1)",
+        "text": "#3b82f6",
+        "hoverBg": "rgba(59, 130, 246, 0.2)"
+      },
+      "green": {
+        "bg": "rgba(34, 197, 94, 0.1)",
+        "text": "#22c55e",
+        "hoverBg": "rgba(34, 197, 94, 0.2)"
+      }
+    },
+    "projects": {
+      "cardBorder": "rgba(255, 255, 255, 0.1)",
+      "cardBg": "rgba(255, 255, 255, 0.02)",
+      "hoverBorder": "rgba(59, 130, 246, 0.3)",
+      "title": "#ffffff",
+      "body": "#9ca3af",
+      "link": "#9ca3af",
+      "linkHover": "#ffffff"
+    },
+    "certificates": {
+      "cardBorder": "rgba(255, 255, 255, 0.1)",
+      "cardBg": "rgba(255, 255, 255, 0.02)",
+      "hoverBorder": "rgba(16, 185, 129, 0.3)",
+      "iconBg": "rgba(16, 185, 129, 0.1)",
+      "icon": "#34d399",
+      "title": "#ffffff",
+      "body": "#9ca3af",
+      "link": "#9ca3af",
+      "linkHover": "#ffffff"
+    },
+    "contact": {
+      "inputBg": "rgba(255, 255, 255, 0.05)",
+      "inputBorder": "rgba(255, 255, 255, 0.1)",
+      "inputText": "#ffffff",
+      "placeholder": "#6b7280",
+      "focusBorder": "rgba(59, 130, 246, 0.5)",
+      "focusRing": "rgba(59, 130, 246, 0.4)",
+      "icon": "#6b7280",
+      "buttonBg": "#3b82f6",
+      "buttonText": "#ffffff",
+      "success": "#22c55e",
+      "error": "#f87171"
+    },
+    "footer": {
+      "bg": "rgba(10, 10, 10, 0.92)",
+      "border": "rgba(255, 255, 255, 0.1)",
+      "brand": "#ffffff",
+      "brandMiddle": "#3b82f6",
+      "brandSuffix": "#22c55e",
+      "muted": "#6b7280",
+      "link": "#9ca3af",
+      "linkHover": "#ffffff",
+      "socialBorder": "rgba(255, 255, 255, 0.1)",
+      "socialText": "#d1d5db",
+      "socialHover": "#ffffff",
+      "socialHoverBorder": "rgba(59, 130, 246, 0.4)",
+      "socialHoverBg": "rgba(59, 130, 246, 0.1)"
+    },
+    "loading": {
+      "bg": "#000000",
+      "text": "#f3f4f6",
+      "accent": "#3b82f6",
+      "accent2": "#22c55e",
+      "bar": "#3b82f6",
+      "track": "#1f2937"
+    },
+    "widget": {
+      "accent": "#22d3ee",
+      "progressFrom": "#2563eb",
+      "progressTo": "#22d3ee",
+      "topBg": "rgba(10, 10, 10, 0.92)",
+      "label": "#f3f4f6",
+      "dotIdle": "rgba(255, 255, 255, 0.35)"
+    }
+  },
+  "services": {
+    "title": "Servicios digitales",
+    "labels": {
+      "ideal": "Ideal",
+      "info": "Información",
+      "infoEmpty": "Sin información."
+    },
+    "titleIcon": "Rocket",
+    "intro": {
+      "heading": "¿Cómo ayudamos a crecer tu negocio?",
+      "paragraph": "Nuestros tres servicios están pensados para trabajar por separado o en conjunto, según lo que tu empresa necesite hoy.",
+      "services": [
+        {
+          "id": "consultoria",
+          "title": "Consultoría estratégica",
+          "description": "Te ayudamos a ordenar tu negocio, definir metas claras y corregir lo que hoy te hace perder tiempo o dinero.",
+          "icon": "Target"
+        },
+        {
+          "id": "bi",
+          "title": "Análisis de datos (BI)",
+          "description": "Convertimos tus archivos de Excel y registros dispersos en gráficos claros y automáticos para que sepas exactamente cómo va tu negocio.",
+          "icon": "ChartColumn"
+        },
+        {
+          "id": "web",
+          "title": "Desarrollo web",
+          "description": "Creamos tu página web, tienda en línea o sistema a medida para atraer clientes, proyectar confianza y vender por internet.",
+          "icon": "Globe"
+        }
+      ],
+      "levels": [
+        {
+          "id": "estandar",
+          "title": "Plan Estándar",
+          "description": "Ideal para empezar rápido, resolver una necesidad puntual o probar una idea con baja inversión."
+        },
+        {
+          "id": "profesional",
+          "title": "Plan Profesional",
+          "description": "Para negocios en crecimiento que buscan orden, una imagen sólida y medir resultados con claridad."
+        },
+        {
+          "id": "premium",
+          "title": "Plan Premium",
+          "description": "Soluciones completas a medida: automatizar procesos, conectar sistemas y acompañamiento cercano."
+        }
+      ]
+    },
+    "sections": [
+      {
+        "id": "consultoria",
+        "title": "Consultoría estratégica",
+        "icon": "Target",
+        "description": "Te damos claridad sobre qué hacer, en qué orden y cómo medir si tu negocio realmente está avanzando.",
+        "tableTitle": "Comparativa de planes de consultoría",
+        "plans": [
+          {
+            "id": "c-estandar",
+            "name": "Estándar — Diagnóstico",
+            "price": "$500",
+            "priceNote": "pago único",
+            "ideal": "Negocios con un problema puntual que necesitan una revisión experta y un plan claro para actuar ya.",
+            "features": [
+              {
+                "label": "Reuniones",
+                "value": "2 sesiones de trabajo"
+              },
+              {
+                "label": "Qué recibes",
+                "value": "Revisión completa + documento con pasos a seguir en 90 días y metas clave."
+              },
+              {
+                "label": "Soporte",
+                "value": "7 días de soporte por correo tras la entrega."
+              },
+              {
+                "label": "Modalidad",
+                "value": "Pago único · entrega en 2 semanas."
+              }
+            ]
+          },
+          {
+            "id": "c-profesional",
+            "name": "Profesional — Operativo",
+            "price": "$1,200",
+            "priceNote": "+ $12/mes tablero · IA opcional +$5/mes",
+            "ideal": "Empresas en crecimiento que quieren mejorar sus resultados mes a mes con guía constante.",
+            "features": [
+              {
+                "label": "Reuniones",
+                "value": "4 al mes (1 semanal de seguimiento)"
+              },
+              {
+                "label": "Qué recibes",
+                "value": "Tablero OKR/KPI, mejora de 1–2 procesos/mes y resumen escrito por reunión."
+              },
+              {
+                "label": "Soporte",
+                "value": "WhatsApp/correo en horario laboral (≤24 h hábiles)."
+              },
+              {
+                "label": "Modalidad",
+                "value": "Implementación + uso mensual · seguimiento ≥3 meses."
+              }
+            ]
+          },
+          {
+            "id": "c-premium",
+            "name": "Premium — Transformación",
+            "price": "$4,500 – $9,500",
+            "priceNote": "+ $12/mes tablero",
+            "ideal": "Empresas que buscan reorganizar áreas, mejorar procesos internos o abrir nuevas líneas de negocio.",
+            "features": [
+              {
+                "label": "Reuniones",
+                "value": "Semanales con gerencia + talleres con el equipo."
+              },
+              {
+                "label": "Qué recibes",
+                "value": "Diagnóstico integral, rediseño de procesos, manuales y capacitación."
+              },
+              {
+                "label": "Soporte",
+                "value": "Atención prioritaria y acompañamiento en decisiones."
+              },
+              {
+                "label": "Modalidad",
+                "value": "Proyecto de 2–4 meses o acompañamiento continuo."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bi",
+        "title": "Análisis de datos e inteligencia de negocios",
+        "icon": "ChartColumn",
+        "description": "Ordenamos la información de tu empresa para que dejes de perder horas armando reportes manuales y veas ventas, gastos y operaciones en pantallas claras.",
+        "tableTitle": "Comparativa de planes (BI)",
+        "plans": [
+          {
+            "id": "b-estandar",
+            "name": "Estándar",
+            "price": "$550 – $950",
+            "priceNote": "pago único",
+            "ideal": "Negocios con información en Excel que les cuesta entender qué está pasando.",
+            "features": [
+              {
+                "label": "Fuentes",
+                "value": "1 fuente (Excel, Sheets o reporte)."
+              },
+              {
+                "label": "Qué recibes",
+                "value": "Base limpia + reporte visual con hasta 8 indicadores y recomendaciones."
+              },
+              {
+                "label": "Capacitación",
+                "value": "1 reunión para explicar hallazgos y decisiones."
+              },
+              {
+                "label": "Plazo",
+                "value": "1 a 2 semanas · pago único."
+              }
+            ]
+          },
+          {
+            "id": "b-profesional",
+            "name": "Profesional",
+            "price": "$1,500 – $2,800",
+            "priceNote": "pago único · mantenimiento opcional",
+            "ideal": "Empresas que quieren ver ventas, finanzas u operaciones en un tablero visual.",
+            "features": [
+              {
+                "label": "Fuentes",
+                "value": "Hasta 3 fuentes conectadas (ventas, contabilidad, marketing)."
+              },
+              {
+                "label": "Qué recibes",
+                "value": "1 tablero Power BI / Looker Studio con hasta 4 pantallas y actualización programada."
+              },
+              {
+                "label": "Capacitación",
+                "value": "1 sesión práctica + 15 días de ajustes menores."
+              },
+              {
+                "label": "Plazo",
+                "value": "3 a 4 semanas · pago único."
+              }
+            ]
+          },
+          {
+            "id": "b-premium",
+            "name": "Premium",
+            "price": "$4,200 – $8,500",
+            "priceNote": "+ $100–150/mes soporte",
+            "ideal": "Empresas consolidadas con mucha información en varias áreas que quieren todo conectado.",
+            "features": [
+              {
+                "label": "Fuentes",
+                "value": "Múltiples fuentes sin límite, conectadas a sistemas y BD."
+              },
+              {
+                "label": "Qué recibes",
+                "value": "Hasta 3 tableros por área, alertas, proyecciones y documentación técnica."
+              },
+              {
+                "label": "Capacitación",
+                "value": "Por área + 1 reunión mensual con gerencia."
+              },
+              {
+                "label": "Plazo",
+                "value": "4–8 semanas + mensualidad de soporte y mejoras."
+              }
+            ]
+          }
+        ],
+        "etlTitle": "¿Cómo preparamos tus datos? (Proceso ETL)",
+        "etlIntro": "Todos los planes incluyen ETL: reunir tus datos, limpiar errores o duplicados y dejarlos listos para que los reportes sean 100% confiables.",
+        "etlSteps": [
+          {
+            "plan": "Estándar",
+            "text": "Preparación puntual: limpiamos Excel/Sheets y dejamos una base lista para analizar."
+          },
+          {
+            "plan": "Profesional",
+            "text": "Actualización semiautomática: Power Query y conexiones reutilizables en el tablero."
+          },
+          {
+            "plan": "Premium",
+            "text": "Automatización total: procesos automáticos, repositorio central y avisos de error."
+          }
+        ]
+      },
+      {
+        "id": "web",
+        "title": "Desarrollo web",
+        "icon": "Globe",
+        "description": "Creamos sitios rápidos, claros y adaptados a celulares para que tus clientes te encuentren, confíen y te contacten o compren fácilmente.",
+        "tableTitle": "Comparativa de planes web",
+        "plans": [
+          {
+            "id": "w-estandar",
+            "name": "Estándar",
+            "price": "$400 – $600",
+            "priceNote": "pago único",
+            "ideal": "Captar clientes, promocionar un servicio o lanzar una oferta rápida.",
+            "features": [
+              {
+                "label": "Estructura",
+                "value": "1 página (hasta 6 secciones) orientada a contacto."
+              },
+              {
+                "label": "Funciones",
+                "value": "Responsive, formulario, WhatsApp, SSL y redes sociales."
+              },
+              {
+                "label": "Google",
+                "value": "Configuración básica + GA4."
+              },
+              {
+                "label": "Revisiones",
+                "value": "2 rondas · 1 a 2 semanas."
+              }
+            ]
+          },
+          {
+            "id": "w-profesional",
+            "name": "Profesional",
+            "price": "$1,200 – $2,200",
+            "priceNote": "Corporativo · Tienda $1,800 – $3,800",
+            "ideal": "Mostrar tu empresa profesionalmente o vender por internet 24/7.",
+            "features": [
+              {
+                "label": "Estructura",
+                "value": "Corporativo: hasta 6 páginas con blog/portafolio · Tienda: hasta 40 productos."
+              },
+              {
+                "label": "Funciones",
+                "value": "Panel editable, formularios, mapa · o carrito, pagos, envíos e inventario."
+              },
+              {
+                "label": "Google",
+                "value": "SEO inicial + medición de contactos/ventas."
+              },
+              {
+                "label": "Revisiones",
+                "value": "3 rondas · 3 a 5 semanas."
+              }
+            ]
+          }
+        ],
+        "extrasTitle": "Mantenimiento y servicios adicionales",
+        "extras": [
+          {
+            "name": "Mantenimiento Esencial",
+            "price": "desde $65 – $95 / mes",
+            "description": "Copias semanales, actualizaciones de seguridad, SSL, vigilancia 24/7 y soporte ante emergencias."
+          },
+          {
+            "name": "Mantenimiento Premium",
+            "price": "desde $150 – $250 / mes",
+            "description": "Todo lo esencial + copias diarias, hasta 4 h/mes de cambios y reporte mensual de visitas y velocidad."
+          },
+          {
+            "name": "Copywriting",
+            "price": "desde $180 – $400 / proyecto",
+            "description": "Textos claros y persuasivos para tu página."
+          },
+          {
+            "name": "Idioma adicional",
+            "price": "desde $250 – $500 / idioma",
+            "description": "ES/EN con cambio de idioma para visitantes."
+          },
+          {
+            "name": "Correos corporativos",
+            "price": "desde $90 – $150 (configuración)",
+            "description": "Google Workspace o Microsoft 365 (licencias aparte)."
+          },
+          {
+            "name": "Carga de catálogo",
+            "price": "$150 / 25 productos",
+            "description": "Bloques adicionales tras los 40 iniciales."
+          }
+        ]
+      },
+      {
+        "id": "plataformas",
+        "title": "Plataformas web integrales",
+        "icon": "Boxes",
+        "description": "Más que una página: una plataforma para impulsar, administrar y controlar tu operación desde un solo lugar (servicios, construcción, ingeniería, proyectos y clientes).",
+        "tableTitle": "Comparativa de planes de plataforma",
+        "plans": [
+          {
+            "id": "p-estandar",
+            "name": "Estándar",
+            "price": "$79 / mes",
+            "priceNote": "config. inicial $100 – $200",
+            "ideal": "Presencia profesional y solicitudes organizadas sin complicaciones técnicas.",
+            "features": [
+              {
+                "label": "Sitio y panel",
+                "value": "Web corporativa, servicios, portafolio, noticias, formularios y bandeja de solicitudes."
+              },
+              {
+                "label": "Clientes",
+                "value": "Recepción básica de solicitudes y cotizaciones."
+              },
+              {
+                "label": "Infraestructura",
+                "value": "Hosting y mantenimiento incluidos."
+              }
+            ]
+          },
+          {
+            "id": "p-profesional",
+            "name": "Profesional",
+            "price": "$169 / mes",
+            "priceNote": "config. inicial $200 – $400",
+            "ideal": "Negocios activos que quieren control de clientes, cotizaciones y proyectos.",
+            "features": [
+              {
+                "label": "Sitio y panel",
+                "value": "Todo lo Estándar + portal privado de clientes."
+              },
+              {
+                "label": "Clientes",
+                "value": "CRM, cotizaciones, seguimiento comercial y proyectos."
+              },
+              {
+                "label": "Infraestructura",
+                "value": "Reportes comerciales + hosting y mantenimiento."
+              }
+            ]
+          },
+          {
+            "id": "p-empresarial",
+            "name": "Empresarial",
+            "price": "$299 / mes",
+            "priceNote": "config. inicial $400 – $600",
+            "ideal": "Varios equipos: control de avances, documentos, permisos y auditoría.",
+            "features": [
+              {
+                "label": "Sitio y panel",
+                "value": "Todo lo Profesional + roles, permisos e historial."
+              },
+              {
+                "label": "Clientes",
+                "value": "CRM completo, trazabilidad, evidencias fotográficas y gestión documental."
+              },
+              {
+                "label": "Infraestructura",
+                "value": "Reportes avanzados + hosting y mantenimiento."
+              }
+            ]
+          },
+          {
+            "id": "p-adquisicion",
+            "name": "Adquisición completa",
+            "price": "$8,500 – $12,000",
+            "priceNote": "pago único",
+            "ideal": "Ser dueños absolutos de la plataforma, con BD propia y diseño a medida.",
+            "features": [
+              {
+                "label": "Sitio y panel",
+                "value": "100% personalizado, panel admin y portal de clientes."
+              },
+              {
+                "label": "Clientes",
+                "value": "CRM empresarial, cotizaciones, trazabilidad y documental integral."
+              },
+              {
+                "label": "Infraestructura",
+                "value": "BD independiente, despliegue, capacitación, docs y garantía 90 días."
+              }
+            ]
+          }
+        ],
+        "customTitle": "Desarrollo 100% a medida",
+        "custom": {
+          "points": [
+            "Módulos especiales, integraciones con facturación/inventarios, cotizadores, multi-idioma, SEO avanzado y seguridad reforzada.",
+            "Diseño y programación a medida, acceso por usuarios y aprobación por etapas (diseño, desarrollo y pruebas)."
+          ],
+          "time": "Tiempo estimado: 6 a 12 semanas según complejidad.",
+          "price": "Desde $5,000 USD (pago por etapas, según alcance)."
+        }
+      }
+    ],
+    "combos": {
+      "tabTitle": "Paquetes 360°",
+      "tabIcon": "Rocket",
+      "title": "Paquetes integrales (combos 360°)",
+      "description": "Soluciones completas que combinan estrategia, web y datos en un solo plan, con mejor precio que contratarlos por separado.",
+      "items": [
+        {
+          "id": "despegue",
+          "name": "Combo Despegue Digital",
+          "level": "Estándar",
+          "ideal": "Emprendedores y negocios en su primer paso digital.",
+          "includes": "1 sesión de consultoría + Landing Page (Web Estándar) + contador de visitas con reporte al primer mes.",
+          "timeline": "2 a 3 semanas",
+          "price": "$950 – $1,350",
+          "priceNote": "pago único"
+        },
+        {
+          "id": "aceleracion",
+          "name": "Combo Aceleración Comercial",
+          "level": "Profesional",
+          "ideal": "Pymes activas que quieren vender más y medir resultados.",
+          "includes": "Sitio Corporativo o Tienda (Web Profesional) + Tablero BI que cruza visitas y ventas + 1 sesión mensual de consultoría por 3 meses.",
+          "timeline": "5 a 6 semanas + 3 meses",
+          "price": "$3,800 – $5,800",
+          "priceNote": "implementación + 3 meses"
+        },
+        {
+          "id": "transformacion",
+          "name": "Combo Transformación 360°",
+          "level": "Premium",
+          "ideal": "Empresas consolidadas que integran procesos, web y datos.",
+          "includes": "Consultoría Premium + Plataforma a medida + suite de tableros automatizados + Mantenimiento Web Premium.",
+          "timeline": "8 a 12 semanas + acompañamiento mensual",
+          "price": "Desde $11,500",
+          "priceNote": "+ $850 – $1,400 / mes"
+        }
+      ]
+    },
+    "notIncluded": {
+      "title": "¿Qué no está incluido por defecto?",
+      "description": "Para evitar sorpresas, los planes base no incluyen estos costos externos (te asesoramos o los agregamos como servicio adicional):",
+      "items": [
+        "Dominio (.com), hosting —excepto planes mensuales de Plataforma—, servidores en la nube y licencias de terceros (Power BI Pro, Google Workspace, pasarelas o CRM).",
+        "Anuncios en Google/Instagram/Facebook y manejo diario de redes sociales.",
+        "Fotografía, video o logotipo desde cero.",
+        "Funciones extra o cambios grandes tras aprobar el plan inicial."
+      ]
+    },
+    "process": {
+      "title": "¿Cómo trabajamos?",
+      "steps": [
+        {
+          "n": 1,
+          "title": "Conocemos tu negocio",
+          "text": "Metas, clientes y qué necesitas resolver."
+        },
+        {
+          "n": 2,
+          "title": "Propuesta clara",
+          "text": "Alcance, fechas, revisiones e inversión exacta por escrito."
+        },
+        {
+          "n": 3,
+          "title": "Desarrollo con avances",
+          "text": "Etapa a etapa, con aprobación antes de seguir."
+        },
+        {
+          "n": 4,
+          "title": "Entrega y capacitación",
+          "text": "Publicamos o entregamos tableros y enseñamos a tu equipo."
+        },
+        {
+          "n": 5,
+          "title": "Acompañamiento opcional",
+          "text": "Revisión de resultados y mantenimiento o seguimiento mensual."
+        }
+      ]
+    },
+    "conditions": {
+      "title": "Condiciones comerciales clave",
+      "general": [
+        "Precios en USD; no incluyen 7% de ITBMS (cuando aplique). Los rangos se ajustan según tamaño, urgencia e integraciones locales.",
+        "Estándar/Profesional: 33% para iniciar + 67% contra entrega. Premium/a medida: 33% + 17% avance + 50% final. Mensualidades: pago por adelantado.",
+        "Anticipo no reembolsable una vez iniciado. Cancelación de mensualidades con 15 días de aviso.",
+        "Los plazos inician con el pago inicial y los materiales/accesos. Pausa tras 30 días de inactividad por el cliente.",
+        "Cambios fuera de alcance se cotizan y aprueban por escrito. Confidencialidad y Ley 81 de 2019 (datos personales).",
+        "Dominios, servidores y licencias a nombre del cliente."
+      ],
+      "byService": [
+        {
+          "service": "Consultoría",
+          "text": "Sesiones mensuales no acumulables; reprogramar con 24 h. Tablero $12/mes e IA +$5/mes mientras la suscripción esté al día."
+        },
+        {
+          "service": "BI",
+          "text": "La precisión depende de la calidad y entrega de fuentes. Cambios de estructura tras el ETL se cotizan aparte. Licencias de terceros por cuenta del cliente."
+        },
+        {
+          "service": "Desarrollo web",
+          "text": "Precio según alcance. Textos/imágenes del cliente. Dominio y servicios de terceros aparte. 2 rondas (Estándar) o 3 (Profesional). Soporte 15 días por defectos de alcance. Derechos al 100% de pago."
+        },
+        {
+          "service": "Plataformas",
+          "text": "Mensual: licencia, hosting y mantenimiento vigentes. Adquisición/a medida: propiedad al 100% de pago + garantía 90 días de defectos en alcance."
+        }
+      ]
+    },
+    "contact": {
+      "title": "Datos de contacto",
+      "titleIcon": "Mail",
+      "email": "mailtocode3@gmail.com",
+      "emailIcon": "Mail",
+      "phone": "+507 6592-1274",
+      "phoneIcon": "WhatsApp",
+      "locationIcon": "MapPin",
+      "validity": "Vigencia de la propuesta: 15 días calendario",
+      "person": "Kendrick Sánchez"
+    }
+  },
+  "brand": {
+    "prefix": "Mail",
+    "middle": "To",
+    "suffix": ".Code",
+    "tag": " </>"
+  },
+  "nav": [
+    {
+      "href": "#about",
+      "label": "Acerca de mí",
+      "hover": "hover:text-white",
+      "color": "rgba(209, 213, 219, 0.88)"
+    },
+    {
+      "href": "#certificates",
+      "label": "Certificados",
+      "hover": "hover:text-emerald-500"
+    },
+    {
+      "href": "#projects",
+      "label": "Proyectos",
+      "hover": "hover:text-blue-500"
+    },
+    {
+      "href": "#services",
+      "label": "Servicios",
+      "color": "#d1d5db",
+      "hoverColor": "#22d3ee"
+    },
+    {
+      "href": "#contact",
+      "label": "Contáctame",
+      "hover": "hover:text-green-500",
+      "button": true,
+      "icon": "Mail"
+    }
+  ],
+  "loading": {
+    "fullText": "<MailTo.Code/>"
+  },
+  "home": {
+    "greeting": "Hola",
+    "greetingSuffix": ",",
+    "name": "soy Kendrick Sánchez",
+    "paragraph": "Desarrollo aplicaciones web y de escritorio rápidas, escalables y centradas en el usuario. Transformo ideas complejas en software limpio y eficiente.",
+    "typing": {
+      "enabled": true,
+      "speed": 70
+    },
+    "ctaPrimary": {
+      "label": "Ver proyectos",
+      "href": "#projects",
+      "icon": "FolderOpen",
+      "endIcon": "ArrowRight"
+    },
+    "ctaSecondary": {
+      "label": "Descargar CV",
+      "href": "/images/cv/HV---KENDRICK-S--NCHEZ.pdf",
+      "icon": "Download"
+    },
+    "inkReveal": {
+      "enabled": true,
+      "layer": "image",
+      "image": "/images/hero/hero_Mv1.mp4",
+      "imageOptions": {},
+      "brushSize": 50,
+      "duration": 500
+    }
+  },
+  "about": {
+    "title": "Acerca de mí",
+    "titleIcon": "User",
+    "paragraph": "Me apasiona construir software que no solo funcione bien por dentro, sino que sea intuitivo por fuera. A lo largo de mi trayectoria me he enfocado en escribir código mantenible, optimizar el rendimiento y cuidar cada detalle de la interfaz. Estas son algunas de las tecnologías y habilidades con las que trabajo día a día:",
+    "skills": [
+      {
+        "id": "frontend",
+        "label": "Frontend",
+        "icon": "Monitor",
+        "items": [
+          {
+            "name": "HTML",
+            "icon": "Html"
+          },
+          {
+            "name": "CSS",
+            "icon": "Css"
+          },
+          {
+            "name": "JavaScript",
+            "icon": "Javascript"
+          },
+          {
+            "name": "TypeScript",
+            "icon": "Typescript"
+          },
+          {
+            "name": "React",
+            "icon": "React"
+          },
+          {
+            "name": "Vue",
+            "icon": "Vue"
+          },
+          {
+            "name": "Next.js",
+            "icon": "Nextjs"
+          },
+          {
+            "name": "Vite",
+            "icon": ""
+          },
+          {
+            "name": "Tailwind CSS",
+            "icon": "Tailwind"
+          },
+          {
+            "name": "Flutter",
+            "icon": "Flutter"
+          }
+        ]
+      },
+      {
+        "id": "backend",
+        "label": "Backend",
+        "icon": "Server",
+        "items": [
+          {
+            "name": "Node.js",
+            "icon": "Nodejs"
+          },
+          {
+            "name": "Python",
+            "icon": "Python"
+          },
+          {
+            "name": "Django",
+            "icon": "Django"
+          },
+          {
+            "name": "EmailJS",
+            "icon": "EmailJS"
+          },
+          {
+            "name": "Cloudflare Pages/Workers",
+            "icon": "Cloudflare"
+          }
+        ]
+      },
+      {
+        "id": "skill-lenguajes",
+        "label": "Lenguajes",
+        "icon": "Braces",
+        "items": [
+          {
+            "name": "Java",
+            "icon": "Java"
+          },
+          {
+            "name": "Kotlin",
+            "icon": "Kotlin"
+          },
+          {
+            "name": "C/C++",
+            "icon": "Cpp"
+          }
+        ]
+      },
+      {
+        "id": "skill-mxn1cjcg",
+        "label": "Bases de datos y nube",
+        "icon": "Database",
+        "items": [
+          {
+            "name": "SQL",
+            "icon": "Sql"
+          },
+          {
+            "name": "MariaDB",
+            "icon": "Sql"
+          },
+          {
+            "name": "MongoDB",
+            "icon": "Mongodb"
+          },
+          {
+            "name": "Drizzle ORM",
+            "icon": "Drizzle"
+          },
+          {
+            "name": "Firebase",
+            "icon": "Firebase"
+          },
+          {
+            "name": "Cloudflare D1/R2",
+            "icon": "Cloudflare"
+          },
+          {
+            "name": "Docker",
+            "icon": "Docker"
+          }
+        ]
+      },
+      {
+        "id": "skill-mxn1c4p5",
+        "label": "Control de versiones y CI/CD",
+        "icon": "GitBranch",
+        "items": [
+          {
+            "name": "Git",
+            "icon": "Git"
+          },
+          {
+            "name": "GitHub Desktop",
+            "icon": "Github"
+          },
+          {
+            "name": "GitKraken",
+            "icon": "Gitkraken"
+          },
+          {
+            "name": "GitHub Actions",
+            "icon": "GithubActions"
+          }
+        ]
+      },
+      {
+        "id": "skill-mxn1aska",
+        "label": "Editores e IDE",
+        "icon": "SquareCode",
+        "items": [
+          {
+            "name": "Visual Studio Code",
+            "icon": "Vscode"
+          },
+          {
+            "name": "Visual Studio",
+            "icon": "VisualStudio"
+          }
+        ]
+      },
+      {
+        "id": "skill-mxn1bgvs",
+        "label": "Herramientas de IA y Automatizaciones",
+        "icon": "Sparkles",
+        "items": [
+          {
+            "name": "Claude Code",
+            "icon": "Claude"
+          },
+          {
+            "name": "Gemini",
+            "icon": "Gemini"
+          },
+          {
+            "name": "Xiaomi MiMo",
+            "icon": "Xiaomi"
+          },
+          {
+            "name": "Power Automate",
+            "icon": "PowerAutomate"
+          },
+          {
+            "name": "n8n",
+            "icon": "N8n"
+          }
+        ]
+      },
+      {
+        "id": "skill-mxn1bl82",
+        "label": "Datos y análisis",
+        "icon": "ChartColumn",
+        "items": [
+          {
+            "name": "Power BI",
+            "icon": "PowerBi"
+          },
+          {
+            "name": "SharePoint Online",
+            "icon": "SharePoint"
+          },
+          {
+            "name": "Pandas",
+            "icon": "Pandas"
+          },
+          {
+            "name": "Plotly",
+            "icon": "Plotly"
+          }
+        ]
+      },
+      {
+        "id": "skill-ml-vision",
+        "label": "Machine Learning y visión",
+        "icon": "Cpu",
+        "items": [
+          {
+            "name": "TensorFlow",
+            "icon": "Tensorflow"
+          },
+          {
+            "name": "OpenCV",
+            "icon": "Opencv"
+          },
+          {
+            "name": "Google Colab",
+            "icon": "GoogleColab"
+          }
+        ]
+      }
+    ],
+    "education": {
+      "title": "Educación",
+      "icon": "GraduationCap",
+      "items": [
+        {
+          "id": "edu-1797240046464",
+          "strong": "LICENCIATURA EN INGIENERÍA DE SISTEMAS Y COMPUTACIÓN",
+          "detail": "2026 Universidad Tecnológica de Panamá"
+        },
+        {
+          "strong": "BACHILLER INDUSTRIAL EN ELECTRÓNICA",
+          "detail": "2018 Instituto Profesional y Técnico de David"
+        }
+      ]
+    },
+    "experience": {
+      "title": "Experiencia",
+      "icon": "Briefcase",
+      "items": [
+        {
+          "id": "exp-1797240354257",
+          "heading": "Práctica Profesional",
+          "description": "Practicante de TI en INSLAB, Inspections and Laboratory Services Panamá"
+        },
+        {
+          "id": "exp-1",
+          "heading": "Práctica Profesional",
+          "description": "Instalación de equipos de seguridad en Genetic Computer."
+        }
+      ],
+      "heading": "Experiencia laboral",
+      "description": "Detalle de puestos pendiente de completar."
+    },
+    "images": [
+      {
+        "src": "/images/projects/Services_Mv2.mp4",
+        "alt": "Services_Mv2"
+      }
+    ]
+  },
+  "projects": {
+    "title": "Proyectos realizados",
+    "titleIcon": "FolderOpen",
+    "items": [
+      {
+        "id": "milord-constructions",
+        "title": "MILORD E & F & G CONSTRUCTIONS",
+        "description": "Sitio web y CMS de MILORD E & F & G CONSTRUCTIONS, cuenta con un sitio público, un portal para los clientes, donde se le puede dar seguimientos a los proyectos en curso, y un panel administrativo en un solo proyecto Next.js, desplegado en Cloudflare Workers con OpenNext. Datos en D1 y archivos en R2; panel React con roles, bloqueos colaborativos y auditoría; login protegido con Turnstile; contenidos multi-idioma (ES/EN) y CI/CD con GitHub Actions y Wrangler.",
+        "techs": [
+          {
+            "name": "Next.js",
+            "icon": "Nextjs"
+          },
+          {
+            "name": "React",
+            "icon": "React"
+          },
+          {
+            "name": "TypeScript",
+            "icon": "Typescript"
+          },
+          {
+            "name": "Tailwind CSS",
+            "icon": "Tailwind"
+          },
+          {
+            "name": "Cloudflare Workers D1/R2",
+            "icon": "Cloudflare"
+          },
+          {
+            "name": "Drizzle ORM",
+            "icon": "Drizzle"
+          },
+          {
+            "name": "GitHub Actions",
+            "icon": "GithubActions"
+          }
+        ],
+        "images": [
+          {
+            "src": "/images/projects/milord-constructions/Multimedia_v3.mp4",
+            "alt": "Multimedia_v3"
+          },
+          {
+            "src": "/images/projects/milord-constructions/imagen.png",
+            "alt": "imagen"
+          },
+          {
+            "src": "/images/projects/milord-constructions/imagen-2.png",
+            "alt": "imagen-2"
+          },
+          {
+            "src": "/images/projects/milord-constructions/imagen-3.png",
+            "alt": "imagen-3"
+          }
+        ],
+        "href": "https://milordefgcontructions.com/",
+        "repo": true,
+        "showGithub": false,
+        "details": [
+          "Sitio público, portal de clientes con seguimiento de proyectos en curso y panel administrativo en un solo proyecto Next.js.",
+          "Despliegue en Cloudflare Workers con OpenNext; datos en D1 y archivos en R2.",
+          "Panel React con roles, bloqueos colaborativos y auditoría de actividad.",
+          "Login protegido con Cloudflare Turnstile; contenidos multi-idioma (ES/EN).",
+          "CI/CD con GitHub Actions y Wrangler.",
+          "El sitio en producción incluye servicios (BIM, agrimensura, supervisión), portafolio de obras, cotización y sección de noticias."
+        ]
+      },
+      {
+        "id": "dfacescan-3",
+        "title": "INSLAB PANAMÁ",
+        "description": "Landing page corporativa de INSLAB Group, empresa de inspección y servicios de laboratorio en Panamá. Desarrollada con React, Vite y TailwindCSS: navegación responsive y secciones de servicios, certificaciones, sedes, noticias y equipo. El formulario de cotización envía correos mediante EmailJS a través de un proxy en Cloudflare Pages Functions. Incluye contenidos multi-idioma (ES/EN), modo claro/oscuro y despliegue continuo en Cloudflare Pages con Wrangler.",
+        "techs": [
+          {
+            "name": "React",
+            "icon": "React"
+          },
+          {
+            "name": "Vite",
+            "icon": "Vue"
+          },
+          {
+            "name": "Tailwind CSS",
+            "icon": "Tailwind"
+          },
+          {
+            "name": "Cloudflare Pages",
+            "icon": "Cloudflare"
+          },
+          {
+            "name": "EmailJS",
+            "icon": "EmailJS"
+          },
+          {
+            "name": "Node.js",
+            "icon": "Nodejs"
+          },
+          {
+            "name": "JavaScript",
+            "icon": "Javascript"
+          }
+        ],
+        "images": [
+          {
+            "src": "/images/projectsdfacescan-3/Multimedia_v2.mp4",
+            "alt": "Multimedia_v2"
+          }
+        ],
+        "href": "https://inslabgroup.com/",
+        "repo": true,
+        "showGithub": false,
+        "details": [
+          "Landing corporativa para INSLAB Group (inspección y laboratorio en Panamá).",
+          "Secciones: servicios, certificaciones, sedes, noticias y equipo.",
+          "Formulario de cotización vía EmailJS con proxy en Cloudflare Pages Functions.",
+          "Contenidos multi-idioma (ES/EN), modo claro/oscuro y navegación responsive.",
+          "Despliegue continuo en Cloudflare Pages con Wrangler."
+        ]
+      },
+      {
+        "id": "dfacescan-2",
+        "title": "DASHBOARD DE CONTROL DE OPERACIONES",
+        "description": "Desarrollo de un dashboard en Power BI conectado a SharePoint Online, para centralizar y visualizar indicadores clave de las inspecciones de INSLAB PANAMÁ. El objetivo de este proyecto fue llevar las consultas de información en tiempo real, análisis de tendencias, identificación de cuellos de botella, seguimiento de procesos y apoyo a auditorías y certificaciones de calidad.",
+        "techs": [
+          {
+            "name": "Power BI",
+            "icon": "PowerBi"
+          },
+          {
+            "name": "Sharepoint Online",
+            "icon": "SharePoint"
+          }
+        ],
+        "images": [
+          {
+            "src": "/images/projectsdfacescan-2/imagen-5.png",
+            "alt": "imagen-5"
+          },
+          {
+            "src": "/images/projectsdfacescan-2/imagen.png",
+            "alt": "imagen"
+          },
+          {
+            "src": "/images/projectsdfacescan-2/imagen-2.png",
+            "alt": "imagen-2"
+          },
+          {
+            "src": "/images/projectsdfacescan-2/imagen-3.png",
+            "alt": "imagen-3"
+          },
+          {
+            "src": "/images/projectsdfacescan-2/imagen-4.png",
+            "alt": "imagen-4"
+          }
+        ],
+        "href": "",
+        "repo": false,
+        "showGithub": false,
+        "details": [
+          "Dashboard en Power BI conectado a SharePoint Online.",
+          "Centraliza KPIs de las inspecciones de INSLAB Panamá.",
+          "Consultas casi en tiempo real, análisis de tendencias y cuellos de botella.",
+          "Seguimiento de procesos y apoyo a auditorías y certificaciones de calidad."
+        ]
+      },
+      {
+        "id": "p-1797301771580",
+        "title": "MeatMetrics",
+        "description": "Plataforma web en Django para analizar los datos de sacrificio de ganado vacuno y porcino en Panamá (2016–2024). Incluye dashboard con gráficas Plotly, vistas de análisis, carga y filtrado de datos CSV, login de usuarios y administración de registros. El backend se apoya en pandas y matplotlib, con base MariaDB en Docker y estilos en Tailwind CSS.",
+        "techs": [
+          {
+            "name": "Django",
+            "icon": "Django"
+          },
+          {
+            "name": "Python",
+            "icon": "Python"
+          },
+          {
+            "name": "Tailwind CSS",
+            "icon": "Tailwind"
+          },
+          {
+            "name": "Plotly",
+            "icon": ""
+          },
+          {
+            "name": "Pandas",
+            "icon": ""
+          },
+          {
+            "name": "MariaDB",
+            "icon": "Sql"
+          },
+          {
+            "name": "Docker",
+            "icon": ""
+          }
+        ],
+        "images": [
+          {
+            "src": "/images/projects/p-1797301771580/imagen.png",
+            "alt": "imagen"
+          },
+          {
+            "src": "/images/projects/p-1797301771580/imagen-7.png",
+            "alt": "imagen-7"
+          },
+          {
+            "src": "/images/projects/p-1797301771580/imagen-2.png",
+            "alt": "imagen-2"
+          },
+          {
+            "src": "/images/projects/p-1797301771580/imagen-3.png",
+            "alt": "imagen-3"
+          },
+          {
+            "src": "/images/projects/p-1797301771580/imagen-4.png",
+            "alt": "imagen-4"
+          },
+          {
+            "src": "/images/projects/p-1797301771580/imagen-5.png",
+            "alt": "imagen-5"
+          },
+          {
+            "src": "/images/projects/p-1797301771580/imagen-6.png",
+            "alt": "imagen-6"
+          },
+          {
+            "src": "/images/projects/p-1797301771580/imagen-8.png",
+            "alt": "imagen-8"
+          },
+          {
+            "src": "/images/projects/p-1797301771580/imagen-9.png",
+            "alt": "imagen-9"
+          }
+        ],
+        "href": "",
+        "repo": false,
+        "github": "https://github.com/YERCKEN/MeatMetrics",
+        "showGithub": true,
+        "details": [
+          "Proyecto final de HPA IV y Tópicos I: análisis de sacrificio de ganado vacuno y porcino en Panamá (2016–2024).",
+          "Vistas: home, dashboard, login, análisis, datos, carga de CSV, administrar y perfil.",
+          "Backend Django con pandas y matplotlib; front Tailwind; base MariaDB en Docker.",
+          "Dashboards Plotly, filtrado de datos y gestión de usuarios/registros."
+        ]
+      },
+      {
+        "id": "dfacescan-1",
+        "title": "Skin Dease",
+        "description": "El propósito de este prototipo de aplicación fue la creación de  un sistema basado en el conocimiento de un modelo entrenado, reconocer de manera eficaz los síntomas de la dermatitis atópica al tomar una foto al área a evaluar. El objetivo de esta aplicación es ayudar a tanto doctores como a pacientes en el reconocimiento de la afección, ofreciendo una posible recomendación. Se hicieron las pruebas necesarias con imágenes, con un porcentaje de confianza aceptable entre los rangos evaluados. Pese a que los resultados son moderadamente certeros, esto motiva a seguir mejorando el prototipo para crear mejores versiones con detecciones más eficientes y precisas.",
+        "techs": [
+          {
+            "name": "Python",
+            "icon": "Python"
+          },
+          {
+            "name": "Google Colab",
+            "icon": ""
+          },
+          {
+            "name": "Flutter",
+            "icon": ""
+          },
+          {
+            "name": "Firebase",
+            "icon": "Firebase"
+          }
+        ],
+        "images": [
+          {
+            "src": "/images/projects/dfacescan-1/imagen.png",
+            "alt": "imagen",
+            "frame": {
+              "fit": "cover",
+              "x": 0,
+              "y": 7.3,
+              "zoom": 1
+            }
+          },
+          {
+            "src": "/images/projects/dfacescan-1/imagen-2.png",
+            "alt": "imagen-2"
+          },
+          {
+            "src": "/images/projectsdfacescan-1/imagen-9.png",
+            "alt": "imagen-9"
+          },
+          {
+            "src": "/images/projectsdfacescan-1/imagen-10.png",
+            "alt": "imagen-10"
+          },
+          {
+            "src": "/images/projectsdfacescan-1/imagen-11.png",
+            "alt": "imagen-11"
+          }
+        ],
+        "href": "",
+        "repo": false,
+        "showGithub": true,
+        "github": "https://github.com/cesarMarquinez0220/willy/tree/main",
+        "details": [
+          "Prototipo para reconocer síntomas de dermatitis atópica a partir de una foto del área a evaluar.",
+          "Orientado a apoyar a doctores y pacientes en el reconocimiento de la afección.",
+          "Pipeline de modelo entrenado con pruebas de confianza en rangos evaluados.",
+          "Stack: Python (Colab) + app Flutter y backend Firebase."
+        ]
+      },
+      {
+        "id": "dfacescan-4",
+        "title": "Dfacescan",
+        "description": "dfacescan es un sistema de inteligencia artificial para tomar asistencia de forma autónoma: a partir de una foto o un frame de video del salón de clases, detecta todas las caras presentes, reconoce a qué estudiante pertenece cada una y marca como desconocido a quien no está registrado. El repositorio documenta también la investigación que llevó a esa solución: se probaron varios detectores de rostros y varios enfoques de reconocimiento antes de elegir el que se implementó.",
+        "techs": [
+          {
+            "name": "Python",
+            "icon": "Python"
+          },
+          {
+            "name": "TensorFlow",
+            "icon": "Tensorflow"
+          },
+          {
+            "name": "OpenCV",
+            "icon": "Opencv"
+          }
+        ],
+        "images": [
+          {
+            "src": "/images/projects/dfacescan-4/imagen.png",
+            "alt": "imagen"
+          },
+          {
+            "src": "/images/projects/dfacescan-4/imagen-4.png",
+            "alt": "imagen-4"
+          },
+          {
+            "src": "/images/projects/dfacescan-4/imagen-5.png",
+            "alt": "imagen-5"
+          }
+        ],
+        "href": "",
+        "repo": false,
+        "github": "https://github.com/kendrick25/dfacescan",
+        "showGithub": true,
+        "details": [
+          "Asistencia autónoma: detecta caras en foto/frame, reconoce estudiantes y marca desconocidos.",
+          "Pipeline: RetinaFace (detección) → FaceNet512 (embedding) → RandomForest (clasificación, umbral 0,75).",
+          "El repo documenta la investigación: comparación de detectores (RetinaFace, DSFD, YOLOv8, Haar) y enfoques de reconocimiento.",
+          "Estructura: create_data → training → inference; Python 3.10 + TensorFlow."
+        ]
+      }
+    ]
+  },
+  "certificates": {
+    "title": "Certificados",
+    "titleIcon": "Award",
+    "description": "Añade aquí tus certificados con imagen y, si aplica, enlace al documento. Sustituye las tarjetas de ejemplo por las tuyas.",
+    "items": [
+      {
+        "id": "cert-placeholder-1",
+        "title": "AWS ACADEMY CLOUD FOUNDATIONS",
+        "issuer": "AWS - ACADEMY GRADUATE",
+        "date": "2026-07-13",
+        "techs": [
+          {
+            "name": "AWS",
+            "icon": "Aws"
+          }
+        ],
+        "images": [
+          {
+            "src": "/images/certificates/AWS_Academy_Graduate___AWS_Academy_Cloud_Foundat.png",
+            "alt": "AWS_Academy_Graduate_AWS_Academy_Cloud_Foundat"
+          }
+        ],
+        "href": "https://www.credly.com/go/4kjmqBre",
+        "icon": "Award"
+      },
+      {
+        "id": "cert-placeholder-2",
+        "title": "DATA ANALYTICS  ESSENTIALS",
+        "issuer": "CISCO - Networking Academy",
+        "date": "2024-09-21",
+        "techs": [
+          {
+            "name": "CISCO",
+            "icon": "Cisco"
+          }
+        ],
+        "images": [
+          {
+            "src": "/images/certificates/Data_Analytics_Essentials_Badge20240921-7-zpybtc.png",
+            "alt": "Data_Analytics_Essentials_Badge20240921-7-zpybtc"
+          }
+        ],
+        "href": "https://www.credly.com/badges/1c62f4cc-9da5-40e5-a670-bb3af69a389b/print",
+        "icon": "Award"
+      },
+      {
+        "id": "c-1796101028632",
+        "title": "INTRODUCTION TO DATA SCIENCE",
+        "issuer": "CISCO - Networking Academy",
+        "date": "2024-09-01",
+        "techs": [
+          {
+            "name": "CISCO",
+            "icon": "Cisco"
+          }
+        ],
+        "images": [
+          {
+            "src": "/images/certificates/Introduction_to_Data_Science_Badge20240901-7-b6w.png",
+            "alt": "Introduction_to_Data_Science_Badge20240901-7-b6w"
+          }
+        ],
+        "href": "https://www.credly.com/go/5VgbBk0y",
+        "icon": "Award"
+      },
+      {
+        "id": "c-1796101030905",
+        "title": "NDG LINUX ESSENTIALS",
+        "issuer": "CISCO - Networking Academy",
+        "date": "2024-05-22",
+        "techs": [
+          {
+            "name": "CISCO",
+            "icon": "Cisco"
+          }
+        ],
+        "images": [
+          {
+            "src": "/images/certificates/KendrickS--nchez-NDG-Linux-Essent-certificate.png",
+            "alt": "KendrickS--nchez-NDG-Linux-Essent-certificate"
+          }
+        ],
+        "href": "",
+        "icon": "Award"
+      },
+      {
+        "id": "c-1796101032324",
+        "title": "NDG LINUX UNHATCHED",
+        "issuer": "CISCO - Networking Academy",
+        "date": "2024-04-06",
+        "techs": [
+          {
+            "name": "CISCO",
+            "icon": "Cisco"
+          }
+        ],
+        "images": [
+          {
+            "src": "/images/certificates/KendrickS--nchez-NDG-Linux-Unhatc-certificate.png",
+            "alt": "KendrickS--nchez-NDG-Linux-Unhatc-certificate"
+          }
+        ],
+        "href": "",
+        "icon": "Award"
+      },
+      {
+        "id": "c-1797244472864",
+        "title": "PLATAFORMA EON-XR",
+        "issuer": "EON REALITY",
+        "date": "2022-04-22",
+        "techs": [
+          {
+            "name": "EON REALITY",
+            "icon": "Glasses"
+          }
+        ],
+        "images": [
+          {
+            "src": "/images/certificates/Kendrick-S--nchez-Modelado-3D-Eon.png",
+            "alt": "Kendrick-S--nchez-Modelado-3D-Eon"
+          }
+        ],
+        "href": "",
+        "icon": "Award"
+      },
+      {
+        "id": "c-1797244474543",
+        "title": "MOOC TÉCNICO CERTIFICATE - FISICA EXPERIMENTAL ES",
+        "issuer": "TÉCNICO LISBOA",
+        "date": "2020-06-10",
+        "techs": [],
+        "images": [
+          {
+            "src": "/images/certificates/MOOCs-feX-Certificate-_-MOOC-T--cnico.png",
+            "alt": "MOOCs-feX-Certificate-_-MOOC-T--cnico"
+          }
+        ],
+        "href": "",
+        "icon": "Award"
+      }
+    ]
+  },
+  "contact": {
+    "title": "Contáctame",
+    "titleIcon": "Mail",
+    "fields": {
+      "nameIcon": "User",
+      "emailIcon": "Mail",
+      "messageIcon": "MessageSquare",
+      "namePlaceholder": "Nombre…",
+      "emailPlaceholder": "ejemplo@gmail.com",
+      "phoneIcon": "Phone",
+      "phonePlaceholder": "Teléfono (opcional)",
+      "subjectIcon": "Briefcase",
+      "subjectLabel": "Servicio de interés",
+      "planIcon": "Layers",
+      "planLabel": "Plan",
+      "planNone": "Aún no lo sé (recomiéndame uno)",
+      "acceptAllLabel": "Acepto todo",
+      "acceptTermsPrefix": "He leído y acepto los",
+      "acceptPrivacyPrefix": "He leído y acepto la",
+      "consentError": "Para enviar el mensaje debes aceptar los Términos y Condiciones y la Política de Privacidad.",
+      "messagePlaceholder": "Mensaje…",
+      "submitLabel": "Enviar mensaje",
+      "submitIcon": "Send"
+    },
+    "successMessage": "Mensaje enviado.",
+    "errorMessage": "No se pudo enviar el mensaje. Inténtalo de nuevo.",
+    "sendingLabel": "Enviando…"
+  },
+  "footer": {
+    "copyrightName": "Kendrick Alejandro Sánchez Beitia",
+    "linksLabel": "Enlaces del pie",
+    "socials": [
+      {
+        "href": "https://github.com/kendrick25",
+        "label": "GitHub",
+        "icon": "Github"
+      },
+      {
+        "href": "mailto:mailtocode3@gmail.com",
+        "label": "Correo",
+        "icon": "Mail"
+      },
+      {
+        "id": "social-1797320650909",
+        "href": "https://wa.me/50765921274",
+        "label": "WhatsApp",
+        "icon": "WhatsApp"
+      },
+      {
+        "href": "https://www.linkedin.com/in/kendrick-alejandro-s%C3%A1nchez-beitia-a7627615a/",
+        "label": "LinkedIn",
+        "icon": "Linkedin"
+      }
+    ]
+  },
+  "legal": {
+    "termsLabel": "Términos y Condiciones",
+    "privacyLabel": "Política de Privacidad",
+    "closeLabel": "Cerrar",
+    "terms": {
+      "title": "Términos y Condiciones",
+      "sections": [
+        {
+          "heading": "1. Objeto",
+          "paragraphs": [
+            "Estos términos regulan el uso del sitio web MailTo.Code (el «Sitio»), operado por Kendrick Alejandro Sánchez Beitia. El Sitio es un portafolio profesional y un escaparate de servicios digitales; al navegarlo o enviar una consulta aceptas estas condiciones."
+          ]
+        },
+        {
+          "heading": "2. Servicios digitales",
+          "paragraphs": [
+            "El Sitio ofrece información sobre servicios de consultoría estratégica, análisis de datos (BI), desarrollo web, plataformas web integrales y paquetes 360°. Los precios, planes y características publicados son informativos y pueden cambiar sin previo aviso; no constituyen una oferta vinculante hasta que se acuerden por escrito (correo u otro medio de contacto del Sitio).",
+            "La contratación, alcance, plazos y formas de pago de cada servicio se definen en una cotización o acuerdo específico entre las partes."
+          ]
+        },
+        {
+          "heading": "3. Uso del Sitio",
+          "paragraphs": [
+            "Te comprometes a utilizar el Sitio de forma lícita y respetuosa. No está permitido: intentar acceder a áreas restringidas, interferir con su funcionamiento, introducir malware, suplantar identidades en formularios ni usar el contenido con fines ilícitos o que infrinjan derechos de terceros."
+          ]
+        },
+        {
+          "heading": "4. Propiedad intelectual",
+          "paragraphs": [
+            "Los proyectos, certificados, textos, diseños, código de demostración, logotipo MailTo.Code y demás contenidos del Sitio pertenecen a Kendrick Alejandro Sánchez Beitia o se usan con autorización de sus titulares.",
+            "Los certificados emitidos por terceros (instituciones, plataformas de formación) se muestran como constancia de formación; sus marcas, logotipos y textos originales pertenecen a sus respectivos emisores.",
+            "No se permite copiar, reproducir, distribuir, modificar o explotar comercialmente el contenido del Sitio sin autorización previa y por escrito, salvo el derecho personal e intransferible a consultarlo para fines informativos."
+          ]
+        },
+        {
+          "heading": "5. Enlaces a sitios de terceros",
+          "paragraphs": [
+            "El Sitio puede incluir enlaces a repositorios, redes profesionales u otros sitios externos. Esos enlaces se ofrecen por conveniencia; no controlamos su contenido ni sus políticas y no nos hacemos responsables de ellos."
+          ]
+        },
+        {
+          "heading": "6. Limitación de responsabilidad",
+          "paragraphs": [
+            "El contenido del Sitio se ofrece «tal cual», sin garantías de exactitud permanente ni de idoneidad para un fin concreto. En la máxima medida permitida por la ley, Kendrick Alejandro Sánchez Beitia no será responsable por daños indirectos, lucro cesante o pérdida de datos derivados del uso (o imposibilidad de uso) del Sitio o de decisiones tomadas únicamente a partir de su información."
+          ]
+        },
+        {
+          "heading": "7. Modificaciones",
+          "paragraphs": [
+            "Podemos actualizar estos términos en cualquier momento. La versión vigente será siempre la publicada en el Sitio. Si no estás de acuerdo con algún cambio, deja de usar el Sitio."
+          ]
+        },
+        {
+          "heading": "8. Contacto",
+          "paragraphs": [
+            "Para dudas sobre estos términos usa la sección Contáctame del Sitio o escribe a los canales de contacto indicados en el pie de página."
+          ]
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Política de Privacidad",
+      "sections": [
+        {
+          "heading": "1. Responsable del tratamiento",
+          "paragraphs": [
+            "Kendrick Alejandro Sánchez Beitia es responsable de los datos personales que se recaban a través de este Sitio (portafolio MailTo.Code)."
+          ]
+        },
+        {
+          "heading": "2. Datos que tratamos",
+          "paragraphs": [
+            "Solo solicitamos los datos necesarios para responderte cuando usas el formulario de contacto o escribes por los canales del Sitio, por ejemplo:"
+          ],
+          "list": [
+            "Nombre",
+            "Correo electrónico",
+            "Contenido del mensaje (y datos opcionales que incluyas)."
+          ]
+        },
+        {
+          "heading": "3. Finalidad y base legal",
+          "paragraphs": [
+            "Tratamos tus datos para atender consultas, preparar cotizaciones de servicios digitales y mantener la comunicación profesional contigo. La base es tu consentimiento al contactarnos y, en su caso, la aplicación de medidas precontractuales a petición tuya."
+          ]
+        },
+        {
+          "heading": "4. Conservación",
+          "paragraphs": [
+            "Los datos de contacto se conservan solo mientras sea necesario para gestionar la consulta o la relación profesional, y luego se eliminan o anonimizan, salvo obligación legal de conservarlos."
+          ]
+        },
+        {
+          "heading": "5. Destinatarios",
+          "paragraphs": [
+            "No vendemos ni cedemos tus datos a terceros. Solo se accede a ellos para responder tu solicitud. Si usamos proveedores técnicos (por ejemplo, hosting o correo), ellos tratan los datos por cuenta nuestra con las garantías correspondientes."
+          ]
+        },
+        {
+          "heading": "6. Tus derechos",
+          "paragraphs": [
+            "Puedes ejercer los derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad escribiéndonos por los canales del Sitio, acreditando tu identidad cuando sea necesario."
+          ]
+        },
+        {
+          "heading": "7. Cookies y almacenamiento local",
+          "paragraphs": [
+            "El Sitio no usa cookies de publicidad ni de seguimiento de terceros. Puede emplear almacenamiento local del navegador para recordar preferencias técnicas de la interfaz (por ejemplo, contenido del panel local en desarrollo). Puedes borrarlo desde la configuración de tu navegador."
+          ]
+        },
+        {
+          "heading": "8. Contenido de terceros (certificados y proyectos)",
+          "paragraphs": [
+            "Las imágenes de certificados y proyectos se publican como parte del portafolio profesional. Los certificados pueden incluir el nombre del titular y el logo del emisor; los derechos de emisión y de las marcas citadas pertenecen a sus titulares. No tratamos esos documentos como base de datos de usuarios finales."
+          ]
+        },
+        {
+          "heading": "9. Cambios en esta política",
+          "paragraphs": [
+            "Podemos actualizar esta política para reflejar cambios legales o del Sitio. La versión vigente es la publicada aquí."
+          ]
+        },
+        {
+          "heading": "10. Contacto",
+          "paragraphs": [
+            "Si tienes preguntas sobre privacidad o sobre el uso de tus datos, usa la sección Contáctame del Sitio."
+          ]
+        }
+      ]
+    }
+  }
+}
