@@ -1828,7 +1828,8 @@
     "sentBody": "Gracias por escribirme. Te responderé a",
     "sendAnother": "Enviar otro mensaje",
     "errorMessage": "No se pudo enviar el mensaje. Inténtalo de nuevo.",
-    "sendingLabel": "Enviando…"
+    "sendingLabel": "Enviando…",
+    "captchaSiteKey": "0x4AAAAAAG-rQsilcXl89Ar1"
   },
   "footer": {
     "copyrightName": "Kendrick Alejandro Sánchez Beitia",
@@ -1952,7 +1953,8 @@
         {
           "heading": "5. Destinatarios",
           "paragraphs": [
-            "No vendo ni cedo tus datos a terceros. Solo accedo a ellos para responder tu solicitud. Si uso proveedores técnicos (por ejemplo, hosting o correo), ellos tratan los datos por mi cuenta con las garantías correspondientes."
+            "No vendo ni cedo tus datos a terceros. Solo accedo a ellos para responder tu solicitud. Si uso proveedores técnicos (por ejemplo, hosting o correo), ellos tratan los datos por mi cuenta con las garantías correspondientes.",
+            "El formulario de contacto usa Cloudflare Turnstile para distinguir a las personas de los programas automáticos. Cuando empiezas a rellenarlo, Cloudflare recibe datos técnicos de tu conexión y tu navegador, como la dirección IP, y los trata según su política de privacidad de Turnstile (cloudflare.com/turnstile-privacy-policy)."
           ]
         },
         {

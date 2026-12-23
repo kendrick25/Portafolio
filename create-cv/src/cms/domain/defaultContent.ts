@@ -238,6 +238,7 @@ export const defaultContent: Content = {
     sendAnother: "Enviar otro mensaje",
     errorMessage: "No se pudo enviar el mensaje. Inténtalo de nuevo.",
     sendingLabel: "Enviando…",
+    captchaSiteKey: "",
   },
   footer: {
     copyrightName: "Kendrick Alejandro Sánchez Beitia",

@@ -204,6 +204,20 @@ function GroupFields({ id, content, set }: PanelProps & { id: string }) {
             value={content.contact.sendingLabel}
             onChange={(v) => set(["contact", "sendingLabel"], v)}
           />
+          <div className="space-y-1.5">
+            <Field
+              label="Captcha de Cloudflare (Turnstile): clave del sitio"
+              value={content.contact.captchaSiteKey}
+              onChange={(v) => set(["contact", "captchaSiteKey"], v.trim())}
+              placeholder="0x4AAAA…"
+              spellCheck={false}
+              autoComplete="off"
+            />
+            <p className="text-[11px] text-gray-500">
+              Esta clave es pública. La secreta no va aquí: se guarda en Cloudflare, en el Worker, como
+              TURNSTILE_SECRET_KEY. El captcha se exige cuando están las dos; vacía, el formulario va sin captcha.
+            </p>
+          </div>
         </div>
       );
     default:

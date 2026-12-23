@@ -9,7 +9,13 @@
 #
 # En EmailJS > Account > Security activar "Allow EmailJS API for non-browser applications"
 # (la llamada sale del Worker de Cloudflare, no del navegador).
+#
+# TURNSTILE_SECRET_KEY  dash.cloudflare.com > Turnstile > widget > Secret Key (SECRETO). Opcional: el
+#                       captcha se exige si además está la clave del sitio en el panel (Contacto > Formulario).
+#                       Para probar en local sin widget propio: 1x0000000000000000000000000000000AA con la
+#                       clave del sitio 1x00000000000000000000AA (claves de prueba públicas de Cloudflare).
 EMAILJS_SERVICE_ID=
 EMAILJS_TEMPLATE_ID=
 EMAILJS_PUBLIC_KEY=
 EMAILJS_PRIVATE_KEY=
+TURNSTILE_SECRET_KEY=

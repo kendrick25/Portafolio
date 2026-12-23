@@ -1,6 +1,7 @@
 import {
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ChangeEvent,
   type CSSProperties,
@@ -25,7 +26,8 @@ import { CONTAINER } from "../../../shared/presentation/ui/layout";
 import { LegalModal } from "../../../shared/presentation/ui/LegalModal";
 import { CONTACT_PLAN_EVENT, type ContactPlanDetail } from "../navigate";
 import { Select, type SelectPalette } from "../../../shared/presentation/ui/Select";
-import { INITIAL_FORM, FIXABLE_ERRORS, fieldForError } from "../../domain/contactFormState";
+import { CAPTCHA_CLICK, INITIAL_FORM, FIXABLE_ERRORS, fieldForError } from "../../domain/contactFormState";
+import { CaptchaBox, type CaptchaHandle } from "../molecules/CaptchaBox";
 import { ContactField } from "../molecules/ContactField";
 import { ContactSent } from "../molecules/ContactSent";
 import { ContactAside } from "../organisms/ContactAside";
@@ -46,7 +48,7 @@ type Status =
 type FieldElement = HTMLInputElement | HTMLTextAreaElement;
 
 export const Contact = () => {
-  const { content, theme } = useSiteContent();
+  const { content, theme, colorMode } = useSiteContent();
   const contact = content.contact;
   const t = theme.contact;
   const fields = contact.fields;
@@ -71,6 +73,10 @@ export const Contact = () => {
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const sending = status.kind === "sending";
+  // El captcha se carga al empezar a rellenar el formulario, no a quien solo visita la página
+  const captchaKey = contact.captchaSiteKey?.trim();
+  const [captchaActive, setCaptchaActive] = useState(false);
+  const captchaRef = useRef<CaptchaHandle>(null);
   const errorOf = (field: string | null) =>
     status.kind === "error" && status.field === field ? status.message : undefined;
   /** Enlaza el control con su error para lectores de pantalla */
@@ -138,11 +144,19 @@ export const Contact = () => {
     }
     setStatus({ kind: "sending" });
 
+    // Sin token (bloqueador, red…) se envía igual: el servidor decide si lo exige
+    const captcha = await captchaRef.current?.getToken();
+    if (captcha?.kind === "needsClick") {
+      showError(CAPTCHA_CLICK);
+      return;
+    }
+
     try {
-      await sendContact(formData);
+      await sendContact(formData, captcha?.kind === "token" ? captcha.token : "");
       setStatus({ kind: "sent", email: formData.email.trim() });
       setFormData(INITIAL_FORM);
     } catch (err) {
+      captchaRef.current?.reset();
       const code = err instanceof Error ? err.message : "";
       showError(
         code === "consent_required"
@@ -233,7 +247,13 @@ export const Contact = () => {
                     onReset={() => setStatus({ kind: "idle" })}
                   />
                 ) : (
-                  <form className="space-y-5 p-6 sm:p-8" onSubmit={handleSubmit} noValidate aria-busy={sending}>
+                  <form
+                    className="space-y-5 p-6 sm:p-8"
+                    onSubmit={handleSubmit}
+                    onFocus={() => setCaptchaActive(true)}
+                    noValidate
+                    aria-busy={sending}
+                  >
                     {/* Honeypot anti-bots: invisible y fuera del orden de tabulación */}
                     <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
                       <label htmlFor={CONTACT_HONEYPOT}>No rellenar</label>
@@ -433,21 +453,26 @@ export const Contact = () => {
                       </p>
                     ) : null}
 
-                    <button
-                      type="submit"
-                      disabled={sending}
-                      className="w-full inline-flex items-center justify-center gap-2 px-6 rounded-full font-medium transition-[background-color,transform,opacity] duration-150 [background-color:var(--b)] hover:[background-color:var(--bh)] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed min-h-12"
-                      style={{
-                        "--b": t.buttonBg,
-                        "--bh": mixColors(t.buttonBg, "#000000", 0.15),
-                        color: t.buttonText,
-                      }}
-                    >
-                      {SubmitIcon ? (
-                        <SubmitIcon aria-hidden="true" className="size-5" />
+                    <div>
+                      {captchaKey && captchaActive ? (
+                        <CaptchaBox ref={captchaRef} siteKey={captchaKey} colorMode={colorMode} />
                       ) : null}
-                      {sending ? contact.sendingLabel : fields.submitLabel}
-                    </button>
+                      <button
+                        type="submit"
+                        disabled={sending}
+                        className="w-full inline-flex items-center justify-center gap-2 px-6 rounded-full font-medium transition-[background-color,transform,opacity] duration-150 [background-color:var(--b)] hover:[background-color:var(--bh)] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed min-h-12"
+                        style={{
+                          "--b": t.buttonBg,
+                          "--bh": mixColors(t.buttonBg, "#000000", 0.15),
+                          color: t.buttonText,
+                        }}
+                      >
+                        {SubmitIcon ? (
+                          <SubmitIcon aria-hidden="true" className="size-5" />
+                        ) : null}
+                        {sending ? contact.sendingLabel : fields.submitLabel}
+                      </button>
+                    </div>
                   </form>
                 )}
               </div>

@@ -222,6 +222,8 @@ export interface ContactContent extends SectionHeading {
   sendAnother: string;
   errorMessage: string;
   sendingLabel: string;
+  /** Clave del sitio de Turnstile (pública); vacía = formulario sin captcha */
+  captchaSiteKey: string;
 }
 
 export interface SocialLink {

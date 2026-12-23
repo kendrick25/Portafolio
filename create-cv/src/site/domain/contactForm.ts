@@ -51,6 +51,12 @@ export const CONTACT_LIMITS = Object.freeze({
  */
 export const CONTACT_HONEYPOT = "hp_check";
 
+/** Clave del envío que lleva el token del captcha (Turnstile) */
+export const CONTACT_CAPTCHA = "captcha";
+
+/** Tope de un envío: el mensaje más largo con acentos o emojis, más el token del captcha */
+export const CONTACT_MAX_BYTES = 24 * 1024;
+
 /** Casillas obligatorias: aceptar Términos y Condiciones y Política de Privacidad */
 export const CONTACT_CONSENTS = Object.freeze(["acceptTerms", "acceptPrivacy"] as const);
 

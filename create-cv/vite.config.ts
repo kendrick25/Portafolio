@@ -16,6 +16,7 @@ import {
 } from "./src/cms/infrastructure/seo.ts";
 import { isGenericName } from "./src/cms/domain/libraryFolders.ts";
 import { deployContent } from "./src/cms/domain/deployContent.ts";
+import { CONTACT_MAX_BYTES } from "./src/site/domain/contactForm.ts";
 import { deployBuildPlugin } from "./server/deployBuild.ts";
 import { handleResume } from "./server/resumeApi.ts";
 import {
@@ -419,7 +420,7 @@ function contactDevPlugin(): Plugin {
           return res.end();
         }
         try {
-          const body = await readBody(req, 16 * 1024 + 1);
+          const body = await readBody(req, CONTACT_MAX_BYTES + 1);
           const headers = new Headers();
           for (const [key, value] of Object.entries(req.headers)) {
             if (typeof value === "string") headers.set(key, value);
