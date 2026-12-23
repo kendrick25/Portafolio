@@ -148,6 +148,7 @@ function GroupFields({ id, content, set }: PanelProps & { id: string }) {
               ["acceptTermsPrefix", "Texto antes de «Términos y Condiciones»"],
               ["acceptPrivacyPrefix", "Texto antes de «Política de Privacidad»"],
               ["consentError", "Aviso si falta aceptar"],
+              ["captchaLabel", "Casilla de verificación (captcha)"],
             ] as const
           ).map(([key, label]) => (
             <Field

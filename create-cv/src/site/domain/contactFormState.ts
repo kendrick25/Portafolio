@@ -41,13 +41,18 @@ export const FIXABLE_ERRORS: Record<string, string> = {
   invalid_plan: "Ese plan ya no está disponible: elige otro de la lista.",
   invalid_message: "El mensaje es demasiado largo (máximo 5000 caracteres).",
   payload_too_large: "El mensaje es demasiado largo.",
-  captcha_required:
-    "No se pudo comprobar que no eres un robot. Desactiva el bloqueador de anuncios y recarga la página, o escríbeme al correo.",
-  captcha_failed: "La comprobación de seguridad caducó. Vuelve a enviar el mensaje.",
+  captcha_required: "Falta la verificación. Recarga la página e inténtalo de nuevo.",
+  captcha_failed: "La verificación caducó y el mensaje no se envió. Vuelve a enviarlo en unos segundos.",
 };
 
-/** Cloudflare pide marcar la casilla del captcha, que está justo encima del botón */
-export const CAPTCHA_CLICK = "Marca la casilla de verificación y vuelve a enviar.";
+/** Verificación sin completar: se avisa y no se envía nada */
+export const CAPTCHA_ERRORS = {
+  unchecked: "Marca esta casilla antes de enviar.",
+  needsClick: "Falta un paso: marca la casilla de Cloudflare y vuelve a enviar.",
+  unavailable: "Cloudflare no terminó la verificación y el mensaje no se envió. Vuelve a enviarlo en unos segundos.",
+  blocked:
+    "No se pudo cargar la verificación. Revisa tu conexión o desactiva el bloqueador de anuncios y marca la casilla otra vez.",
+};
 
 /** Campo al que se lleva el foco según el error (con «faltan campos», el primero vacío) */
 export function fieldForError(code: ContactError, data: ContactFormState): string | null {

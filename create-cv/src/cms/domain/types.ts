@@ -208,6 +208,8 @@ export interface ContactFields {
   acceptTermsPrefix: string;
   acceptPrivacyPrefix: string;
   consentError: string;
+  /** Casilla de la verificación (solo con la clave del captcha puesta) */
+  captchaLabel: string;
   messagePlaceholder: string;
   submitLabel: string;
   submitIcon: IconName;

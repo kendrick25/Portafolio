@@ -229,6 +229,7 @@ export const defaultContent: Content = {
       acceptPrivacyPrefix: "He leído y acepto la",
       consentError:
         "Para enviar el mensaje debes aceptar los Términos y Condiciones y la Política de Privacidad.",
+      captchaLabel: "No soy un robot",
       messagePlaceholder: "Mensaje…",
       submitLabel: "Enviar mensaje",
       submitIcon: "Send",

@@ -8,7 +8,6 @@ interface TurnstileOptions {
   sitekey: string;
   theme: "light" | "dark";
   size: "flexible" | "compact";
-  appearance: "interaction-only";
   language: string;
   "response-field": boolean;
   callback: (token: string) => void;
@@ -57,27 +56,37 @@ function loadTurnstile(): Promise<TurnstileApi> {
 }
 
 /**
- * - `token`: comprobado; vale para un solo envío.
- * - `needsClick`: Cloudflare pide marcar la casilla, que ya está a la vista.
- * - `unavailable`: no cargó o no responde; decide el servidor.
+ * - `token`: verificado; vale para un solo envío.
+ * - `needsClick`: Cloudflare pide además marcar su propia casilla.
+ * - `unavailable`: no se pudo verificar o no responde.
  */
 export type CaptchaResult = { kind: "token"; token: string } | { kind: "needsClick" } | { kind: "unavailable" };
 
 export interface Captcha {
   getToken: () => Promise<CaptchaResult>;
-  /** Pide un token nuevo: cada uno sirve para un solo envío */
+  /** Vuelve a verificar: cada token sirve para un solo envío */
   reset: () => void;
   remove: () => void;
 }
 
-/** Empieza la comprobación en `container`; no se ve nada salvo que haga falta marcar la casilla */
+/** Muestra el recuadro de Cloudflare en `container` y empieza la verificación */
 export function createCaptcha(
   container: HTMLElement,
-  { siteKey, theme, onNeedsClick }: { siteKey: string; theme: "light" | "dark"; onNeedsClick: () => void }
+  {
+    siteKey,
+    theme,
+    onVerified,
+    onBlocked,
+  }: {
+    siteKey: string;
+    theme: "light" | "dark";
+    onVerified: () => void;
+    /** El recuadro no llegó a cargarse (bloqueador de anuncios, red…) */
+    onBlocked: () => void;
+  }
 ): Captcha {
   let api: TurnstileApi | null = null;
   let widgetId: string | undefined;
-  let rendering = false;
   let removed = false;
   let result: CaptchaResult | null = null;
   let waiting: ((value: CaptchaResult) => void)[] = [];
@@ -88,20 +97,20 @@ export function createCaptcha(
     waiting = [];
   };
 
-  const render = async () => {
-    if (rendering) return;
-    rendering = true;
-    try {
-      api = await loadTurnstile();
+  loadTurnstile()
+    .then((loaded) => {
       if (removed) return;
+      api = loaded;
       widgetId = api.render(container, {
         sitekey: siteKey,
         theme,
         size: container.clientWidth < FLEXIBLE_MIN_WIDTH ? "compact" : "flexible",
-        appearance: "interaction-only",
         language: "es",
         "response-field": false,
-        callback: (token) => settle({ kind: "token", token }),
+        callback: (token) => {
+          settle({ kind: "token", token });
+          onVerified();
+        },
         // Caduca a los 5 minutos y Turnstile pide otro solo
         "expired-callback": () => {
           result = null;
@@ -112,18 +121,13 @@ export function createCaptcha(
           return true; // ya avisado; Turnstile sigue reintentando por su cuenta
         },
         "unsupported-callback": () => settle({ kind: "unavailable" }),
-        "before-interactive-callback": () => {
-          onNeedsClick();
-          settle({ kind: "needsClick" });
-        },
+        "before-interactive-callback": () => settle({ kind: "needsClick" }),
       });
-    } catch {
+    })
+    .catch(() => {
       settle({ kind: "unavailable" });
-    } finally {
-      rendering = false;
-    }
-  };
-  void render();
+      if (!removed) onBlocked();
+    });
 
   return {
     getToken: () => {
@@ -136,7 +140,6 @@ export function createCaptcha(
     reset: () => {
       result = null;
       if (api && widgetId) api.reset(widgetId);
-      else void render();
     },
     remove: () => {
       removed = true;
