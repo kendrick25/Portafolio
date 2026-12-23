@@ -9,6 +9,7 @@ export function ContactField({
   icon: Icon,
   theme,
   multiline = false,
+  error,
   children,
 }: {
   /** id del control; la etiqueta es `${id}-label` */
@@ -18,6 +19,8 @@ export function ContactField({
   theme: Theme;
   /** Icono arriba en lugar de centrado */
   multiline?: boolean;
+  /** Qué corregir; su id es `${id}-error` */
+  error?: string;
   children: ReactNode;
 }) {
   const iconStyle: CSSProperties = {
@@ -44,6 +47,11 @@ export function ContactField({
         {Icon ? <Icon aria-hidden="true" style={iconStyle} /> : null}
         {children}
       </div>
+      {error ? (
+        <p id={`${id}-error`} role="alert" className="mt-2 text-sm font-medium" style={{ color: theme.contact.error }}>
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }

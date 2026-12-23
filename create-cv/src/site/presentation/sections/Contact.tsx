@@ -25,10 +25,9 @@ import { CONTAINER } from "../../../shared/presentation/ui/layout";
 import { LegalModal } from "../../../shared/presentation/ui/LegalModal";
 import { CONTACT_PLAN_EVENT, type ContactPlanDetail } from "../navigate";
 import { Select, type SelectPalette } from "../../../shared/presentation/ui/Select";
-import { Toast } from "../../../shared/presentation/ui/Toast";
-import { useToast } from "../../../shared/presentation/ui/useToast";
 import { INITIAL_FORM, FIXABLE_ERRORS, fieldForError } from "../../domain/contactFormState";
 import { ContactField } from "../molecules/ContactField";
+import { ContactSent } from "../molecules/ContactSent";
 import { ContactAside } from "../organisms/ContactAside";
 import { RoundCheck } from "../molecules/RoundCheck";
 import { sendContact } from "../../infrastructure/contactApi";
@@ -36,6 +35,13 @@ import { sendContact } from "../../infrastructure/contactApi";
 type TextField = "name" | "email" | "phone" | "message" | typeof CONTACT_HONEYPOT;
 
 type LegalKey = "terms" | "privacy";
+
+/** `field`: control al que se refiere el error; sin él se muestra junto al botón de enviar */
+type Status =
+  | { kind: "idle" }
+  | { kind: "sending" }
+  | { kind: "sent"; email: string }
+  | { kind: "error"; message: string; field: string | null };
 
 type FieldElement = HTMLInputElement | HTMLTextAreaElement;
 
@@ -63,11 +69,22 @@ export const Contact = () => {
   const [legalOpen, setLegalOpen] = useState<LegalKey | null>(null);
   const SubmitIcon = getIcon(fields.submitIcon);
   const [formData, setFormData] = useState(INITIAL_FORM);
-  const [sending, setSending] = useState(false);
-  const { toast, show: showToast, hide: hideToast } = useToast();
+  const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const sending = status.kind === "sending";
+  const errorOf = (field: string | null) =>
+    status.kind === "error" && status.field === field ? status.message : undefined;
+  /** Enlaza el control con su error para lectores de pantalla */
+  const errorProps = (field: string) =>
+    errorOf(field) ? { "aria-invalid": true, "aria-describedby": `${field}-error` } : {};
+
+  const showError = (message: string, field: string | null = null) => {
+    setStatus({ kind: "error", message, field });
+    if (field) document.getElementById(field)?.focus();
+  };
 
   const handleChange = (field: TextField) => (e: ChangeEvent<FieldElement>) => {
     setFormData((prev) => ({ ...prev, [field]: e.target.value }));
+    if (errorOf(field)) setStatus({ kind: "idle" });
   };
 
   // Al cambiar de servicio el plan anterior deja de tener sentido
@@ -82,7 +99,7 @@ export const Contact = () => {
       const subject = detail.subject?.trim();
       const plan = detail.plan?.trim();
       if (!subject && !plan) return;
-      hideToast();
+      setStatus((prev) => (prev.kind === "sending" ? prev : { kind: "idle" }));
       setFormData((prev) => ({
         ...prev,
         ...(subject && subjects.includes(subject) ? { subject } : {}),
@@ -92,7 +109,7 @@ export const Contact = () => {
     window.addEventListener(CONTACT_PLAN_EVENT, onPick);
     return () => window.removeEventListener(CONTACT_PLAN_EVENT, onPick);
     // `subjects` es estable (mismo contenido); solo re-registrar si cambia la lista
-  }, [subjects, hideToast]);
+  }, [subjects]);
 
   const showForm = !isBlockHidden(content, "contact.form");
   const showAside = !isBlockHidden(content, "contact.aside");
@@ -105,42 +122,35 @@ export const Contact = () => {
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    // Mismas reglas que el servidor, antes de enviar: el aviso flotante sustituye a las
-    // burbujas del navegador (el form es noValidate). El consentimiento se revisa después.
+    // Mismas reglas que el servidor, antes de enviar: el error bajo el campo sustituye a
+    // las burbujas del navegador (el form es noValidate). El consentimiento se revisa después.
     const check = validateContact(
       { ...formData, acceptTerms: true, acceptPrivacy: true },
       { subjects, plans: plansBySubject }
     );
     if (!check.ok) {
-      showToast(FIXABLE_ERRORS[check.error] || contact.errorMessage, "err");
-      const field = fieldForError(check.error, formData);
-      if (field) document.getElementById(field)?.focus();
+      showError(FIXABLE_ERRORS[check.error] || contact.errorMessage, fieldForError(check.error, formData));
       return;
     }
     if (accepted < CONTACT_CONSENTS.length) {
-      showToast(fields.consentError, "err");
+      showError(fields.consentError);
       return;
     }
-    setSending(true);
-    // Sigue en pantalla hasta que llega la respuesta
-    showToast(contact.sendingLabel, "info", { duration: 0 });
+    setStatus({ kind: "sending" });
 
     try {
       await sendContact(formData);
-      showToast(contact.successMessage, "ok", { duration: 5000 });
+      setStatus({ kind: "sent", email: formData.email.trim() });
       setFormData(INITIAL_FORM);
     } catch (err) {
       const code = err instanceof Error ? err.message : "";
-      showToast(
+      showError(
         code === "consent_required"
           ? fields.consentError
-          : FIXABLE_ERRORS[code] || contact.errorMessage,
-        "err"
+          : FIXABLE_ERRORS[code] || contact.errorMessage
       );
       // El motivo exacto queda en la consola (el servidor lo registra con más detalle)
       console.warn("[contacto] envío rechazado:", code);
-    } finally {
-      setSending(false);
     }
   };
 
@@ -215,208 +225,231 @@ export const Contact = () => {
                     </a>
                   </p>
                 ) : null}
-                <form className="space-y-5 p-6 sm:p-8" onSubmit={handleSubmit} noValidate>
-                  {/* Honeypot anti-bots: invisible y fuera del orden de tabulación */}
-                  <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
-                    <label htmlFor={CONTACT_HONEYPOT}>No rellenar</label>
-                    <input
-                      type="text"
-                      id={CONTACT_HONEYPOT}
-                      name={CONTACT_HONEYPOT}
-                      tabIndex={-1}
-                      autoComplete="off"
-                      value={formData[CONTACT_HONEYPOT]}
-                      onChange={handleChange(CONTACT_HONEYPOT)}
-                    />
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <ContactField id="name" label="Nombre" icon={NameIcon} theme={theme}>
+                {status.kind === "sent" ? (
+                  <ContactSent
+                    contact={contact}
+                    email={status.email}
+                    theme={theme}
+                    onReset={() => setStatus({ kind: "idle" })}
+                  />
+                ) : (
+                  <form className="space-y-5 p-6 sm:p-8" onSubmit={handleSubmit} noValidate aria-busy={sending}>
+                    {/* Honeypot anti-bots: invisible y fuera del orden de tabulación */}
+                    <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+                      <label htmlFor={CONTACT_HONEYPOT}>No rellenar</label>
                       <input
                         type="text"
-                        id="name"
-                        name="name"
-                        autoComplete="name"
-                        required
-                        maxLength={CONTACT_LIMITS.name}
-                        value={formData.name}
-                        style={inputStyle}
-                        placeholder={fields.namePlaceholder}
-                        onChange={handleChange("name")}
-                        onFocus={focusIn}
-                        onBlur={focusOut}
+                        id={CONTACT_HONEYPOT}
+                        name={CONTACT_HONEYPOT}
+                        tabIndex={-1}
+                        autoComplete="off"
+                        value={formData[CONTACT_HONEYPOT]}
+                        onChange={handleChange(CONTACT_HONEYPOT)}
                       />
-                    </ContactField>
-
-                    <ContactField id="email" label="Correo electrónico" icon={EmailIcon} theme={theme}>
-                      <input
-                        type="email"
-                        id="email"
-                        name="email"
-                        autoComplete="email"
-                        required
-                        maxLength={CONTACT_LIMITS.email}
-                        value={formData.email}
-                        style={inputStyle}
-                        placeholder={fields.emailPlaceholder}
-                        onChange={handleChange("email")}
-                        onFocus={focusIn}
-                        onBlur={focusOut}
-                      />
-                    </ContactField>
-                  </div>
-
-                  {showPhone || showSubject ? (
-                    <div className={`grid grid-cols-1 gap-5 ${showPhone && showSubject ? "sm:grid-cols-2" : ""}`}>
-                      {showPhone ? (
-                        <ContactField id="phone" label="Teléfono" icon={PhoneIcon} theme={theme}>
-                          <input
-                            type="tel"
-                            id="phone"
-                            name="phone"
-                            autoComplete="tel"
-                            maxLength={CONTACT_LIMITS.phone}
-                            // Misma regla que el servidor (PHONE_RE): el navegador avisa antes de enviar
-                            pattern="[0-9+\s\(\)\.\-]{7,20}"
-                            title="De 7 a 20 caracteres: números, espacios, +, - o paréntesis"
-                            value={formData.phone}
-                            style={inputStyle}
-                            placeholder={fields.phonePlaceholder}
-                            onChange={handleChange("phone")}
-                            onFocus={focusIn}
-                            onBlur={focusOut}
-                          />
-                        </ContactField>
-                      ) : null}
-
-                      {showSubject ? (
-                        <ContactField id="subject" label={fields.subjectLabel} icon={SubjectIcon} theme={theme}>
-                          <Select
-                            id="subject"
-                            name="subject"
-                            labelledBy="subject-label"
-                            value={formData.subject}
-                            options={subjects.map((s) => ({ value: s, label: s }))}
-                            palette={selectPalette}
-                            style={inputStyle}
-                            onChange={handleSubjectChange}
-                            onFocus={focusIn}
-                            onBlur={focusOut}
-                          />
-                        </ContactField>
-                      ) : null}
                     </div>
-                  ) : null}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                      <ContactField id="name" label="Nombre" icon={NameIcon} theme={theme} error={errorOf("name")}>
+                        <input
+                          type="text"
+                          id="name"
+                          name="name"
+                          {...errorProps("name")}
+                          autoComplete="name"
+                          required
+                          maxLength={CONTACT_LIMITS.name}
+                          value={formData.name}
+                          style={inputStyle}
+                          placeholder={fields.namePlaceholder}
+                          onChange={handleChange("name")}
+                          onFocus={focusIn}
+                          onBlur={focusOut}
+                        />
+                      </ContactField>
 
-                  {plans.length ? (
-                    <ContactField id="plan" label={fields.planLabel} icon={PlanIcon} theme={theme}>
-                      <Select
-                        id="plan"
-                        name="plan"
-                        labelledBy="plan-label"
-                        value={formData.plan}
-                        options={[
-                          { value: "", label: fields.planNone },
-                          ...plans.map((plan) => ({ value: plan.name, label: plan.name, meta: plan.price })),
-                        ]}
-                        palette={selectPalette}
-                        style={inputStyle}
-                        onChange={(plan) => setFormData((prev) => ({ ...prev, plan }))}
-                        onFocus={focusIn}
-                        onBlur={focusOut}
-                      />
-                    </ContactField>
-                  ) : null}
-
-                  <ContactField id="message" label="Mensaje" icon={MessageIcon} theme={theme} multiline>
-                    <textarea
-                      id="message"
-                      name="message"
-                      required
-                      maxLength={CONTACT_LIMITS.message}
-                      value={formData.message}
-                      rows={7}
-                      style={{
-                        ...inputStyle,
-                        minHeight: "10rem",
-                        resize: "vertical",
-                        paddingTop: "1rem",
-                      }}
-                      placeholder={fields.messagePlaceholder}
-                      onChange={handleChange("message")}
-                      onFocus={focusIn}
-                      onBlur={focusOut}
-                    />
-                  </ContactField>
-
-                  <fieldset className="space-y-3">
-                    <legend className="sr-only">{fields.acceptAllLabel}</legend>
-                    <RoundCheck
-                      id="accept-all"
-                      checked={accepted === CONTACT_CONSENTS.length}
-                      mixed={accepted > 0 && accepted < CONTACT_CONSENTS.length}
-                      onChange={(value) => setConsent(CONTACT_CONSENTS, value)}
-                      accent={t.buttonBg}
-                      border={t.inputBorder}
-                      mark={t.buttonText}
-                    >
-                      <label htmlFor="accept-all" className="cursor-pointer font-medium" style={{ color: t.inputText }}>
-                        {fields.acceptAllLabel}
-                      </label>
-                    </RoundCheck>
-                    <div className="space-y-2.5 pl-8">
-                      {(
-                        [
-                          ["acceptTerms", "terms", fields.acceptTermsPrefix, legal.termsLabel || "Términos y Condiciones"],
-                          ["acceptPrivacy", "privacy", fields.acceptPrivacyPrefix, legal.privacyLabel || "Política de Privacidad"],
-                        ] as const
-                      ).map(([key, doc, prefix, docLabel]) => (
-                        <RoundCheck
-                          key={key}
-                          id={key}
-                          checked={formData[key]}
-                          onChange={(value) => setConsent([key], value)}
-                          label={`${prefix} ${docLabel}`}
-                          accent={t.buttonBg}
-                          border={t.inputBorder}
-                          mark={t.buttonText}
-                        >
-                          <label htmlFor={key} className="cursor-pointer" style={{ color: t.inputText }}>
-                            {prefix}
-                          </label>{" "}
-                          {/* Fuera del <label>: un botón dentro de un label no es válido */}
-                          {legal[doc]?.sections?.length ? (
-                            <button
-                              type="button"
-                              onClick={() => setLegalOpen(doc)}
-                              className="rounded font-medium underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2"
-                              style={{ color: theme.sectionTitle.to }}
-                            >
-                              {docLabel}
-                            </button>
-                          ) : (
-                            <span style={{ color: t.inputText }}>{docLabel}</span>
-                          )}
-                        </RoundCheck>
-                      ))}
+                      <ContactField id="email" label="Correo electrónico" icon={EmailIcon} theme={theme} error={errorOf("email")}>
+                        <input
+                          type="email"
+                          id="email"
+                          name="email"
+                          {...errorProps("email")}
+                          autoComplete="email"
+                          required
+                          maxLength={CONTACT_LIMITS.email}
+                          value={formData.email}
+                          style={inputStyle}
+                          placeholder={fields.emailPlaceholder}
+                          onChange={handleChange("email")}
+                          onFocus={focusIn}
+                          onBlur={focusOut}
+                        />
+                      </ContactField>
                     </div>
-                  </fieldset>
 
-                  <button
-                    type="submit"
-                    disabled={sending}
-                    className="w-full inline-flex items-center justify-center gap-2 px-6 rounded-full font-medium transition-[background-color,transform,opacity] duration-150 [background-color:var(--b)] hover:[background-color:var(--bh)] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed min-h-12"
-                    style={{
-                      "--b": t.buttonBg,
-                      "--bh": mixColors(t.buttonBg, "#000000", 0.15),
-                      color: t.buttonText,
-                    }}
-                  >
-                    {SubmitIcon ? (
-                      <SubmitIcon aria-hidden="true" className="size-5" />
+                    {showPhone || showSubject ? (
+                      <div className={`grid grid-cols-1 gap-5 ${showPhone && showSubject ? "sm:grid-cols-2" : ""}`}>
+                        {showPhone ? (
+                          <ContactField id="phone" label="Teléfono" icon={PhoneIcon} theme={theme} error={errorOf("phone")}>
+                            <input
+                              type="tel"
+                              id="phone"
+                              name="phone"
+                              {...errorProps("phone")}
+                              autoComplete="tel"
+                              maxLength={CONTACT_LIMITS.phone}
+                              // Misma regla que el servidor (PHONE_RE): el navegador avisa antes de enviar
+                              pattern="[0-9+\s\(\)\.\-]{7,20}"
+                              title="De 7 a 20 caracteres: números, espacios, +, - o paréntesis"
+                              value={formData.phone}
+                              style={inputStyle}
+                              placeholder={fields.phonePlaceholder}
+                              onChange={handleChange("phone")}
+                              onFocus={focusIn}
+                              onBlur={focusOut}
+                            />
+                          </ContactField>
+                        ) : null}
+
+                        {showSubject ? (
+                          <ContactField id="subject" label={fields.subjectLabel} icon={SubjectIcon} theme={theme}>
+                            <Select
+                              id="subject"
+                              name="subject"
+                              labelledBy="subject-label"
+                              value={formData.subject}
+                              options={subjects.map((s) => ({ value: s, label: s }))}
+                              palette={selectPalette}
+                              style={inputStyle}
+                              onChange={handleSubjectChange}
+                              onFocus={focusIn}
+                              onBlur={focusOut}
+                            />
+                          </ContactField>
+                        ) : null}
+                      </div>
                     ) : null}
-                    {sending ? contact.sendingLabel : fields.submitLabel}
-                  </button>
-                </form>
+
+                    {plans.length ? (
+                      <ContactField id="plan" label={fields.planLabel} icon={PlanIcon} theme={theme}>
+                        <Select
+                          id="plan"
+                          name="plan"
+                          labelledBy="plan-label"
+                          value={formData.plan}
+                          options={[
+                            { value: "", label: fields.planNone },
+                            ...plans.map((plan) => ({ value: plan.name, label: plan.name, meta: plan.price })),
+                          ]}
+                          palette={selectPalette}
+                          style={inputStyle}
+                          onChange={(plan) => setFormData((prev) => ({ ...prev, plan }))}
+                          onFocus={focusIn}
+                          onBlur={focusOut}
+                        />
+                      </ContactField>
+                    ) : null}
+
+                    <ContactField id="message" label="Mensaje" icon={MessageIcon} theme={theme} multiline error={errorOf("message")}>
+                      <textarea
+                        id="message"
+                        name="message"
+                        {...errorProps("message")}
+                        required
+                        maxLength={CONTACT_LIMITS.message}
+                        value={formData.message}
+                        rows={7}
+                        style={{
+                          ...inputStyle,
+                          minHeight: "10rem",
+                          resize: "vertical",
+                          paddingTop: "1rem",
+                        }}
+                        placeholder={fields.messagePlaceholder}
+                        onChange={handleChange("message")}
+                        onFocus={focusIn}
+                        onBlur={focusOut}
+                      />
+                    </ContactField>
+
+                    <fieldset className="space-y-3">
+                      <legend className="sr-only">{fields.acceptAllLabel}</legend>
+                      <RoundCheck
+                        id="accept-all"
+                        checked={accepted === CONTACT_CONSENTS.length}
+                        mixed={accepted > 0 && accepted < CONTACT_CONSENTS.length}
+                        onChange={(value) => setConsent(CONTACT_CONSENTS, value)}
+                        accent={t.buttonBg}
+                        border={t.inputBorder}
+                        mark={t.buttonText}
+                      >
+                        <label htmlFor="accept-all" className="cursor-pointer font-medium" style={{ color: t.inputText }}>
+                          {fields.acceptAllLabel}
+                        </label>
+                      </RoundCheck>
+                      <div className="space-y-2.5 pl-8">
+                        {(
+                          [
+                            ["acceptTerms", "terms", fields.acceptTermsPrefix, legal.termsLabel || "Términos y Condiciones"],
+                            ["acceptPrivacy", "privacy", fields.acceptPrivacyPrefix, legal.privacyLabel || "Política de Privacidad"],
+                          ] as const
+                        ).map(([key, doc, prefix, docLabel]) => (
+                          <RoundCheck
+                            key={key}
+                            id={key}
+                            checked={formData[key]}
+                            onChange={(value) => setConsent([key], value)}
+                            label={`${prefix} ${docLabel}`}
+                            accent={t.buttonBg}
+                            border={t.inputBorder}
+                            mark={t.buttonText}
+                          >
+                            <label htmlFor={key} className="cursor-pointer" style={{ color: t.inputText }}>
+                              {prefix}
+                            </label>{" "}
+                            {/* Fuera del <label>: un botón dentro de un label no es válido */}
+                            {legal[doc]?.sections?.length ? (
+                              <button
+                                type="button"
+                                onClick={() => setLegalOpen(doc)}
+                                className="rounded font-medium underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2"
+                                style={{ color: theme.sectionTitle.to }}
+                              >
+                                {docLabel}
+                              </button>
+                            ) : (
+                              <span style={{ color: t.inputText }}>{docLabel}</span>
+                            )}
+                          </RoundCheck>
+                        ))}
+                      </div>
+                    </fieldset>
+
+                    {errorOf(null) ? (
+                      <p
+                        role="alert"
+                        className="rounded-lg border px-4 py-3 text-sm font-medium"
+                        style={{ borderColor: withAlpha(t.error, 0.5), backgroundColor: withAlpha(t.error, 0.1), color: t.error }}
+                      >
+                        {errorOf(null)}
+                      </p>
+                    ) : null}
+
+                    <button
+                      type="submit"
+                      disabled={sending}
+                      className="w-full inline-flex items-center justify-center gap-2 px-6 rounded-full font-medium transition-[background-color,transform,opacity] duration-150 [background-color:var(--b)] hover:[background-color:var(--bh)] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed min-h-12"
+                      style={{
+                        "--b": t.buttonBg,
+                        "--bh": mixColors(t.buttonBg, "#000000", 0.15),
+                        color: t.buttonText,
+                      }}
+                    >
+                      {SubmitIcon ? (
+                        <SubmitIcon aria-hidden="true" className="size-5" />
+                      ) : null}
+                      {sending ? contact.sendingLabel : fields.submitLabel}
+                    </button>
+                  </form>
+                )}
               </div>
             ) : null}
 
@@ -436,8 +469,6 @@ export const Contact = () => {
         onClose={() => setLegalOpen(null)}
         closeLabel={legal.closeLabel || "Cerrar"}
       />
-      {/* Avisos del formulario (enviando, enviado, errores), como los del panel */}
-      <Toast toast={toast} onClose={hideToast} colors={{ ok: t.success, err: t.error }} />
     </section>
   );
 };

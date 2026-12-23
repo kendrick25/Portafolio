@@ -1824,7 +1824,9 @@
       "submitLabel": "Enviar mensaje",
       "submitIcon": "Send"
     },
-    "successMessage": "Mensaje enviado.",
+    "successMessage": "Mensaje enviado",
+    "sentBody": "Gracias por escribirme. Te responderé a",
+    "sendAnother": "Enviar otro mensaje",
     "errorMessage": "No se pudo enviar el mensaje. Inténtalo de nuevo.",
     "sendingLabel": "Enviando…"
   },

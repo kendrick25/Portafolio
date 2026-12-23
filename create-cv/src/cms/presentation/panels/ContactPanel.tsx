@@ -180,9 +180,19 @@ function GroupFields({ id, content, set }: PanelProps & { id: string }) {
             }
           />
           <Field
-            label="Éxito"
+            label="Título al enviarse"
             value={content.contact.successMessage}
             onChange={(v) => set(["contact", "successMessage"], v)}
+          />
+          <Field
+            label="Texto al enviarse (detrás va el correo del visitante)"
+            value={content.contact.sentBody}
+            onChange={(v) => set(["contact", "sentBody"], v)}
+          />
+          <Field
+            label="Botón para escribir otro"
+            value={content.contact.sendAnother}
+            onChange={(v) => set(["contact", "sendAnother"], v)}
           />
           <Field
             label="Error"

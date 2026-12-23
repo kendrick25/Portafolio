@@ -215,7 +215,11 @@ export interface ContactFields {
 
 export interface ContactContent extends SectionHeading {
   fields: ContactFields;
+  /** Título de la confirmación que sustituye al formulario */
   successMessage: string;
+  /** Texto de la confirmación; detrás va el correo del visitante */
+  sentBody: string;
+  sendAnother: string;
   errorMessage: string;
   sendingLabel: string;
 }

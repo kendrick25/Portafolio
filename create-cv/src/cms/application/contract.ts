@@ -3,6 +3,7 @@ export type {
   Brand,
   Certificate,
   Content,
+  ContactContent,
   LegalContent,
   NavLink,
   Point,

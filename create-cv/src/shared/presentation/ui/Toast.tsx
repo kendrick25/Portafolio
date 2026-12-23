@@ -1,4 +1,4 @@
-// Aviso flotante abajo al centro (guardado del panel, envío del formulario de contacto).
+// Aviso flotante abajo al centro del panel (guardado, errores…).
 // El contenedor aria-live está siempre montado: así el lector de pantalla anuncia cada aviso.
 import { AlertCircle, CheckCircle2, Info, X } from "lucide-react";
 import type { ToastMessage, ToastTone } from "./useToast";
@@ -9,22 +9,15 @@ const TONE: Record<ToastTone, { box: string; icon: string; Icon: typeof Info }> 
   err: { box: "border-red-500/40 bg-red-950/90 text-red-200", icon: "text-red-400", Icon: AlertCircle },
 };
 
-/**
- * `colors`: color de acento por tono (icono y borde), p. ej. los del tema de la web;
- * sin él, la paleta fija del panel.
- */
 export function Toast({
   toast,
   onClose,
-  colors,
 }: {
   toast: ToastMessage | null;
   onClose: () => void;
-  colors?: Partial<Record<ToastTone, string>>;
 }) {
   const tone = toast ? TONE[toast.tone] : null;
   const Icon = toast?.icon || tone?.Icon;
-  const accent = toast ? colors?.[toast.tone] : undefined;
   return (
     <div
       aria-live="polite"
@@ -36,13 +29,8 @@ export function Toast({
           key={toast.id}
           role={toast.tone === "err" ? "alert" : "status"}
           className={`pointer-events-auto inline-flex max-w-xl items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium shadow-xl backdrop-blur-sm ${tone.box}`}
-          style={accent ? { borderColor: accent } : undefined}
         >
-          <Icon
-            aria-hidden="true"
-            className={`size-4 shrink-0 ${tone.icon}`}
-            style={accent ? { color: accent } : undefined}
-          />
+          <Icon aria-hidden="true" className={`size-4 shrink-0 ${tone.icon}`} />
           <span>{toast.text}</span>
           <button
             type="button"
