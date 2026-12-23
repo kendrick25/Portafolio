@@ -57,14 +57,19 @@ function loadTurnstile(): Promise<TurnstileApi> {
 
 /**
  * - `token`: verificado; vale para un solo envío.
- * - `needsClick`: Cloudflare pide además marcar su propia casilla.
+ * - `needsClick`: Cloudflare pide marcar su casilla.
  * - `unavailable`: no se pudo verificar o no responde.
+ * - `blocked`: el recuadro no llegó a cargarse (bloqueador de anuncios, red…).
  */
-export type CaptchaResult = { kind: "token"; token: string } | { kind: "needsClick" } | { kind: "unavailable" };
+export type CaptchaResult =
+  | { kind: "token"; token: string }
+  | { kind: "needsClick" }
+  | { kind: "unavailable" }
+  | { kind: "blocked" };
 
 export interface Captcha {
   getToken: () => Promise<CaptchaResult>;
-  /** Vuelve a verificar: cada token sirve para un solo envío */
+  /** Vuelve a verificar (cada token sirve para un solo envío) o a cargar, si no cargó */
   reset: () => void;
   remove: () => void;
 }
@@ -72,21 +77,11 @@ export interface Captcha {
 /** Muestra el recuadro de Cloudflare en `container` y empieza la verificación */
 export function createCaptcha(
   container: HTMLElement,
-  {
-    siteKey,
-    theme,
-    onVerified,
-    onBlocked,
-  }: {
-    siteKey: string;
-    theme: "light" | "dark";
-    onVerified: () => void;
-    /** El recuadro no llegó a cargarse (bloqueador de anuncios, red…) */
-    onBlocked: () => void;
-  }
+  { siteKey, theme, onVerified }: { siteKey: string; theme: "light" | "dark"; onVerified: () => void }
 ): Captcha {
   let api: TurnstileApi | null = null;
   let widgetId: string | undefined;
+  let starting = false;
   let removed = false;
   let result: CaptchaResult | null = null;
   let waiting: ((value: CaptchaResult) => void)[] = [];
@@ -97,10 +92,12 @@ export function createCaptcha(
     waiting = [];
   };
 
-  loadTurnstile()
-    .then((loaded) => {
+  const start = async () => {
+    if (starting) return;
+    starting = true;
+    try {
+      api = await loadTurnstile();
       if (removed) return;
-      api = loaded;
       widgetId = api.render(container, {
         sitekey: siteKey,
         theme,
@@ -123,11 +120,13 @@ export function createCaptcha(
         "unsupported-callback": () => settle({ kind: "unavailable" }),
         "before-interactive-callback": () => settle({ kind: "needsClick" }),
       });
-    })
-    .catch(() => {
-      settle({ kind: "unavailable" });
-      if (!removed) onBlocked();
-    });
+    } catch {
+      settle({ kind: "blocked" });
+    } finally {
+      starting = false;
+    }
+  };
+  void start();
 
   return {
     getToken: () => {
@@ -140,6 +139,7 @@ export function createCaptcha(
     reset: () => {
       result = null;
       if (api && widgetId) api.reset(widgetId);
+      else void start();
     },
     remove: () => {
       removed = true;

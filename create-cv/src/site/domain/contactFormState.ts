@@ -47,11 +47,10 @@ export const FIXABLE_ERRORS: Record<string, string> = {
 
 /** Verificación sin completar: se avisa y no se envía nada */
 export const CAPTCHA_ERRORS = {
-  unchecked: "Marca esta casilla antes de enviar.",
-  needsClick: "Falta un paso: marca la casilla de Cloudflare y vuelve a enviar.",
+  needsClick: "Marca la casilla de Cloudflare y vuelve a enviar.",
   unavailable: "Cloudflare no terminó la verificación y el mensaje no se envió. Vuelve a enviarlo en unos segundos.",
   blocked:
-    "No se pudo cargar la verificación. Revisa tu conexión o desactiva el bloqueador de anuncios y marca la casilla otra vez.",
+    "No se pudo cargar la verificación y el mensaje no se envió. Revisa tu conexión o desactiva el bloqueador de anuncios y vuelve a enviarlo.",
 };
 
 /** Campo al que se lleva el foco según el error (con «faltan campos», el primero vacío) */

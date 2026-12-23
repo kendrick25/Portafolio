@@ -45,8 +45,8 @@ type Status =
   | { kind: "sent"; email: string }
   | { kind: "error"; message: string; field: string | null };
 
-/** Casilla «No soy un robot» y, por tanto, el campo de sus errores */
-const CAPTCHA_ID = "captcha-check";
+/** «Campo» del aviso que sale junto al recuadro de Cloudflare */
+const CAPTCHA_FIELD = "captcha";
 
 type FieldElement = HTMLInputElement | HTMLTextAreaElement;
 
@@ -148,13 +148,13 @@ export const Contact = () => {
     let captcha = "";
     if (captchaKey) {
       const result = (await captchaRef.current?.getToken()) ?? { kind: "unavailable" };
-      if (result.kind === "unavailable") {
-        captchaRef.current?.reset();
-        showError(CAPTCHA_ERRORS.unavailable);
+      if (result.kind === "needsClick") {
+        showError(CAPTCHA_ERRORS.needsClick, CAPTCHA_FIELD);
         return;
       }
       if (result.kind !== "token") {
-        showError(CAPTCHA_ERRORS[result.kind], CAPTCHA_ID);
+        captchaRef.current?.reset();
+        showError(CAPTCHA_ERRORS[result.kind]);
         return;
       }
       captcha = result.token;
@@ -449,18 +449,15 @@ export const Contact = () => {
                     {captchaKey ? (
                       <CaptchaBox
                         ref={captchaRef}
-                        id={CAPTCHA_ID}
-                        label={fields.captchaLabel}
                         siteKey={captchaKey}
                         colorMode={colorMode}
                         theme={theme}
-                        error={errorOf(CAPTCHA_ID)}
-                        onProgress={() =>
+                        error={errorOf(CAPTCHA_FIELD)}
+                        onVerified={() =>
                           setStatus((prev) =>
-                            prev.kind === "error" && prev.field === CAPTCHA_ID ? { kind: "idle" } : prev
+                            prev.kind === "error" && prev.field === CAPTCHA_FIELD ? { kind: "idle" } : prev
                           )
                         }
-                        onBlocked={() => showError(CAPTCHA_ERRORS.blocked, CAPTCHA_ID)}
                       />
                     ) : null}
 

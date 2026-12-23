@@ -1820,7 +1820,6 @@
       "acceptTermsPrefix": "He leído y acepto los",
       "acceptPrivacyPrefix": "He leído y acepto la",
       "consentError": "Para enviar el mensaje debes aceptar los Términos y Condiciones y la Política de Privacidad.",
-      "captchaLabel": "No soy un robot",
       "messagePlaceholder": "Mensaje…",
       "submitLabel": "Enviar mensaje",
       "submitIcon": "Send"
@@ -1955,7 +1954,7 @@
           "heading": "5. Destinatarios",
           "paragraphs": [
             "No vendo ni cedo tus datos a terceros. Solo accedo a ellos para responder tu solicitud. Si uso proveedores técnicos (por ejemplo, hosting o correo), ellos tratan los datos por mi cuenta con las garantías correspondientes.",
-            "El formulario de contacto usa Cloudflare Turnstile para distinguir a las personas de los programas automáticos. Cuando marcas la casilla de verificación, Cloudflare recibe datos técnicos de tu conexión y tu navegador, como la dirección IP, y los trata según su política de privacidad de Turnstile (cloudflare.com/turnstile-privacy-policy)."
+            "El formulario de contacto usa Cloudflare Turnstile para distinguir a las personas de los programas automáticos. Cuando llegas al formulario, Cloudflare recibe datos técnicos de tu conexión y tu navegador, como la dirección IP, y los trata según su política de privacidad de Turnstile (cloudflare.com/turnstile-privacy-policy)."
           ]
         },
         {
