@@ -1,17 +1,16 @@
 import { useState } from "react";
-import { getIcon } from "../../../shared/presentation/icons/IconRegistry";
-import { useContent } from "../../../cms/application";
+import { useSiteContent, type LegalContent } from "../../../cms/application";
 import { LegalModal } from "../../../shared/presentation/ui/LegalModal";
+import { SocialLinks } from "../molecules/SocialLinks";
 import { BrandMark } from "../molecules/BrandMark";
 import { CONTAINER } from "../../../shared/presentation/ui/layout";
-import type { LegalContent } from "../../../cms/domain/types";
 
 type LegalKey = "terms" | "privacy";
 import { AccentWipe } from "../../../shared/presentation/ui/AccentWipe";
 import { accentGradient, solidPaint } from "../../../shared/presentation/ui/accentPaint";
 
 export const Footer = () => {
-  const { content, theme } = useContent();
+  const { content, theme } = useSiteContent();
   const footer = content.footer;
   const legal: Partial<LegalContent> = content.legal || {};
   const t = theme.footer;
@@ -32,7 +31,7 @@ export const Footer = () => {
   return (
     <>
       <footer
-        className="border-t backdrop-blur-lg mt-auto"
+        className="border-t mt-auto"
         style={{ backgroundColor: t.bg, borderColor: t.border }}
       >
         <div className={`${CONTAINER} py-10 flex flex-col md:flex-row items-center justify-between gap-8`}>
@@ -41,44 +40,7 @@ export const Footer = () => {
             <BrandMark />
           </div>
 
-          <ul className="flex items-center gap-2 shrink-0">
-            {footer.socials.map(({ href, label, icon }) => {
-              const Icon = getIcon(icon);
-              if (!Icon) return null;
-              return (
-                <li key={label}>
-                  <a
-                    href={href}
-                    target={href.startsWith("http") ? "_blank" : undefined}
-                    rel={
-                      href.startsWith("http")
-                        ? "noopener noreferrer"
-                        : undefined
-                    }
-                    aria-label={label}
-                    className="w-11 h-11 grid place-items-center rounded-full border transition-[color,border-color,background-color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
-                    style={{
-                      borderColor: t.socialBorder,
-                      color: t.socialText,
-                      backgroundColor: "transparent",
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.color = t.socialHover;
-                      e.currentTarget.style.borderColor = t.socialHoverBorder;
-                      e.currentTarget.style.backgroundColor = t.socialHoverBg;
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.color = t.socialText;
-                      e.currentTarget.style.borderColor = t.socialBorder;
-                      e.currentTarget.style.backgroundColor = "transparent";
-                    }}
-                  >
-                    <Icon aria-hidden="true" className="size-5" />
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
+          <SocialLinks className="shrink-0" />
         </div>
 
         {/* Barra legal (patrón MILORD): Términos · Privacidad */}

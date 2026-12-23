@@ -1,6 +1,6 @@
 // Imagen o vídeo dentro de un marco (galerías 16:9, fondo del hero) con el encuadre
 // y la reproducción elegidos en el panel. La usan la web y la vista previa del editor.
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties, type RefObject } from "react";
 import {
   isVideoSrc,
   readVideo,
@@ -32,7 +32,24 @@ function frameStyle({ fit, x, y, zoom }: MediaFrame): CSSProperties {
  * - controles nativos solo si se activaron en el panel; sin ellos no hay ningún botón
  *   (decisión del autor: el vídeo se reproduce solo, también con «reducir movimiento»)
  * `controls` fuerza mostrar/ocultar los controles.
+ * Sin controles nativos se oculta también el botón de ventana flotante que pone el
+ * navegador: el sitio tiene el suyo (MediaPipButton).
  */
+/** Lo que un carrusel necesita para llevar la reproducción */
+export interface PlaybackProps {
+  /** false: parado aunque sea automático. true con un vídeo no automático: lo arranca */
+  playing?: boolean;
+  videoRef?: RefObject<HTMLVideoElement | null>;
+  /** Ya hay un fotograma que enseñar */
+  onReady?: () => void;
+  /** Avance dentro del recorte, 0…1 */
+  onProgress?: (ratio: number) => void;
+  /** Llegó al final (o al fin del recorte). Con esto el vídeo no se repite */
+  onFinished?: () => void;
+}
+
+const inPip = (el: HTMLVideoElement) => document.pictureInPictureElement === el;
+
 export function SegmentVideo({
   src,
   video,
@@ -42,7 +59,12 @@ export function SegmentVideo({
   style,
   onError,
   preload = "metadata",
-}: {
+  playing,
+  videoRef,
+  onReady,
+  onProgress,
+  onFinished,
+}: PlaybackProps & {
   src: string;
   video: VideoOptions;
   label?: string;
@@ -55,12 +77,24 @@ export function SegmentVideo({
   const ref = useRef<HTMLVideoElement>(null);
   const { muted, autoplay, loop, start, end } = video;
   const showControls = controls ?? video.controls;
+  // Fuera de un carrusel manda la opción «automático» del panel
+  const shouldPlay = playing ?? autoplay;
 
   // Valores actuales para los oyentes de la reproducción automática
   const mutedRef = useRef(muted);
   const showControlsRef = useRef(showControls);
   mutedRef.current = muted;
   showControlsRef.current = showControls;
+
+  // El carrusel maneja solo el vídeo a la vista: su ref cambia de elemento con él
+  useEffect(() => {
+    if (!videoRef) return;
+    const el = ref.current;
+    videoRef.current = el;
+    return () => {
+      if (videoRef.current === el) videoRef.current = null;
+    };
+  }, [videoRef]);
 
   // El atributo `muted` de React no siempre llega al elemento: se fija la propiedad
   useEffect(() => {
@@ -77,7 +111,7 @@ export function SegmentVideo({
   // Reproducción automática solo con el vídeo a la vista
   useEffect(() => {
     const el = ref.current;
-    if (!el || !autoplay) return;
+    if (!el || !shouldPlay) return;
     const gestures = ["pointerdown", "keydown"];
     // Sin controles no hay botón de volumen: el primer clic o tecla del visitante
     // (gesto que el navegador acepta) devuelve el sonido elegido en el panel
@@ -96,13 +130,28 @@ export function SegmentVideo({
           }
         }
       });
-    const cleanup = () => gestures.forEach((type) => window.removeEventListener(type, unmute, true));
+    let visible = false;
+    // En ventana flotante sigue aunque salga de pantalla; al cerrarla se detiene
+    const onLeavePip = () => {
+      if (!visible) el.pause();
+    };
+    el.addEventListener("leavepictureinpicture", onLeavePip);
+    const cleanup = () => {
+      gestures.forEach((type) => window.removeEventListener(type, unmute, true));
+      el.removeEventListener("leavepictureinpicture", onLeavePip);
+      el.pause();
+    };
     if (typeof IntersectionObserver === "undefined") {
+      visible = true;
       play();
       return cleanup;
     }
     const io = new IntersectionObserver(
-      ([entry]) => (entry?.isIntersecting ? play() : el.pause()),
+      ([entry]) => {
+        visible = Boolean(entry?.isIntersecting);
+        if (visible) play();
+        else if (!inPip(el)) el.pause();
+      },
       { threshold: 0.25 }
     );
     io.observe(el);
@@ -110,9 +159,14 @@ export function SegmentVideo({
       io.disconnect();
       cleanup();
     };
-  }, [autoplay, src]);
+  }, [shouldPlay, src]);
 
-  const restart = (el: HTMLVideoElement) => {
+  const finish = (el: HTMLVideoElement) => {
+    // En ventana flotante se repite: pasar al siguiente la cerraría
+    if (onFinished && !inPip(el)) {
+      onFinished();
+      return;
+    }
     el.currentTime = start;
     if (loop) el.play().catch(() => {});
     else el.pause();
@@ -125,22 +179,29 @@ export function SegmentVideo({
       src={start > 0 ? `${src}#t=${start}` : src}
       muted={muted}
       playsInline
-      preload={autoplay ? "auto" : preload}
+      // También los automáticos: al entrar en pantalla, play() descarga el resto
+      preload={preload}
       // Bucle nativo solo sin recorte (volvería al segundo 0, no al inicio elegido)
-      loop={loop && !start && end == null}
+      loop={loop && !onFinished && !start && end == null}
+      disablePictureInPicture={!showControls}
       controls={showControls}
       aria-label={label || undefined}
       onError={onError}
       onLoadedMetadata={(e) => {
         if (start > 0 && e.currentTarget.currentTime < start) e.currentTarget.currentTime = start;
       }}
+      onLoadedData={onReady}
       onTimeUpdate={(e) => {
         const el = e.currentTarget;
-        if (end != null && el.currentTime >= end) restart(el);
+        if (end != null && el.currentTime >= end) finish(el);
         else if (el.currentTime < start - 0.3) el.currentTime = start;
+        else {
+          const length = (end ?? el.duration) - start;
+          if (length > 0) onProgress?.(Math.min(1, (el.currentTime - start) / length));
+        }
       }}
       onEnded={(e) => {
-        if (loop) restart(e.currentTarget);
+        if (loop || onFinished) finish(e.currentTarget);
       }}
       className={className}
       style={style}
@@ -161,7 +222,9 @@ export function FramedMedia({
   loading = "lazy",
   draggable,
   controls,
-}: {
+  onReady,
+  ...playback
+}: PlaybackProps & {
   media: MediaItem;
   frame?: Partial<MediaFrame> | null;
   video?: Partial<VideoOptions> | null;
@@ -182,6 +245,8 @@ export function FramedMedia({
         video={video ? readVideo({ video }) : readVideo(media)}
         label={label}
         controls={controls}
+        onReady={onReady}
+        {...playback}
         onError={onError}
         className={fill}
         style={frameStyle(f)}
@@ -208,6 +273,7 @@ export function FramedMedia({
         height={360}
         loading={loading}
         draggable={draggable}
+        onLoad={onReady}
         onError={onError}
         className={fill}
         style={frameStyle(f)}

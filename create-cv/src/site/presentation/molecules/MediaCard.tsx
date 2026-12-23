@@ -14,6 +14,8 @@ export const MediaCard = ({
   title,
   images = [],
   collection,
+  wide = false,
+  suspended = false,
   className = "",
   children,
 }: {
@@ -21,21 +23,25 @@ export const MediaCard = ({
   title: string;
   images?: MediaItem[];
   collection?: GalleryCollection;
+  /** Fila ancha: galería a la izquierda y texto a la derecha (desde lg) */
+  wide?: boolean;
+  /** Detiene la galería (p. ej. con el modal abierto) */
+  suspended?: boolean;
   className?: string;
   children: ReactNode;
 }) => (
   <article
-    className={`relative z-0 hover:z-10 flex flex-col overflow-hidden rounded-xl border transition-[transform,border-color] duration-150 hover:-translate-y-1 [border-color:var(--card-b)] hover:[border-color:var(--card-bh)] focus-within:[border-color:var(--card-bh)] ${className}`}
+    className={`flex flex-col overflow-hidden rounded-xl border transition-[border-color] duration-150 [border-color:var(--card-b)] hover:[border-color:var(--card-bh)] focus-within:[border-color:var(--card-bh)] ${wide ? "lg:grid lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]" : ""} ${className}`}
     style={{
       "--card-b": tokens.cardBorder,
       "--card-bh": tokens.hoverBorder,
       backgroundColor: tokens.cardBg,
     }}
   >
-    <div className="w-full shrink-0">
-      <ImageGallery images={images} label={title} flush collection={collection} zoomOnHover />
+    <div className={`w-full shrink-0 ${wide ? "lg:h-full" : ""}`}>
+      <ImageGallery images={images} label={title} flush collection={collection} fill={wide} zoomOnHover suspended={suspended} />
     </div>
-    <div className="flex flex-1 flex-col p-6">{children}</div>
+    <div className={`flex flex-1 flex-col p-6 ${wide ? "lg:justify-center lg:p-9" : ""}`}>{children}</div>
   </article>
 );
 
@@ -59,7 +65,7 @@ export const CardLink = ({
       href={href}
       target={isExternal ? "_blank" : undefined}
       rel={isExternal ? "noopener noreferrer" : undefined}
-      className={`inline-flex min-h-11 items-center gap-1.5 rounded transition-colors [color:var(--link)] hover:[color:var(--link-h)] focus-visible:[color:var(--link-h)] focus-visible:outline-2 focus-visible:outline-offset-2 ${className}`}
+      className={`inline-flex min-h-11 items-center gap-1.5 rounded text-sm font-medium transition-colors [color:var(--link)] hover:[color:var(--link-h)] focus-visible:[color:var(--link-h)] focus-visible:outline-2 focus-visible:outline-offset-2 ${className}`}
       style={{ "--link": tokens.link, "--link-h": tokens.linkHover }}
     >
       {isExternal ? <SiteFavicon href={href} className="size-4" /> : null}

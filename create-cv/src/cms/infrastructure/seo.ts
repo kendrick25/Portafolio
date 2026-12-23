@@ -5,6 +5,7 @@
  * Sin dependencias (Node y navegador).
  */
 import type { DeepPartial } from "../../shared/application/theme/defaultTheme";
+import { brandName, toBrand } from "../domain/brand";
 import type { Brand, Content, SocialLink } from "../domain/types";
 
 /** Contenido tal como está en el JSON (puede faltar cualquier campo) */
@@ -50,9 +51,6 @@ function profileLinks(socials: (DeepPartial<SocialLink> | undefined)[] | undefin
     });
 }
 
-const brandName = (brand: DeepPartial<Brand> | undefined) =>
-  [brand?.prefix, brand?.middle, brand?.suffix].filter(Boolean).join("");
-
 /** Etiquetas <head> (HTML) para el contenido dado (siteContent.json) */
 export function buildSeoHead(content: SeoContent): string {
   const meta = content?.meta || {};
@@ -61,7 +59,7 @@ export function buildSeoHead(content: SeoContent): string {
   const description = meta.description || "";
   const favicon = meta.favicon || "/favicon.ico";
   const image = absoluteUrl(meta.image, siteUrl);
-  const siteName = brandName(content?.brand) || title;
+  const siteName = (content?.brand && brandName(toBrand(content.brand as Brand))) || title;
   const themeColor = content?.theme?.page?.background;
   // Rutas canónicas que piden WhatsApp/Telegram/etc. al descompartir un enlace
   const rootIco = siteUrl ? `${siteUrl}/favicon.ico` : "/favicon.ico";

@@ -4,6 +4,6 @@
  */
 export const SERVICE_INFO_GROUPS: { id: "notIncluded" | "process" | "conditions"; label: string }[] = [
   { id: "notIncluded", label: "¿Qué no está incluido?" },
-  { id: "process", label: "¿Cómo trabajamos?" },
+  { id: "process", label: "¿Cómo trabajo?" },
   { id: "conditions", label: "Condiciones comerciales" },
 ];

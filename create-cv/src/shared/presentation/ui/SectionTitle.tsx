@@ -1,59 +1,52 @@
-import { useId, type ReactNode } from "react";
-import { getIcon, type IconComponent } from "../icons/IconRegistry";
+import type { ReactNode } from "react";
+import { getIcon } from "../icons/IconRegistry";
 import type { Theme } from "../../application/theme/defaultTheme";
 
 /**
- * Título de sección con degradado del tema (sectionTitle.from → to).
- * El icono usa exactamente el mismo degradado (SVG linearGradient) para que coincida con el texto.
+ * Cabecera de sección: título a la izquierda con su icono en el acento del tema.
+ * `lead`: bajada opcional. `action`: controles a la derecha (p. ej. flechas del carrusel).
  */
 export const SectionTitle = ({
   children,
-  icon: Icon,
   iconName,
   theme,
+  lead,
+  action,
 }: {
   children: ReactNode;
-  icon?: IconComponent;
   iconName?: string;
-  theme?: Theme;
+  theme: Theme;
+  lead?: ReactNode;
+  action?: ReactNode;
 }) => {
-  const Resolved = Icon ?? (iconName ? getIcon(iconName) : null);
-  const from = theme?.sectionTitle?.from || "#2563eb";
-  const to = theme?.sectionTitle?.to || "#22d3ee";
-  const gradientId = `section-title-${useId().replace(/[^\w-]/g, "")}`;
+  const Icon = iconName ? getIcon(iconName) : null;
 
   return (
-    <h2
-      className="text-3xl font-bold mb-8 tracking-tight bg-clip-text text-transparent text-center text-balance"
-      style={{ backgroundImage: `linear-gradient(to right, ${from}, ${to})` }}
-    >
-      {Resolved ? (
-        <span className="inline-flex items-center gap-2 justify-center">
-          <svg aria-hidden="true" width="0" height="0" className="absolute">
-            <defs>
-              <linearGradient
-                id={gradientId}
-                gradientUnits="userSpaceOnUse"
-                x1="0"
-                y1="0"
-                x2="24"
-                y2="0"
-              >
-                <stop offset="0%" stopColor={from} />
-                <stop offset="100%" stopColor={to} />
-              </linearGradient>
-            </defs>
-          </svg>
-          <Resolved
-            aria-hidden="true"
-            className="size-7 shrink-0"
-            color={`url(#${gradientId})`}
-          />
-          <span>{children}</span>
-        </span>
-      ) : (
-        children
-      )}
-    </h2>
+    <header className="mb-10 flex flex-wrap items-end justify-between gap-x-8 gap-y-5 md:mb-12">
+      <div className="min-w-0">
+        <h2
+          className="flex items-center gap-3 text-[clamp(1.875rem,3.6vw,2.875rem)] leading-[1.08] font-semibold tracking-[-0.035em]"
+          style={{ color: theme.page.text }}
+        >
+          {Icon ? (
+            <Icon
+              aria-hidden="true"
+              className="size-[0.72em] shrink-0"
+              style={{ color: theme.sectionTitle.to }}
+            />
+          ) : null}
+          {children}
+        </h2>
+        {lead ? (
+          <p
+            className="mt-4 max-w-[60ch] text-base leading-relaxed text-pretty md:text-lg"
+            style={{ color: theme.projects.body }}
+          >
+            {lead}
+          </p>
+        ) : null}
+      </div>
+      {action}
+    </header>
   );
 };

@@ -1,18 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   AlertCircle,
-  Award,
   CheckCircle2,
   Download,
   Eye,
-  FolderOpen,
-  GraduationCap,
   Info,
   Maximize2,
-  Menu,
   Minimize2,
   Save,
-  Share2,
   SlidersHorizontal,
   Trash2,
   Upload,
@@ -22,46 +17,33 @@ import { useContent } from "../application/useContent";
 import { updatePath } from "../application/updatePath";
 import { useBodyScrollLock } from "../../shared/presentation/hooks/scroll";
 import { useModalFocus } from "../../shared/presentation/hooks/focus";
-import { ColorField } from "./ColorField";
-import { MasterDetailList } from "../../shared/presentation/ui/MasterDetailList";
+import { type ListHeader } from "../../shared/presentation/ui/MasterDetailList";
 import { ScrollArea } from "../../shared/presentation/ui/ScrollArea";
-import { ImageManager } from "./ImageManager";
-import { MediaField } from "./MediaField";
-import { ThemePanel } from "./ThemePanel";
-import { HomePanel } from "./HomePanel";
-import { LibraryPanel } from "./LibraryPanel";
-import { AboutPanel } from "./AboutPanel";
-import { ServicesPanel } from "./ServicesPanel";
-import {
-  AdminSection,
-  ArrayChips,
-  CheckField,
-  DateField,
-  Field,
-  IconPicker,
-  TextArea,
-  TechChips,
-  type ContentPath,
-} from "./fields";
+import { ThemePanel } from "./panels/ThemePanel";
+import { HomePanel } from "./panels/HomePanel";
+import { LibraryPanel } from "./panels/LibraryPanel";
+import { ContactPanel } from "./panels/ContactPanel";
+import { SeoPanel } from "./panels/SeoPanel";
+import { HeaderPanel } from "./panels/HeaderPanel";
+import { ProjectsPanel } from "./panels/ProjectsPanel";
+import { CertificatesPanel } from "./panels/CertificatesPanel";
+import { FooterPanel } from "./panels/FooterPanel";
+import { AboutPanel } from "./panels/AboutPanel";
+import { ServicesPanel } from "./panels/ServicesPanel";
+import { ResumePanel } from "./panels/ResumePanel";
+import { SectionsColumn, SectionsDropdown, VisibilityButton, type PanelTab } from "./organisms/SectionsNav";
+import { libraryApi } from "../infrastructure/libraryApi";
+import { tidyLibrary } from "../application/tidyLibrary";
+import { isSectionHidden, PAGE_SECTIONS, withNav } from "../domain/pageSections";
+import type { NavLink } from "../domain/types";
+import type { ContentPath } from "./contentProps";
 import type { ContentStatus } from "../application";
 import type { Theme } from "../../shared/application/theme/defaultTheme";
+import { askConfirm } from "../../shared/presentation/ui/confirm";
+import { ConfirmDialog } from "../../shared/presentation/ui/ConfirmDialog";
 import { Toast } from "../../shared/presentation/ui/Toast";
 import { useToast, type ToastTone } from "../../shared/presentation/ui/useToast";
 import type { LucideIcon } from "lucide-react";
-
-
-const TABS = [
-  { id: "theme", label: "Tema" },
-  { id: "site", label: "Sitio / Nav" },
-  { id: "home", label: "Home" },
-  { id: "about", label: "Acerca" },
-  { id: "projects", label: "Proyectos" },
-  { id: "certificates", label: "Certificados" },
-  { id: "services", label: "Servicios" },
-  { id: "contact", label: "Contacto" },
-  { id: "footer", label: "Footer" },
-  { id: "library", label: "Biblioteca" },
-];
 
 const toolbarBtn =
   "w-8 h-8 grid place-items-center rounded text-gray-200 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 shrink-0";
@@ -91,13 +73,51 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
     lastSavedAt,
     theme,
   } = useContent();
-  const [tab, setTab] = useState("theme");
+  const [tab, setTab] = useState<PanelTab>("home");
   const [expanded, setExpanded] = useState(false);
   const { toast, show: showToast, hide: hideToast } = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
 
   const set = (path: ContentPath, value: unknown) =>
     updateContent((prev) => updatePath(prev, path, value));
+
+  /** Las secciones de la página siguen el orden de sus enlaces */
+  const setNav = (nav: NavLink[]) => updateContent((prev) => withNav(prev, nav));
+
+  /** Último contenido: «Guardar» espera a que se muevan los archivos y no debe pisar lo escrito entretanto */
+  const latest = useRef(content);
+  const saving = useRef(false);
+  /** Por qué no se ordenaron los archivos en el último guardado */
+  const tidyProblem = useRef("");
+  useLayoutEffect(() => {
+    latest.current = content;
+  });
+
+  /** Guarda y, de paso, deja cada archivo en la carpeta de su proyecto (p. ej. tras cambiar un título) */
+  const save = async () => {
+    if (saving.current) return;
+    saving.current = true;
+    tidyProblem.current = "";
+    try {
+      // Si ha movido algo, el contenido ya queda guardado
+      if (await tidyLibrary(libraryApi, () => latest.current, commitContent)) return;
+    } catch (err) {
+      tidyProblem.current = (err as Error).message;
+    } finally {
+      saving.current = false;
+    }
+    await saveToDisk();
+  };
+
+  const restore = async () => {
+    const accepted = await askConfirm({
+      title: "¿Restaurar el contenido?",
+      message: "Vuelve a lo último guardado en disco. Se pierden los cambios sin guardar.",
+      confirmLabel: "Restaurar",
+      tone: "danger",
+    });
+    if (accepted) resetContent();
+  };
 
   const setTheme = (path: ContentPath, value: string) => set(["theme", ...path], value);
 
@@ -108,6 +128,14 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
     if (!status || status === "idle") return;
     const meta = TOAST_META[status];
     if (!meta) return;
+    if (status === "saved" && tidyProblem.current) {
+      showToast(`Guardado, pero no se ordenaron los archivos: ${tidyProblem.current}`, "err", {
+        icon: AlertCircle,
+        duration: 8000,
+      });
+      tidyProblem.current = "";
+      return;
+    }
     // «Guardando…» sigue hasta que llega el resultado; el resto se cierra solo
     showToast(meta.text, meta.tone, {
       icon: meta.icon,
@@ -119,6 +147,17 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
   useBodyScrollLock();
   const dialogRef = useRef<HTMLDivElement>(null);
   useModalFocus(dialogRef, true, onClose);
+
+  const navProps = { content, updateContent, tab, onSelect: setTab };
+
+  /** Barra del editor abierto: las secciones de la página llevan ahí su «Visible / Oculta» */
+  const section = PAGE_SECTIONS.find((id) => id === tab);
+  const listHeader: ListHeader | undefined = section && {
+    action: <VisibilityButton content={content} updateContent={updateContent} id={section} withText />,
+    note: isSectionHidden(content, section)
+      ? "No sale en la página, ni tampoco los enlaces y botones que llevan a ella."
+      : null,
+  };
 
   return (
     <div
@@ -137,7 +176,7 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
     >
       <div
         className={`ml-auto h-full bg-zinc-950 border-l border-white/10 flex flex-col shadow-2xl ${
-          expanded ? "w-full max-w-none" : "w-full max-w-2xl"
+          expanded ? "w-full max-w-none" : "w-full max-w-5xl"
         }`}
       >
         <header className="flex items-center justify-between gap-3 px-4 py-3 border-b border-white/10 bg-zinc-900/80">
@@ -147,7 +186,7 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
               className="size-4 text-cyan-400 shrink-0"
             />
             <div className="min-w-0">
-              <h2 className="font-semibold text-sm">Panel local</h2>
+              <h2 className="font-semibold text-sm text-white">Panel local</h2>
               <p className="text-[11px] text-gray-500 truncate">
                 Textos · iconos · imágenes · tema
                 {lastSavedAt
@@ -159,7 +198,7 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
           <div className="flex items-center gap-1 flex-wrap justify-end">
             <button
               type="button"
-              onClick={saveToDisk}
+              onClick={save}
               className="inline-flex items-center gap-1.5 text-xs px-2.5 py-2 rounded bg-emerald-600 hover:bg-emerald-500 text-white min-h-9 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 shrink-0"
             >
               <Save aria-hidden="true" className="size-3.5" />
@@ -196,10 +235,7 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
             />
             <button
               type="button"
-              onClick={() => {
-                if (confirm("¿Restaurar contenido por defecto?"))
-                  resetContent();
-              }}
+              onClick={restore}
               className={toolbarBtn}
               title="Restaurar"
               aria-label="Restaurar contenido"
@@ -240,649 +276,65 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
           </div>
         </header>
 
-        <ScrollArea
-          as="nav"
-          axis="x"
-          aria-label="Secciones del panel"
-          outerClassName="shrink-0 border-b border-white/10 px-3 pt-2 pb-2"
-          className="flex gap-1"
-        >
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setTab(t.id)}
-              className={`text-xs px-3 py-2 rounded whitespace-nowrap min-h-9 transition-colors ${
-                tab === t.id
-                  ? "bg-cyan-500/20 text-cyan-200"
-                  : "text-gray-400 hover:text-white hover:bg-white/5"
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </ScrollArea>
+        <SectionsDropdown {...navProps} />
 
-        <ScrollArea outerClassName="flex-1 pr-(--sb-edge)" className="p-4 pr-2 space-y-4">
-          {tab === "library" && (
-            <LibraryPanel
-              content={content}
-              updateContent={updateContent}
-              commitContent={commitContent}
-              onOpenTab={setTab}
-            />
-          )}
-
-          {tab === "theme" && (
-            <ThemePanel
-              theme={theme}
-              setTheme={setTheme}
-              applyFullTheme={applyFullTheme}
-            />
-          )}
-
-          {tab === "site" && (
-            <>
-              <AdminSection title="Meta">
-                <Field
-                  label="Título"
-                  value={content.meta.title}
-                  onChange={(v) => set(["meta", "title"], v)}
-                />
-                <TextArea
-                  label="Descripción"
-                  value={content.meta.description}
-                  onChange={(v) => set(["meta", "description"], v)}
-                />
-                <MediaField
-                  label="Icono de pestaña (favicon)"
-                  folder="favicon"
-                  kind="image"
-                  placeholder="/favicon.ico, /images/favicon.svg o https://…"
-                  value={content.meta.favicon || ""}
-                  onChange={(v) => set(["meta", "favicon"], v)}
-                />
-                <Field
-                  label="Autor (SEO)"
-                  value={content.meta.author || ""}
-                  onChange={(v) => set(["meta", "author"], v)}
-                />
-                <Field
-                  label="URL pública del sitio (https://…)"
-                  value={content.meta.siteUrl || ""}
-                  onChange={(v) => set(["meta", "siteUrl"], v)}
-                />
-                <Field
-                  label="Imagen para compartir (og:image, 1200×630)"
-                  value={content.meta.image || ""}
-                  placeholder="/images/favicon/og.png o https://…"
-                  onChange={(v) => set(["meta", "image"], v)}
-                />
-              </AdminSection>
-              <AdminSection title="Marca">
-                <div className="grid grid-cols-2 gap-3">
-                  <Field
-                    label="Prefijo"
-                    value={content.brand.prefix}
-                    onChange={(v) => set(["brand", "prefix"], v)}
-                  />
-                  <Field
-                    label="Medio"
-                    value={content.brand.middle}
-                    onChange={(v) => set(["brand", "middle"], v)}
-                  />
-                  <Field
-                    label="Sufijo"
-                    value={content.brand.suffix}
-                    onChange={(v) => set(["brand", "suffix"], v)}
-                  />
-                  <Field
-                    label="Tag"
-                    value={content.brand.tag}
-                    onChange={(v) => set(["brand", "tag"], v)}
-                  />
-                </div>
-              </AdminSection>
-              <MasterDetailList
-                title="Navegación"
-                icon={Menu}
-                items={content.nav}
-                onChange={(v) => set(["nav"], v)}
-                getItemLabel={(item) => item?.label || "Sin label"}
-                createLabel="Añadir"
-                createPlaceholder="Label del enlace…"
-                emptyMessage="Sin enlaces de navegación. Crea el primero arriba."
-                onCreate={(label) => {
-                  const created = {
-                    id: `nav-${Date.now()}`,
-                    href: "#",
-                    label,
-                    color: theme.nav.base,
-                    hoverColor: theme.nav.base,
-                  };
-                  set(["nav"], [...content.nav, created]);
-                  return created;
-                }}
-                renderItem={(item, _, patch) => (
-                  <div className="grid gap-3">
-                    <Field
-                      label="Label"
-                      value={item.label}
-                      onChange={(v) => patch({ ...item, label: v })}
-                    />
-                    <Field
-                      label="Href"
-                      value={item.href}
-                      onChange={(v) => patch({ ...item, href: v })}
-                    />
-                    <CheckField
-                      label="Mostrar como botón"
-                      hint="Mismo estilo que los botones del hero (colores: Tema → Inicio → CTA2)."
-                      checked={item.button}
-                      onChange={(v) => patch({ ...item, button: v })}
-                    />
-                    {item.button ? (
-                      <IconPicker
-                        label="Icono del botón"
-                        value={item.icon || ""}
-                        onChange={(v) => patch({ ...item, icon: v })}
-                      />
-                    ) : (
-                      <>
-                        <ColorField
-                          label="Color"
-                          value={item.color || theme.nav.base}
-                          onChange={(v) => patch({ ...item, color: v })}
-                        />
-                        <ColorField
-                          label="Color hover (con alfa)"
-                          value={item.hoverColor || item.color || theme.nav.base}
-                          onChange={(v) => patch({ ...item, hoverColor: v })}
-                        />
-                      </>
-                    )}
-                  </div>
-                )}
+        <div className="flex min-h-0 flex-1">
+          <SectionsColumn {...navProps} />
+          {/* key: cada sección se abre desde arriba */}
+          <ScrollArea key={tab} outerClassName="min-w-0 flex-1 pr-(--sb-edge)" className="p-4 pr-2 space-y-4">
+            {tab === "library" && (
+              <LibraryPanel
+                content={content}
+                updateContent={updateContent}
+                commitContent={commitContent}
+                onOpenTab={(id) => setTab(id as PanelTab)}
               />
-            </>
-          )}
+            )}
 
-          {tab === "home" && (
-            <HomePanel content={content} set={set} />
-          )}
+            {tab === "resume" && <ResumePanel content={content} commitContent={commitContent} />}
 
-          {tab === "about" && (
-            <AboutPanel content={content} set={set} />
-          )}
-
-          {tab === "projects" && (
-            <>
-              <AdminSection title="Cabecera">
-                <Field
-                  label="Título"
-                  value={content.projects.title}
-                  onChange={(v) => set(["projects", "title"], v)}
-                />
-                <IconPicker
-                  label="Icono"
-                  value={content.projects.titleIcon}
-                  onChange={(v) => set(["projects", "titleIcon"], v)}
-                />
-              </AdminSection>
-              <MasterDetailList
-                title="Proyectos"
-                icon={FolderOpen}
-                items={content.projects.items}
-                onChange={(v) => set(["projects", "items"], v)}
-                getItemId={(item, index) => item?.id ?? index}
-                getItemLabel={(item) => item?.title || "Sin título"}
-                createLabel="Añadir"
-                createPlaceholder="Nombre del nuevo proyecto…"
-                emptyMessage="Aún no hay proyectos. Crea el primero arriba."
-                onCreate={(label) => {
-                  const created = {
-                    id: `p-${Date.now()}`,
-                    title: label,
-                    description: "",
-                    techs: [],
-                    images: [],
-                    href: "",
-                    repo: false,
-                    github: "",
-                    showGithub: true,
-                  };
-                  set(["projects", "items"], [
-                    ...content.projects.items,
-                    created,
-                  ]);
-                  return created;
-                }}
-                renderItem={(item, _, patch) => (
-                  <div className="grid gap-3">
-                    <Field
-                      label="Título"
-                      value={item.title}
-                      onChange={(v) => patch({ ...item, title: v })}
-                    />
-                    <TextArea
-                      label="Descripción"
-                      value={item.description}
-                      onChange={(v) => patch({ ...item, description: v })}
-                    />
-                    <TextArea
-                      label="Detalles del modal (uno por línea)"
-                      value={(item.details ?? []).join("\n")}
-                      rows={4}
-                      onChange={(v) =>
-                        patch({
-                          ...item,
-                          details: v
-                            .split("\n")
-                            .map((line) => line.trim())
-                            .filter(Boolean),
-                        })
-                      }
-                    />
-                    <TechChips
-                      label="Techs"
-                      value={item.techs || []}
-                      onChange={(v) => patch({ ...item, techs: v })}
-                    />
-                    <Field
-                      label="URL de «Ver proyecto»"
-                      value={item.href}
-                      placeholder="https://… (vacío = sin «Ver proyecto»)"
-                      onChange={(v) => patch({ ...item, href: v })}
-                    />
-                    <CheckField
-                      label="Icono enlace externo"
-                      hint={
-                        item.href?.trim()
-                          ? "Solo cambia el icono de «Ver proyecto» (↗ en vez de →)."
-                          : "Sin URL, la tarjeta no muestra «Ver proyecto»."
-                      }
-                      checked={item.repo}
-                      onChange={(v) => patch({ ...item, repo: v })}
-                    />
-                    <Field
-                      label="Repositorio de GitHub"
-                      type="url"
-                      value={item.github}
-                      placeholder="https://github.com/usuario/repo (vacío = sin botón)"
-                      onChange={(v) => patch({ ...item, github: v })}
-                    />
-                    <CheckField
-                      label="Mostrar botón de GitHub"
-                      hint={
-                        item.github?.trim()
-                          ? "Icono de GitHub a la izquierda de «Ver proyecto»; abre el repositorio."
-                          : "Sin URL del repositorio, la tarjeta no muestra el botón."
-                      }
-                      checked={item.showGithub !== false}
-                      onChange={(v) => patch({ ...item, showGithub: v })}
-                    />
-                    <ImageManager
-                      label="Imágenes del proyecto"
-                      folder={`projects/${item.id || "misc"}`}
-                      images={item.images || []}
-                      onChange={(v) => patch({ ...item, images: v })}
-                    />
-                  </div>
-                )}
+            {tab === "theme" && (
+              <ThemePanel
+                content={content}
+                set={set}
+                theme={theme}
+                setTheme={setTheme}
+                applyFullTheme={applyFullTheme}
               />
-            </>
-          )}
+            )}
 
-          {tab === "certificates" && (
-            <>
-              <AdminSection title="Cabecera">
-                <Field
-                  label="Título"
-                  value={content.certificates.title}
-                  onChange={(v) => set(["certificates", "title"], v)}
-                />
-                <IconPicker
-                  label="Icono"
-                  value={content.certificates.titleIcon}
-                  onChange={(v) => set(["certificates", "titleIcon"], v)}
-                />
-                <TextArea
-                  label="Descripción"
-                  value={content.certificates.description}
-                  onChange={(v) => set(["certificates", "description"], v)}
-                />
-              </AdminSection>
-              <MasterDetailList
-                title="Certificados"
-                icon={Award}
-                items={content.certificates.items}
-                onChange={(v) => set(["certificates", "items"], v)}
-                getItemId={(item, index) => item?.id ?? index}
-                getItemLabel={(item) => item?.title || "Sin título"}
-                createLabel="Añadir"
-                createPlaceholder="Nombre del certificado…"
-                emptyMessage="Aún no hay certificados. Crea el primero arriba."
-                onCreate={(label) => {
-                  const created = {
-                    id: `c-${Date.now()}`,
-                    title: label,
-                    issuer: "",
-                    date: "",
-                    techs: [],
-                    images: [],
-                    href: "",
-                    icon: "Award",
-                  };
-                  set(["certificates", "items"], [
-                    ...content.certificates.items,
-                    created,
-                  ]);
-                  return created;
-                }}
-                renderItem={(item, _, patch) => (
-                  <div className="grid gap-3">
-                    <Field
-                      label="Título"
-                      value={item.title}
-                      onChange={(v) => patch({ ...item, title: v })}
-                    />
-                    <Field
-                      label="Emisor"
-                      value={item.issuer}
-                      onChange={(v) => patch({ ...item, issuer: v })}
-                    />
-                    <DateField
-                      label="Fecha"
-                      value={item.date}
-                      onChange={(v) => patch({ ...item, date: v })}
-                    />
-                    <Field
-                      label="URL"
-                      value={item.href || ""}
-                      onChange={(v) => patch({ ...item, href: v })}
-                    />
-                    <IconPicker
-                      label="Icono"
-                      value={item.icon}
-                      onChange={(v) => patch({ ...item, icon: v })}
-                    />
-                    <TechChips
-                      label="Techs"
-                      value={item.techs || []}
-                      onChange={(v) => patch({ ...item, techs: v })}
-                    />
-                    <ImageManager
-                      label="Imágenes"
-                      folder="certificates"
-                      images={item.images || []}
-                      onChange={(v) => patch({ ...item, images: v })}
-                    />
-                  </div>
-                )}
-              />
-            </>
-          )}
+            {tab === "seo" && <SeoPanel content={content} set={set} />}
 
-          {tab === "services" && (
-            <ServicesPanel content={content} set={set} />
-          )}
+            {tab === "header" && <HeaderPanel content={content} set={set} setNav={setNav} theme={theme} />}
 
-          {tab === "contact" && (
-            <>
-              <AdminSection title="Cabecera">
-                <Field
-                  label="Título"
-                  value={content.contact.title}
-                  onChange={(v) => set(["contact", "title"], v)}
-                />
-                <IconPicker
-                  label="Icono"
-                  value={content.contact.titleIcon}
-                  onChange={(v) => set(["contact", "titleIcon"], v)}
-                />
-              </AdminSection>
+            {tab === "home" && (
+              <HomePanel content={content} set={set} />
+            )}
 
-              {/* Mismo bloque que Servicios → Contacto comercial (services.contact) */}
-              <AdminSection title="Datos de contacto">
-                <div className="grid gap-3">
-                  <Field
-                    label="Título del panel lateral"
-                    value={content.services?.contact?.title || ""}
-                    onChange={(v) => set(["services", "contact", "title"], v)}
-                  />
-                  <IconPicker
-                    label="Icono del título"
-                    value={content.services?.contact?.titleIcon || "Mail"}
-                    onChange={(v) =>
-                      set(["services", "contact", "titleIcon"], v)
-                    }
-                  />
-                  <Field
-                    label="Correo"
-                    value={content.services?.contact?.email || ""}
-                    onChange={(v) => set(["services", "contact", "email"], v)}
-                  />
-                  <IconPicker
-                    label="Icono correo"
-                    value={content.services?.contact?.emailIcon || "Mail"}
-                    onChange={(v) =>
-                      set(["services", "contact", "emailIcon"], v)
-                    }
-                  />
-                  <Field
-                    label="Teléfono / WhatsApp"
-                    value={content.services?.contact?.phone || ""}
-                    onChange={(v) => set(["services", "contact", "phone"], v)}
-                  />
-                  <IconPicker
-                    label="Icono teléfono"
-                    value={content.services?.contact?.phoneIcon || "MessageCircle"}
-                    onChange={(v) =>
-                      set(["services", "contact", "phoneIcon"], v)
-                    }
-                  />
-                  <IconPicker
-                    label="Icono ubicación"
-                    value={content.services?.contact?.locationIcon || "MapPin"}
-                    onChange={(v) =>
-                      set(["services", "contact", "locationIcon"], v)
-                    }
-                  />
-                  <Field
-                    label="Vigencia"
-                    value={content.services?.contact?.validity || ""}
-                    onChange={(v) =>
-                      set(["services", "contact", "validity"], v)
-                    }
-                  />
-                </div>
-              </AdminSection>
+            {tab === "about" && (
+              <AboutPanel content={content} set={set} header={listHeader} />
+            )}
 
-              <AdminSection title="Campos e iconos">
-                <div className="grid gap-3">
-                  <IconPicker
-                    label="Icono nombre"
-                    value={content.contact.fields.nameIcon}
-                    onChange={(v) => set(["contact", "fields", "nameIcon"], v)}
-                  />
-                  <IconPicker
-                    label="Icono email"
-                    value={content.contact.fields.emailIcon}
-                    onChange={(v) => set(["contact", "fields", "emailIcon"], v)}
-                  />
-                  <IconPicker
-                    label="Icono teléfono"
-                    value={content.contact.fields.phoneIcon}
-                    onChange={(v) => set(["contact", "fields", "phoneIcon"], v)}
-                  />
-                  <IconPicker
-                    label="Icono servicio de interés"
-                    value={content.contact.fields.subjectIcon}
-                    onChange={(v) =>
-                      set(["contact", "fields", "subjectIcon"], v)
-                    }
-                  />
-                  <IconPicker
-                    label="Icono plan"
-                    value={content.contact.fields.planIcon}
-                    onChange={(v) => set(["contact", "fields", "planIcon"], v)}
-                  />
-                  <IconPicker
-                    label="Icono mensaje"
-                    value={content.contact.fields.messageIcon}
-                    onChange={(v) =>
-                      set(["contact", "fields", "messageIcon"], v)
-                    }
-                  />
-                  <IconPicker
-                    label="Icono enviar"
-                    value={content.contact.fields.submitIcon}
-                    onChange={(v) =>
-                      set(["contact", "fields", "submitIcon"], v)
-                    }
-                  />
-                  <Field
-                    label="Placeholder nombre"
-                    value={content.contact.fields.namePlaceholder}
-                    onChange={(v) =>
-                      set(["contact", "fields", "namePlaceholder"], v)
-                    }
-                  />
-                  <Field
-                    label="Placeholder email"
-                    value={content.contact.fields.emailPlaceholder}
-                    onChange={(v) =>
-                      set(["contact", "fields", "emailPlaceholder"], v)
-                    }
-                  />
-                  <Field
-                    label="Placeholder teléfono"
-                    value={content.contact.fields.phonePlaceholder}
-                    onChange={(v) =>
-                      set(["contact", "fields", "phonePlaceholder"], v)
-                    }
-                  />
-                  <Field
-                    label="Etiqueta servicio de interés (asunto del correo)"
-                    value={content.contact.fields.subjectLabel}
-                    onChange={(v) =>
-                      set(["contact", "fields", "subjectLabel"], v)
-                    }
-                  />
-                  {(
-                    [
-                      ["planLabel", "Etiqueta plan (solo si el servicio tiene planes)"],
-                      ["planNone", "Opción «sin plan decidido»"],
-                      ["acceptAllLabel", "Casilla «aceptar todo»"],
-                      ["acceptTermsPrefix", "Texto antes de «Términos y Condiciones»"],
-                      ["acceptPrivacyPrefix", "Texto antes de «Política de Privacidad»"],
-                      ["consentError", "Aviso si falta aceptar"],
-                    ] as const
-                  ).map(([key, label]) => (
-                    <Field
-                      key={key}
-                      label={label}
-                      value={content.contact.fields[key]}
-                      onChange={(v) => set(["contact", "fields", key], v)}
-                    />
-                  ))}
-                  <Field
-                    label="Placeholder mensaje"
-                    value={content.contact.fields.messagePlaceholder}
-                    onChange={(v) =>
-                      set(["contact", "fields", "messagePlaceholder"], v)
-                    }
-                  />
-                  <Field
-                    label="Botón enviar"
-                    value={content.contact.fields.submitLabel}
-                    onChange={(v) =>
-                      set(["contact", "fields", "submitLabel"], v)
-                    }
-                  />
-                  <Field
-                    label="Éxito"
-                    value={content.contact.successMessage}
-                    onChange={(v) => set(["contact", "successMessage"], v)}
-                  />
-                  <Field
-                    label="Error"
-                    value={content.contact.errorMessage}
-                    onChange={(v) => set(["contact", "errorMessage"], v)}
-                  />
-                  <Field
-                    label="Enviando…"
-                    value={content.contact.sendingLabel}
-                    onChange={(v) => set(["contact", "sendingLabel"], v)}
-                  />
-                </div>
-              </AdminSection>
-            </>
-          )}
+            {tab === "projects" && <ProjectsPanel content={content} set={set} header={listHeader} />}
 
-          {tab === "footer" && (
-            <>
-              <AdminSection title="Textos">
-                <Field
-                  label="Copyright (nombre)"
-                  value={content.footer.copyrightName}
-                  onChange={(v) => set(["footer", "copyrightName"], v)}
-                />
-                <Field
-                  label="Aria nav pie"
-                  value={content.footer.linksLabel}
-                  onChange={(v) => set(["footer", "linksLabel"], v)}
-                />
-              </AdminSection>
-              <MasterDetailList
-                title="Redes"
-                icon={Share2}
-                items={content.footer.socials}
-                onChange={(v) => set(["footer", "socials"], v)}
-                getItemLabel={(item) => item?.label || "Sin label"}
-                createLabel="Añadir"
-                createPlaceholder="Label de la red…"
-                emptyMessage="Sin redes sociales. Crea la primera arriba."
-                onCreate={(label) => {
-                  const created = {
-                    id: `social-${Date.now()}`,
-                    href: "https://",
-                    label,
-                    icon: "Link2",
-                  };
-                  set(["footer", "socials"], [
-                    ...content.footer.socials,
-                    created,
-                  ]);
-                  return created;
-                }}
-                renderItem={(item, _, patch) => (
-                  <div className="grid gap-3">
-                    <Field
-                      label="Label"
-                      value={item.label}
-                      onChange={(v) => patch({ ...item, label: v })}
-                    />
-                    <Field
-                      label="Href"
-                      value={item.href}
-                      onChange={(v) => patch({ ...item, href: v })}
-                    />
-                    <IconPicker
-                      label="Icono"
-                      value={item.icon}
-                      onChange={(v) => patch({ ...item, icon: v })}
-                    />
-                  </div>
-                )}
-              />
-            </>
-          )}
-        </ScrollArea>
+            {tab === "certificates" && <CertificatesPanel content={content} set={set} header={listHeader} />}
+
+            {tab === "services" && (
+              <ServicesPanel content={content} set={set} header={listHeader} />
+            )}
+
+            {tab === "contact" && (
+              <ContactPanel content={content} set={set} header={listHeader} />
+            )}
+
+            {tab === "footer" && <FooterPanel content={content} set={set} />}
+          </ScrollArea>
+        </div>
       </div>
 
       {/* Aviso flotante de estado */}
       <Toast toast={toast} onClose={hideToast} />
+      <ConfirmDialog />
     </div>
   );
 }

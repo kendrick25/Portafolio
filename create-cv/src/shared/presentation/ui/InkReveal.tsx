@@ -14,6 +14,8 @@ const DOT_STEP = 12; // distancia entre manchas a lo largo del trazo (px)
 const DOT_LIMIT = 160; // máximo de manchas vivas a la vez
 const SIZE_JITTER = 0.45; // variación aleatoria del tamaño de cada mancha
 const EDGE_SEGMENTS = 32; // vértices del contorno irregular
+/** Tras un scroll se espera este tiempo: al girar la rueda la mano mueve un poco el ratón, y eso no es un trazo */
+const SCROLL_REST_MS = 200;
 
 const easeOutCubic = (t: number) => 1 - (1 - t) ** 3;
 
@@ -77,8 +79,10 @@ export function InkReveal({
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
     const interactive = finePointer.matches;
     // Sin ratón: capa fija y tenue, sin canvas
-    canvas.hidden = !interactive;
-    layer.style.opacity = interactive ? "1" : String(staticOpacity);
+    canvas.hidden = true;
+    // Con ratón, la capa y su máscara solo existen mientras hay trazo: ni la capa puede asomar
+    // ni la máscara quedarse un instante con el color del tema anterior
+    layer.style.opacity = interactive ? "0" : String(staticOpacity);
     if (!interactive) return undefined;
 
     const dots: Dot[] = [];
@@ -86,6 +90,8 @@ export function InkReveal({
     let height = 0;
     let frame = 0;
     let last: { x: number; y: number } | null = null;
+    let screen = { x: NaN, y: NaN };
+    let scrolledAt = -Infinity;
 
     const fillMask = () => {
       ctx.globalCompositeOperation = "source-over";
@@ -126,11 +132,20 @@ export function InkReveal({
         traceBlot(ctx, d.x, d.y, r, d.phase);
         ctx.fill();
       }
-      frame = dots.length ? requestAnimationFrame(draw) : 0;
+      if (dots.length) {
+        frame = requestAnimationFrame(draw);
+        return;
+      }
+      frame = 0;
+      layer.style.opacity = "0";
+      canvas.hidden = true;
     };
 
     const kick = () => {
-      if (!frame) frame = requestAnimationFrame(draw);
+      if (frame) return;
+      canvas.hidden = false;
+      layer.style.opacity = "1";
+      frame = requestAnimationFrame(draw);
     };
 
     const addDot = (x: number, y: number) => {
@@ -146,6 +161,10 @@ export function InkReveal({
 
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
+      // Al hacer scroll la página se mueve bajo un ratón quieto: eso no es un trazo
+      if (e.screenX === screen.x && e.screenY === screen.y) return;
+      screen = { x: e.screenX, y: e.screenY };
+      if (performance.now() - scrolledAt < SCROLL_REST_MS) return;
       const rect = root.getBoundingClientRect();
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
@@ -162,10 +181,17 @@ export function InkReveal({
     const onLeave = () => {
       last = null;
     };
+    // Sin esto, el siguiente trazo uniría dos puntos separados por todo lo desplazado: un destello
+    const onScroll = () => {
+      scrolledAt = performance.now();
+      last = null;
+    };
 
-    // Cambio de tema: repintar la máscara aunque no haya manchas
+    // Cambio de tema con un trazo a la vista: la máscara cambia de color a la vez que la página
     repaintRef.current = () => {
-      if (!frame) fillMask();
+      if (!frame) return;
+      cancelAnimationFrame(frame);
+      draw();
     };
 
     resize();
@@ -173,10 +199,12 @@ export function InkReveal({
     observer.observe(root);
     host.addEventListener("pointermove", onMove);
     host.addEventListener("pointerleave", onLeave);
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       observer.disconnect();
       host.removeEventListener("pointermove", onMove);
       host.removeEventListener("pointerleave", onLeave);
+      window.removeEventListener("scroll", onScroll);
       cancelAnimationFrame(frame);
       repaintRef.current = () => {};
     };

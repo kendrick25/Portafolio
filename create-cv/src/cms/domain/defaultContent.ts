@@ -1,4 +1,6 @@
 /** Fuente única de contenido del sitio (editable en el panel local). */
+import { HERO_GREETING } from "./heroTitle";
+import { ACCENT, ACCENT_2 } from "./textParts";
 import { defaultTheme } from "../../shared/application/theme/defaultTheme";
 import { defaultServices } from "./defaultServices";
 import type { Content } from "./types";
@@ -18,12 +20,15 @@ export const defaultContent: Content = {
     image: "/images/favicon/og.png",
   },
   theme: defaultTheme,
+  /** Pintado al cambiar claro ↔ oscuro: `duration` en ms (200–2000) */
+  themePaint: { enabled: true, duration: 1100, effect: "melt", edge: false, toDark: "right", toLight: "left" },
   services: defaultServices,
   brand: {
-    prefix: "Mail",
-    middle: "To",
-    suffix: ".Code",
-    tag: "</>",
+    parts: [
+      { text: "Mail" },
+      { text: "To", color: ACCENT },
+      { text: ".Code </>", color: ACCENT_2 },
+    ],
   },
   nav: [
     {
@@ -64,11 +69,10 @@ export const defaultContent: Content = {
     fullText: "<MailTo.Code/>",
   },
   home: {
-    greeting: "Hola",
-    greetingSuffix: ",",
-    name: "soy Kendrick Alejandro Sánchez Beitia",
+    title: [{ text: "Hola, ", color: HERO_GREETING }, { text: "soy Kendrick Alejandro Sánchez Beitia" }],
     paragraph:
       "Soy un desarrollador que disfruta creando aplicaciones de escritorio y web, de forma que sean limpias y escalables. Mi objetivo es crear soluciones que ofrezcan un rendimiento óptimo y una experiencia de usuario excepcional.",
+    availability: { enabled: true, status: "available", text: "", working: false, role: "", company: "" },
     /** Animación de escritura del saludo: `speed` = ms por letra (20–200) */
     typing: {
       enabled: true,
@@ -284,7 +288,7 @@ export const defaultContent: Content = {
         {
           heading: "5. Enlaces a sitios de terceros",
           paragraphs: [
-            "El Sitio puede incluir enlaces a repositorios, redes profesionales u otros sitios externos. Esos enlaces se ofrecen por conveniencia; no controlamos su contenido ni sus políticas y no nos hacemos responsables de ellos.",
+            "El Sitio puede incluir enlaces a repositorios, redes profesionales u otros sitios externos. Esos enlaces se ofrecen por conveniencia; no controlo su contenido ni sus políticas y no me hago responsable de ellos.",
           ],
         },
         {
@@ -296,7 +300,7 @@ export const defaultContent: Content = {
         {
           heading: "7. Modificaciones",
           paragraphs: [
-            "Podemos actualizar estos términos en cualquier momento. La versión vigente será siempre la publicada en el Sitio. Si no estás de acuerdo con algún cambio, deja de usar el Sitio.",
+            "Puedo actualizar estos términos en cualquier momento. La versión vigente será siempre la publicada en el Sitio. Si no estás de acuerdo con algún cambio, deja de usar el Sitio.",
           ],
         },
         {
@@ -317,9 +321,9 @@ export const defaultContent: Content = {
           ],
         },
         {
-          heading: "2. Datos que tratamos",
+          heading: "2. Datos que trato",
           paragraphs: [
-            "Solo solicitamos los datos necesarios para responderte cuando usas el formulario de contacto o escribes por los canales del Sitio, por ejemplo:",
+            "Solo solicito los datos necesarios para responderte cuando usas el formulario de contacto o escribes por los canales del Sitio, por ejemplo:",
           ],
           list: [
             "Nombre",
@@ -330,7 +334,7 @@ export const defaultContent: Content = {
         {
           heading: "3. Finalidad y base legal",
           paragraphs: [
-            "Tratamos tus datos para atender consultas, preparar cotizaciones de servicios digitales y mantener la comunicación profesional contigo. La base es tu consentimiento al contactarnos y, en su caso, la aplicación de medidas precontractuales a petición tuya.",
+            "Trato tus datos para atender consultas, preparar cotizaciones de servicios digitales y mantener la comunicación profesional contigo. La base es tu consentimiento al contactarme y, en su caso, la aplicación de medidas precontractuales a petición tuya.",
           ],
         },
         {
@@ -342,13 +346,13 @@ export const defaultContent: Content = {
         {
           heading: "5. Destinatarios",
           paragraphs: [
-            "No vendemos ni cedemos tus datos a terceros. Solo se accede a ellos para responder tu solicitud. Si usamos proveedores técnicos (por ejemplo, hosting o correo), ellos tratan los datos por cuenta nuestra con las garantías correspondientes.",
+            "No vendo ni cedo tus datos a terceros. Solo accedo a ellos para responder tu solicitud. Si uso proveedores técnicos (por ejemplo, hosting o correo), ellos tratan los datos por mi cuenta con las garantías correspondientes.",
           ],
         },
         {
           heading: "6. Tus derechos",
           paragraphs: [
-            "Puedes ejercer los derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad escribiéndonos por los canales del Sitio, acreditando tu identidad cuando sea necesario.",
+            "Puedes ejercer los derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad escribiéndome por los canales del Sitio, acreditando tu identidad cuando sea necesario.",
           ],
         },
         {
@@ -360,13 +364,13 @@ export const defaultContent: Content = {
         {
           heading: "8. Contenido de terceros (certificados y proyectos)",
           paragraphs: [
-            "Las imágenes de certificados y proyectos se publican como parte del portafolio profesional. Los certificados pueden incluir el nombre del titular y el logo del emisor; los derechos de emisión y de las marcas citadas pertenecen a sus titulares. No tratamos esos documentos como base de datos de usuarios finales.",
+            "Las imágenes de certificados y proyectos se publican como parte del portafolio profesional. Los certificados pueden incluir el nombre del titular y el logo del emisor; los derechos de emisión y de las marcas citadas pertenecen a sus titulares. No trato esos documentos como base de datos de usuarios finales.",
           ],
         },
         {
           heading: "9. Cambios en esta política",
           paragraphs: [
-            "Podemos actualizar esta política para reflejar cambios legales o del Sitio. La versión vigente es la publicada aquí.",
+            "Puedo actualizar esta política para reflejar cambios legales o del Sitio. La versión vigente es la publicada aquí.",
           ],
         },
         {

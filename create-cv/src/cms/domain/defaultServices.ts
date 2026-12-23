@@ -8,32 +8,33 @@ export const defaultServices: ServicesContent = {
     ideal: "Ideal",
     info: "Información",
     infoEmpty: "Sin información.",
+    priceNotice: "Los precios son negociables y están sujetos a una evaluación previa.",
   },
   titleIcon: "Rocket",
   intro: {
-    heading: "¿Cómo ayudamos a crecer tu negocio?",
+    heading: "¿Cómo puedo ayudar a tu negocio a crecer?",
     paragraph:
-      "Nuestros servicios están pensados para trabajar por separado o en conjunto, según lo que tu empresa necesite hoy. Elige un servicio para ver sus planes.",
+      "Puedes contratar cada servicio por separado o combinarlos, según lo que tu empresa necesite hoy. Elige un servicio para ver sus planes.",
     services: [
       {
         id: "consultoria",
         title: "Consultoría estratégica",
         description:
-          "Te ayudamos a ordenar tu negocio, definir metas claras y corregir lo que hoy te hace perder tiempo o dinero.",
+          "Te ayudo a ordenar tu negocio, definir metas claras y corregir lo que hoy te hace perder tiempo o dinero.",
         icon: "Target",
       },
       {
         id: "bi",
         title: "Análisis de datos (BI)",
         description:
-          "Convertimos tus archivos de Excel y registros dispersos en gráficos claros y automáticos para que sepas exactamente cómo va tu negocio.",
+          "Convierto tus archivos de Excel y registros dispersos en gráficos claros que se actualizan solos, para que sepas cómo va tu negocio.",
         icon: "ChartColumn",
       },
       {
         id: "web",
         title: "Desarrollo web",
         description:
-          "Creamos tu página web, tienda en línea o sistema a medida para atraer clientes, proyectar confianza y vender por internet.",
+          "Creo tu página web, tienda en línea o sistema a medida para que atraigas clientes, transmitas confianza y vendas por internet.",
         icon: "Globe",
       },
       {
@@ -58,7 +59,7 @@ export const defaultServices: ServicesContent = {
       title: "Consultoría estratégica",
       icon: "Target",
       description:
-        "Te damos claridad sobre qué hacer, en qué orden y cómo medir si tu negocio realmente está avanzando.",
+        "Te ayudo a decidir qué hacer, en qué orden y cómo medir si tu negocio está avanzando.",
       tableTitle: "Comparativa de planes de consultoría",
       plans: [
         {
@@ -143,7 +144,7 @@ export const defaultServices: ServicesContent = {
       title: "Análisis de datos e inteligencia de negocios",
       icon: "ChartColumn",
       description:
-        "Ordenamos la información de tu empresa para que dejes de perder horas armando reportes manuales y veas ventas, gastos y operaciones en pantallas claras.",
+        "Ordeno la información de tu empresa para que dejes de armar reportes a mano y veas ventas, gastos y operaciones en pantallas claras.",
       tableTitle: "Comparativa de planes (BI)",
       plans: [
         {
@@ -219,13 +220,13 @@ export const defaultServices: ServicesContent = {
           ],
         },
       ],
-      etlTitle: "¿Cómo preparamos tus datos? (Proceso ETL)",
+      etlTitle: "¿Cómo preparo tus datos? (Proceso ETL)",
       etlIntro:
         "Todos los planes incluyen ETL: reunir tus datos, limpiar errores o duplicados y dejarlos listos para que los reportes sean 100% confiables.",
       etlSteps: [
         {
           plan: "Estándar",
-          text: "Preparación puntual: limpiamos Excel/Sheets y dejamos una base lista para analizar.",
+          text: "Preparación puntual: limpio tus archivos de Excel o Sheets y dejo una base lista para analizar.",
         },
         {
           plan: "Profesional",
@@ -242,7 +243,7 @@ export const defaultServices: ServicesContent = {
       title: "Desarrollo web",
       icon: "Globe",
       description:
-        "Creamos sitios rápidos, claros y adaptados a celulares para que tus clientes te encuentren, confíen y te contacten o compren fácilmente.",
+        "Creo sitios rápidos, claros y adaptados a celulares para que tus clientes te encuentren, confíen en ti y te contacten o compren con facilidad.",
       tableTitle: "Comparativa de planes web",
       plans: [
         {
@@ -489,7 +490,7 @@ export const defaultServices: ServicesContent = {
   notIncluded: {
     title: "¿Qué no está incluido por defecto?",
     description:
-      "Para evitar sorpresas, los planes base no incluyen estos costos externos (te asesoramos o los agregamos como servicio adicional):",
+      "Para evitar sorpresas, estos costos externos no forman parte de los planes base. Puedo asesorarte o añadirlos como servicio adicional:",
     items: [
       "Dominio (.com), hosting —excepto planes mensuales de Plataforma—, servidores en la nube y licencias de terceros (Power BI Pro, Google Workspace, pasarelas o CRM).",
       "Anuncios en Google/Instagram/Facebook y manejo diario de redes sociales.",
@@ -498,32 +499,32 @@ export const defaultServices: ServicesContent = {
     ],
   },
   process: {
-    title: "¿Cómo trabajamos?",
+    title: "¿Cómo trabajo?",
     steps: [
       {
         n: 1,
-        title: "Conocemos tu negocio",
-        text: "Metas, clientes y qué necesitas resolver.",
+        title: "Conozco tu negocio",
+        text: "Me cuentas tus metas, quiénes son tus clientes y qué necesitas resolver.",
       },
       {
         n: 2,
         title: "Propuesta clara",
-        text: "Alcance, fechas, revisiones e inversión exacta por escrito.",
+        text: "Recibes por escrito el alcance, las fechas, las revisiones y la inversión exacta.",
       },
       {
         n: 3,
         title: "Desarrollo con avances",
-        text: "Etapa a etapa, con aprobación antes de seguir.",
+        text: "Avanzo por etapas y espero tu aprobación antes de seguir con la siguiente.",
       },
       {
         n: 4,
         title: "Entrega y capacitación",
-        text: "Publicamos o entregamos tableros y enseñamos a tu equipo.",
+        text: "Publico tu sitio o entrego tus tableros, y enseño a tu equipo a usarlos.",
       },
       {
         n: 5,
         title: "Acompañamiento opcional",
-        text: "Revisión de resultados y mantenimiento o seguimiento mensual.",
+        text: "Si lo necesitas, reviso los resultados y me encargo del mantenimiento o del seguimiento mensual.",
       },
     ],
   },
@@ -567,5 +568,3 @@ export const defaultServices: ServicesContent = {
     validity: "Vigencia de la propuesta: 15 días calendario",
   },
 };
-
-export default defaultServices;

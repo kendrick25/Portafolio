@@ -3,7 +3,12 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { useBodyScrollLock } from "../hooks/scroll";
 import { useModalFocus } from "../hooks/focus";
-import type { LegalDocument } from "../../../cms/domain/types";
+
+/** Documento por apartados */
+export interface LegalDocument {
+  title: string;
+  sections: { heading: string; paragraphs: string[]; list?: string[] }[];
+}
 
 /**
  * Modal legal estilo MILORD (LegalModal / openLegalModal):

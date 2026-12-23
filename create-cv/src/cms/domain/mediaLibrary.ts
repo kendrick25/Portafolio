@@ -68,9 +68,9 @@ export function groupRefsBySrc(refs: ImageRef[]): Map<string, ImageRef[]> {
 }
 
 const SECTION_LABELS: Partial<Record<keyof Content, string>> = {
-  meta: "Sitio",
+  meta: "SEO",
   brand: "Marca",
-  home: "Home",
+  home: "Hero",
   about: "Acerca",
   projects: "Proyectos",
   certificates: "Certificados",
@@ -82,8 +82,8 @@ const SECTION_LABELS: Partial<Record<keyof Content, string>> = {
 
 /** Pestaña del panel donde se edita cada sección (si la hay) */
 const SECTION_TABS: Partial<Record<keyof Content, string>> = {
-  meta: "site",
-  brand: "site",
+  meta: "seo",
+  brand: "header",
   home: "home",
   about: "about",
   projects: "projects",

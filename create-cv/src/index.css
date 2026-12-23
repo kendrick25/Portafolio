@@ -1,35 +1,119 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, Menlo, monospace;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 html,
 body {
   margin: 0;
   padding: 0;
-  font-family: "Space Grotesk", sans-serif;
+  font-family: var(--font-sans);
   background: #0a0a0a;
-  color: #f3f4f6;
+  color: #ededed;
+  -webkit-font-smoothing: antialiased;
 }
 
-:focus-visible {
-  outline: 2px solid #3b82f6;
-  outline-offset: 2px;
+/* En la capa base: las utilidades de cada componente pueden ajustarlo */
+/* Con ratón o panel táctil, la página no rebota al seguir deslizando en el tope.
+   En pantallas táctiles se conserva el gesto del navegador (tirar para recargar). */
+@media (hover: hover) and (pointer: fine) {
+  html {
+    overscroll-behavior-y: none;
+  }
+}
+
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  /* --accent: acento del tema (lo fija App.tsx) */
+  :focus-visible {
+    outline: 2px solid var(--accent, #60a5fa);
+    outline-offset: 2px;
+  }
 }
 
 ::selection {
-  background: rgba(59, 130, 246, 0.35);
-  color: #fff;
+  background: color-mix(in srgb, var(--accent, #60a5fa) 35%, transparent);
 }
 
-/* Fade del overlay de transición de tema (claro ↔ oscuro) */
-@keyframes themeWipeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+/* Pintado al cambiar de tema (hooks/themePaint): la página nueva («theme-next») va encima de la
+   anterior («root») y el script anima su recorte o su máscara. */
+@property --paint-at {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+::view-transition-old(root),
+::view-transition-new(theme-next) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-group(root),
+::view-transition-group(theme-next) {
+  animation: none;
+}
+
+/* Línea del borde: asoma el fondo del grupo alrededor de la página nueva */
+.theme-painting-edge::view-transition-group(theme-next) {
+  background: var(--accent, #60a5fa);
+  clip-path: inset(100%);
+}
+
+.theme-painting-fade::view-transition-new(theme-next) {
+  mask-image: linear-gradient(
+    var(--paint-angle),
+    #000 calc(var(--paint-at) - var(--paint-soft)),
+    transparent var(--paint-at)
+  );
+}
+.theme-painting-fade.theme-painting-out::view-transition-new(theme-next) {
+  mask-image: radial-gradient(
+    circle,
+    #000 calc(var(--paint-at) - var(--paint-soft)),
+    transparent var(--paint-at)
+  );
+}
+.theme-painting-fade.theme-painting-in::view-transition-new(theme-next) {
+  mask-image: radial-gradient(
+    circle,
+    transparent calc(100% - var(--paint-at)),
+    #000 calc(100% - var(--paint-at) + var(--paint-soft))
+  );
+}
+
+/* Tapada hasta que el script la descubre: sin esto podría verse entera un instante */
+::view-transition-new(theme-next) {
+  clip-path: inset(100%);
+}
+.theme-painting-fade::view-transition-new(theme-next) {
+  clip-path: none;
+}
+
+.theme-painting *,
+.theme-painting *::before,
+.theme-painting *::after {
+  transition: none !important;
 }
 
 @layer utilities {
+  /* Entrada de la lista de Select */
+  @keyframes select-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+
   @keyframes blink {
     0%,
     100% {
@@ -60,10 +144,10 @@ body {
 
 .reveal {
   opacity: 0;
-  transform: translateY(20px);
+  transform: translateY(12px);
   transition:
-    opacity 0.7s ease,
-    transform 0.7s ease;
+    opacity 0.5s var(--ease-out),
+    transform 0.5s var(--ease-out);
 }
 
 .reveal.visible {

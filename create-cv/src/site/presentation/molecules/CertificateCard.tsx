@@ -2,10 +2,9 @@ import { ExternalLink } from "lucide-react";
 import { CardLink, MediaCard } from "./MediaCard";
 import { SkillBadgeList } from "../../../shared/presentation/ui/SkillBadge";
 import { getIcon } from "../../../shared/presentation/icons/IconRegistry";
-import { useContent } from "../../../cms/application";
+import { useSiteContent, type Certificate } from "../../../cms/application";
 import { formatDate, isIsoDate } from "../../../shared/application/date";
 import type { GalleryCollection } from "../../../shared/presentation/ui/ImageGallery";
-import type { Certificate } from "../../../cms/domain/types";
 
 type CertificateCardProps = Pick<Certificate, "title"> &
   Partial<Omit<Certificate, "id" | "title">> & { collection?: GalleryCollection };
@@ -20,7 +19,7 @@ export const CertificateCard = ({
   icon = "Award",
   collection,
 }: CertificateCardProps) => {
-  const { theme } = useContent();
+  const { theme } = useSiteContent();
   const t = theme.certificates;
   const CardIcon = getIcon(icon);
 
@@ -66,8 +65,8 @@ export const CertificateCard = ({
       />
 
       {href ? (
-        <div className="flex justify-end mt-auto">
-          <CardLink href={href} tokens={t} icon={ExternalLink} className="text-sm">
+        <div className="flex mt-auto">
+          <CardLink href={href} tokens={t} icon={ExternalLink}>
             Ver certificado
           </CardLink>
         </div>

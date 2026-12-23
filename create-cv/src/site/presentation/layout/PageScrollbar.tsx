@@ -1,11 +1,11 @@
 // Barra de scroll personalizada de la página (port de MILORD PageChrome + initScrollbar)
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { useContent } from "../../../cms/application";
+import { useSiteContent } from "../../../cms/application";
 import { maxPageScroll, usePageScrollFrame, scrollBehavior } from "../../../shared/presentation/hooks/scroll";
 
 export function PageScrollbar() {
-  const { theme } = useContent();
+  const { theme } = useSiteContent();
   const w = theme.widget;
   const thumbRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);

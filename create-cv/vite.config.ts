@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -6,12 +7,17 @@ import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { ADMIN_API_HEADER } from "./src/cms/infrastructure/adminApi.ts";
+import { safeFileBase } from "./src/shared/application/text.ts";
 import type { ContactEnv } from "./worker/contact.ts";
 import {
   buildRobots,
   buildSeoHead,
   buildSitemap,
 } from "./src/cms/infrastructure/seo.ts";
+import { isGenericName } from "./src/cms/domain/libraryFolders.ts";
+import { deployContent } from "./src/cms/domain/deployContent.ts";
+import { deployBuildPlugin } from "./server/deployBuild.ts";
+import { handleResume } from "./server/resumeApi.ts";
 import { DOCUMENT_EXTENSIONS, IMAGE_EXTENSIONS, VIDEO_EXTENSIONS } from "./src/shared/application/media.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -31,13 +37,6 @@ type HttpError = Error & { status: number };
 function httpError(status: number, message: string): HttpError {
   return Object.assign(new Error(message), { status });
 }
-
-/** Nombre de archivo seguro (sin extensión): mismo criterio que al subir */
-const safeBaseName = (name: unknown): string =>
-  String(name)
-    .replace(/[^a-zA-Z0-9_-]/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 48);
 
 /**
  * Carpeta de subida dentro de public/images: admite subcarpetas ("projects/dfacescan-1").
@@ -66,6 +65,41 @@ function resolveLibraryFile(src: unknown): string {
   }
   if (!fs.existsSync(full)) throw httpError(404, "El archivo no existe");
   return full;
+}
+
+/**
+ * Mueve archivos dentro de public/images, todos o ninguno: si uno falla se deshacen los
+ * anteriores. No sobrescribe ni cambia extensiones, y quita las carpetas que quedan vacías.
+ */
+function moveLibraryFiles(moves: unknown): void {
+  if (!Array.isArray(moves)) throw httpError(400, "Faltan los archivos");
+  const plan = moves.map(({ from, to }: { from?: unknown; to?: unknown }) => {
+    const source = resolveLibraryFile(from);
+    const parts = /^\/images\/([a-zA-Z0-9_/-]+)\/([a-zA-Z0-9_-]+)(\.[a-z0-9]+)$/.exec(String(to));
+    if (!parts || parts[3] !== path.extname(source).toLowerCase() || safeFolder(parts[1]) !== parts[1]) {
+      throw httpError(400, "Destino no válido");
+    }
+    return { source, target: path.join(publicImages, ...parts[1].split("/"), parts[2] + parts[3]) };
+  });
+  const done: typeof plan = [];
+  try {
+    for (const move of plan) {
+      if (fs.existsSync(move.target)) throw httpError(409, `Ya existe ${toPublicUrl(move.target)}`);
+      fs.mkdirSync(path.dirname(move.target), { recursive: true });
+      fs.renameSync(move.source, move.target);
+      done.push(move);
+    }
+  } catch (err) {
+    for (const move of done.reverse()) fs.renameSync(move.target, move.source);
+    throw err;
+  }
+  for (const { source } of plan) {
+    let dir = path.dirname(source);
+    while (dir !== publicImages && fs.existsSync(dir) && !fs.readdirSync(dir).length) {
+      fs.rmdirSync(dir);
+      dir = path.dirname(dir);
+    }
+  }
 }
 
 const toPublicUrl = (full: string): string =>
@@ -193,7 +227,7 @@ function adminApiPlugin(): Plugin {
           if (req.method === "POST" && url.pathname === "/__admin/images/rename") {
             const { src, name } = JSON.parse((await readBody(req, 4096)).toString("utf8"));
             const from = resolveLibraryFile(src);
-            const base = safeBaseName(name ?? "");
+            const base = safeFileBase(name ?? "");
             if (!base) throw httpError(400, "Nombre no válido");
             const to = path.join(path.dirname(from), base + path.extname(from).toLowerCase());
             if (to !== from) {
@@ -203,6 +237,12 @@ function adminApiPlugin(): Plugin {
               fs.renameSync(from, to);
             }
             res.end(JSON.stringify({ ok: true, url: toPublicUrl(to) }));
+            return;
+          }
+
+          if (req.method === "POST" && url.pathname === "/__admin/images/move") {
+            moveLibraryFiles(JSON.parse((await readBody(req)).toString("utf8")).moves);
+            res.end(JSON.stringify({ ok: true }));
             return;
           }
 
@@ -258,7 +298,8 @@ function adminApiPlugin(): Plugin {
                 res.end(JSON.stringify({ error: "No file" }));
                 return;
               }
-              filename = fileField.name;
+              // El cuerpo se leyó byte a byte: el nombre viene en UTF-8
+              filename = Buffer.from(fileField.name, "binary").toString("utf8");
               buffer = fileField.buffer;
             }
 
@@ -270,7 +311,9 @@ function adminApiPlugin(): Plugin {
               return;
             }
             // Nunca sobrescribe: si el nombre existe se numera (foto.png → foto-2.png)
-            const base = safeBaseName(path.parse(filename).name) || "imagen";
+            // Un nombre que no dice nada («imagen.png» al pegar) pasa a ser el de su carpeta
+            const original = safeFileBase(path.parse(filename).name);
+            const base = !original || isGenericName(original) ? folder.split("/").pop()! : original;
             let safe = base + ext;
             for (let n = 2; fs.existsSync(path.join(destDir, safe)); n++) {
               safe = `${base}-${n}${ext}`;
@@ -281,6 +324,21 @@ function adminApiPlugin(): Plugin {
             res.setHeader("Content-Type", "application/json");
             res.end(JSON.stringify({ ok: true, url: publicUrl }));
             return;
+          }
+
+          if (/^\/__admin\/resume(\/|$)/.test(url.pathname)) {
+            const result = await handleResume({
+              method: req.method ?? "GET",
+              url,
+              readJson: async () => JSON.parse((await readBody(req)).toString("utf8")),
+              fail: httpError,
+            });
+            if (result) {
+              const isPdf = Buffer.isBuffer(result);
+              if (isPdf) res.setHeader("Content-Type", "application/pdf");
+              res.end(isPdf ? result : JSON.stringify(result));
+              return;
+            }
           }
 
           res.statusCode = 404;
@@ -363,8 +421,21 @@ function contactDevPlugin(): Plugin {
 
 const SEO_PLACEHOLDER = "<!-- seo:head -->";
 
+/**
+ * WhatsApp y otras apps guardan la imagen para compartir por su URL: con la huella del
+ * archivo en ella, al cambiar la imagen vuelven a pedirla.
+ */
+function versionedImage(url: string | undefined): string | undefined {
+  if (!url?.startsWith("/images/")) return url;
+  const file = path.join(__dirname, "public", decodeURI(url));
+  if (!fs.existsSync(file)) return url;
+  return `${url}?v=${createHash("sha256").update(fs.readFileSync(file)).digest("hex").slice(0, 8)}`;
+}
+
+/** Sin lo oculto en el panel: tampoco debe salir en los metadatos */
 function readSiteContent(): Parameters<typeof buildSeoHead>[0] {
-  return JSON.parse(fs.readFileSync(contentFile, "utf8"));
+  const content = deployContent(JSON.parse(fs.readFileSync(contentFile, "utf8")));
+  return { ...content, meta: { ...content.meta, image: versionedImage(content.meta.image) } };
 }
 
 /**
@@ -392,11 +463,14 @@ function seoPlugin(): Plugin {
 }
 
 export default defineConfig({
+  // El panel escribe aquí mientras se edita el currículum: no debe recargar la página
+  server: { watch: { ignored: ["**/curriculum/**"] } },
   plugins: [
     react(),
     tailwindcss(),
     adminApiPlugin(),
     contactDevPlugin(),
     seoPlugin(),
+    deployBuildPlugin(contentFile),
   ],
 });

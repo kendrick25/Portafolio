@@ -2,10 +2,9 @@
  * Techs: string | { name, icon }.
  * Normaliza y resuelve icono (explícito o por nombre conocido).
  */
-import type { Tech } from "../../../cms/domain/types";
 
 /** Tech como puede venir del contenido (texto, objeto o vacío; `label` en datos antiguos) */
-export type TechInput = Tech | { name?: string; label?: string; icon?: string } | null | undefined;
+export type TechInput = string | { name?: string; label?: string; icon?: string } | null | undefined;
 
 /** Nombre tech → icono del registry (fallback si no se eligió uno) */
 export const TECH_ICON_HINTS: Record<string, string> = {
@@ -116,8 +115,4 @@ export function normalizeTech(tech: TechInput): { name: string; icon: string } {
     TECH_ICON_HINTS[name.toLowerCase()] ||
     "";
   return { name, icon };
-}
-
-export function techIconName(tech: TechInput): string {
-  return normalizeTech(tech).icon;
 }

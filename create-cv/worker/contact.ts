@@ -21,11 +21,13 @@ import {
   contactSubjects,
   validateContact,
 } from "../src/site/domain/contactForm";
+import { publicContent, type Content } from "../src/cms/application/contract";
 import siteContent from "../src/cms/infrastructure/siteContent.json" with { type: "json" };
 
-/** Asuntos y planes válidos = servicios publicados en el contenido desplegado */
-const SUBJECTS = contactSubjects(siteContent.services);
-const PLANS = contactPlans(siteContent.services);
+/** Asuntos y planes válidos = servicios publicados en el contenido desplegado, sin los ocultos */
+const { services } = publicContent(siteContent as unknown as Content);
+const SUBJECTS = contactSubjects(services);
+const PLANS = contactPlans(services);
 
 /**
  * Plan elegido tal como lo ve el visitante en el desplegable («Profesional · $1,200 – $2,200»).

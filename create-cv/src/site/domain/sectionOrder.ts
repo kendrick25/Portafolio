@@ -1,21 +1,29 @@
-// Orden de las secciones de la página: el de la navegación del panel.
-// Header, hero y footer no entran: van siempre fijos (arriba / abajo).
+// Qué secciones se ven en la página, en qué orden, y qué enlaces siguen teniendo destino.
+import {
+  isSectionHidden,
+  linkedSection,
+  sectionOrder,
+  type PageSectionId,
+  type Content,
+  type NavLink,
+} from "../../cms/application/contract";
 
-/**
- * Ids de sección ordenados como los enlaces `#id` de la navegación.
- * Las secciones que no están en la navegación no desaparecen: van al final,
- * en su orden por defecto. Los enlaces a ids desconocidos se ignoran.
- * @param sectionIds orden por defecto
- */
-export function orderSections(
-  nav: ({ href?: string } | null | undefined)[] | null | undefined,
-  sectionIds: string[]
-): string[] {
-  const known = new Set(sectionIds);
-  const fromNav: string[] = [];
-  for (const item of nav || []) {
-    const id = typeof item?.href === "string" && item.href.startsWith("#") ? item.href.slice(1) : "";
-    if (known.has(id) && !fromNav.includes(id)) fromNav.push(id);
-  }
-  return [...fromNav, ...sectionIds.filter((id) => !fromNav.includes(id))];
+/** Secciones visibles, en el orden del panel */
+export const visibleSections = (content: Content): PageSectionId[] =>
+  sectionOrder(content).filter((id) => !isSectionHidden(content, id));
+
+/** false si el enlace lleva a una sección oculta: no debe mostrarse */
+export function hasTarget(content: Content, href: string | null | undefined): boolean {
+  const id = linkedSection(href);
+  return id === null || !isSectionHidden(content, id);
+}
+
+/** Enlaces del menú: sin los ocultos ni los que llevan a una sección oculta */
+export const visibleNav = (content: Content): NavLink[] =>
+  (content.nav || []).filter((link) => link && !link.hidden && hasTarget(content, link.href));
+
+/** Icono de un enlace del menú: el suyo o, si no tiene, el del título de su sección */
+export function navIcon(content: Content, link: NavLink): string {
+  const id = linkedSection(link.href);
+  return link.icon || (id ? content[id].titleIcon : "");
 }

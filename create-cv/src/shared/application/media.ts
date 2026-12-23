@@ -30,6 +30,8 @@ export interface MediaItem {
   alt?: string;
   frame?: Partial<MediaFrame>;
   video?: Partial<VideoOptions>;
+  /** No sale en la web; sigue en el panel */
+  hidden?: boolean;
 }
 
 /** Ajustes de un medio (p. ej. el fondo del hero) guardados aparte de su ruta */

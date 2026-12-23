@@ -1,10 +1,10 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ComponentType } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState, type ComponentType } from "react";
 import "./index.css";
 import "./shared/presentation/styles/scrollbars.css";
-import { ContentProvider, useContent } from "./cms/application";
+import { ContentProvider, useSiteContent, type PageSectionId } from "./cms/application";
+import { contentStore } from "./cms/infrastructure/contentStore";
+import { paintTheme } from "./shared/presentation/hooks/themePaint";
 import { LoadingScreen } from "./site/presentation/layout/LoadingScreen";
-import { prefersReducedMotion } from "./shared/presentation/hooks/motion";
-import { ThemeTransition } from "./site/presentation/layout/ThemeTransition";
 import { Navbar } from "./site/presentation/layout/Navbar";
 import { MobileMenu } from "./site/presentation/layout/MobileMenu";
 import { Footer } from "./site/presentation/layout/Footer";
@@ -16,17 +16,16 @@ import { Projects } from "./site/presentation/sections/Projects";
 import { Certificates } from "./site/presentation/sections/Certificates";
 import { DigitalServices } from "./site/presentation/sections/DigitalServices";
 import { Contact } from "./site/presentation/sections/Contact";
-import { orderSections } from "./site/domain/sectionOrder";
+import { visibleSections } from "./site/domain/sectionOrder";
 
-/** Secciones que se ordenan según la navegación (id = ancla `#id`); Home va siempre primero */
-const SECTIONS: Record<string, ComponentType> = {
+/** Secciones que se ordenan y ocultan desde el panel (id = ancla `#id`); Home va siempre primero */
+const SECTIONS: Record<PageSectionId, ComponentType> = {
   about: About,
   projects: Projects,
   certificates: Certificates,
   services: DigitalServices,
   contact: Contact,
 };
-const SECTION_IDS = Object.keys(SECTIONS);
 
 // Panel local solo en dev: en build la rama se elimina y el admin no entra al bundle
 const AdminLauncher = import.meta.env.DEV
@@ -35,29 +34,12 @@ const AdminLauncher = import.meta.env.DEV
     )
   : null;
 
-/** Duración del overlay al cambiar claro ↔ oscuro (antes 780 ms) */
-const THEME_WIPE_MS = 420;
-
 function Site() {
-  const { content, colorMode, theme } = useContent();
+  const { content, colorMode, theme } = useSiteContent();
   /** false mientras se ve la pantalla de carga (en cada carga de la página) */
   const [isLoaded, setIsLoaded] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [themeWipe, setThemeWipe] = useState(false);
-  const skipFirstMode = useRef(true);
   const markLoaded = useCallback(() => setIsLoaded(true), []);
-
-  // Animación de carga/descarga al cambiar claro ↔ oscuro
-  useEffect(() => {
-    if (skipFirstMode.current) {
-      skipFirstMode.current = false;
-      return;
-    }
-    if (prefersReducedMotion()) return;
-    setThemeWipe(true);
-    const t = setTimeout(() => setThemeWipe(false), THEME_WIPE_MS);
-    return () => clearTimeout(t);
-  }, [colorMode]);
 
   useEffect(() => {
     document.title = content.meta.title;
@@ -83,17 +65,17 @@ function Site() {
     document.body.style.color = theme.page.text;
 
     const root = document.documentElement;
+    root.style.setProperty("--accent", theme.sectionTitle.to);
     root.style.setProperty("--sb-color", theme.widget.progressTo);
     root.style.setProperty("--sb-color-solid", theme.widget.accent);
     root.style.colorScheme = colorMode === "light" ? "light" : "dark";
     // Mismo criterio que el estilo crítico de index.html (fondo antes del CSS)
     root.classList.toggle("light", colorMode === "light");
-  }, [content.meta, theme.page, theme.widget, colorMode]);
+  }, [content.meta, theme.page, theme.widget, theme.sectionTitle, colorMode]);
 
   return (
     <>
       {!isLoaded && <LoadingScreen onComplete={markLoaded} />}
-      {themeWipe && <ThemeTransition mode={colorMode} />}
       <div
         className={`min-h-screen transition-opacity duration-700 flex flex-col ${
           isLoaded ? "opacity-100" : "opacity-0"
@@ -108,8 +90,8 @@ function Site() {
         <ScrollProgress />
         <main className="flex-1">
           <Home ready={isLoaded} />
-          {orderSections(content.nav, SECTION_IDS).map((id) => {
-            const Section = SECTIONS[id]!;
+          {visibleSections(content).map((id) => {
+            const Section = SECTIONS[id];
             return <Section key={id} />;
           })}
         </main>
@@ -128,7 +110,7 @@ function Site() {
 
 function App() {
   return (
-    <ContentProvider>
+    <ContentProvider store={contentStore} paintTheme={paintTheme}>
       <Site />
     </ContentProvider>
   );

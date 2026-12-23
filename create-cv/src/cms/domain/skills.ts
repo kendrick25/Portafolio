@@ -1,6 +1,7 @@
 // Grupos de skills de «Acerca de mí»: lista ordenada de { id, label, icon, items }.
 // Antes era un objeto fijo { frontend, backend }; se sigue aceptando al leer.
 
+import { newId } from "../../shared/application/id";
 import type { SkillGroup } from "./types";
 
 /** Iconos que usaba la versión con dos grupos fijos */
@@ -17,6 +18,7 @@ const normalizeGroup = (group: RawGroup, fallbackId: string): SkillGroup => ({
   label: typeof group.label === "string" ? group.label : "",
   icon: typeof group.icon === "string" ? group.icon : LEGACY_ICONS[fallbackId] || "",
   items: Array.isArray(group.items) ? group.items : [],
+  ...(group.hidden === true ? { hidden: true } : {}),
 });
 
 /** Lista de grupos a partir del formato actual (array) o del antiguo ({ frontend, backend }). */
@@ -34,7 +36,7 @@ export function toSkillGroups(skills: unknown): SkillGroup[] {
 
 /** Grupo vacío con id único (estable para el orden y la clave de React) */
 export const newSkillGroup = (label = "Nuevo grupo"): SkillGroup => ({
-  id: `skill-${Date.now().toString(36)}`,
+  id: newId("skill"),
   label,
   icon: "",
   items: [],

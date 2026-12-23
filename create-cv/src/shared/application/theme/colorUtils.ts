@@ -69,14 +69,40 @@ export function mixColors(input: unknown, other: unknown, weight: number): strin
   return formatColor({ r: mix(a.r, b.r), g: mix(a.g, b.g), b: mix(a.b, b.b), a: a.a });
 }
 
-export function cssAlpha(input: unknown, fallback: unknown = 1): number {
-  const c = parseColor(input ?? fallback);
-  return c.a;
+/** Luminancia relativa WCAG (ignora el alfa) */
+function luminance(input: unknown): number {
+  const { r, g, b } = parseColor(input);
+  const lin = (v: number) => {
+    const c = v / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 }
 
-export function rgbaParts(input: unknown): string {
-  const { r, g, b, a } = parseColor(input);
-  return `${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)}, ${a}`;
+/** Contraste WCAG entre dos colores opacos (1…21) */
+export function contrastRatio(a: unknown, b: unknown): number {
+  const x = luminance(a);
+  const y = luminance(b);
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+
+/**
+ * Acerca `color` a `ink` lo justo para llegar a `ratio` sobre `background`
+ * (AA de texto normal: 4.5). Si ya cumple, no cambia.
+ */
+export function readableOn(color: unknown, background: unknown, ink: unknown, ratio = 4.5): string {
+  const solid = withAlpha(color, 1);
+  for (let w = 0; w < 1; w += 0.05) {
+    const candidate = mixColors(solid, ink, w);
+    if (contrastRatio(candidate, background) >= ratio) return candidate;
+  }
+  return withAlpha(ink, 1);
+}
+
+/** ¿Es un gris (sin tono apreciable)? */
+export function isNeutral(input: unknown): boolean {
+  const { r, g, b } = parseColor(input);
+  return Math.max(r, g, b) - Math.min(r, g, b) < 20;
 }
 
 function rgbToHex(r: number, g: number, b: number): string {

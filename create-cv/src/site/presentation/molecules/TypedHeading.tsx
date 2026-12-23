@@ -19,11 +19,14 @@ const gradientText = (from: string, to: string): CSSProperties => ({
   color: "transparent",
 });
 
-/** Cursor de ancho 0 (no mueve el texto) apoyado en la línea base */
+/**
+ * Cursor fuera del flujo, apoyado en la línea base. Su ancla es un `inline` vacío y no un
+ * `inline-block`: este permitiría cortar la palabra por el cursor y el título cambiaría de líneas.
+ */
 const Caret = ({ color, blink }: { color: string; blink: boolean }) => (
-  <span aria-hidden="true" className="relative inline-block w-0">
+  <span aria-hidden="true" className="relative">
     <span
-      className={`absolute bottom-[-0.12em] left-[0.04em] h-[0.95em] w-[0.07em] rounded-full ${blink ? "animate-blink" : ""}`}
+      className={`absolute bottom-[0.18em] left-[0.04em] h-[0.95em] w-[0.07em] rounded-full ${blink ? "animate-blink" : ""}`}
       style={{ backgroundColor: color }}
     />
   </span>

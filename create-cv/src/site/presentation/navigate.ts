@@ -1,5 +1,6 @@
+import type { MouseEvent } from "react";
 import { prefersReducedMotion } from "../../shared/presentation/hooks/motion";
-import { maxPageScroll, scrollBehavior } from "../../shared/presentation/hooks/scroll";
+import { maxPageScroll } from "../../shared/presentation/hooks/scroll";
 
 /** Evento: el visitante elige un plan/paquete en Servicios y el formulario lo recoge */
 export const CONTACT_PLAN_EVENT = "portafolio:select-contact-plan";
@@ -7,6 +8,15 @@ export const CONTACT_PLAN_EVENT = "portafolio:select-contact-plan";
 export type ContactPlanDetail = { subject?: string; plan?: string };
 
 let activeScrollRaf = 0;
+
+/** Si el visitante mueve la página mientras baja sola, manda él */
+const USER_SCROLL = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
+
+function stopScroll(): void {
+  cancelAnimationFrame(activeScrollRaf);
+  activeScrollRaf = 0;
+  USER_SCROLL.forEach((type) => window.removeEventListener(type, stopScroll));
+}
 
 /**
  * Scroll lento hasta `id` (suavizado, ~1.4 s). Con «reducir movimiento» salta al destino.
@@ -16,8 +26,7 @@ export function scrollToIdSlow(id: string, durationMs = 1400): void {
   const el = document.getElementById(id);
   if (!el) return;
 
-  cancelAnimationFrame(activeScrollRaf);
-  activeScrollRaf = 0;
+  stopScroll();
 
   const commitHash = () => {
     if (window.location.hash !== `#${id}`) {
@@ -53,11 +62,25 @@ export function scrollToIdSlow(id: string, durationMs = 1400): void {
     if (t < 1) {
       activeScrollRaf = requestAnimationFrame(step);
     } else {
-      activeScrollRaf = 0;
+      stopScroll();
       commitHash();
     }
   };
+  USER_SCROLL.forEach((type) => window.addEventListener(type, stopScroll, { passive: true }));
   activeScrollRaf = requestAnimationFrame(step);
+}
+
+/**
+ * Clic en un enlace `#seccion`: baja despacio en vez de saltar. Los demás enlaces y los
+ * clics con modificador (abrir en otra pestaña) siguen su curso normal.
+ */
+export function onSectionLinkClick(e: MouseEvent<HTMLAnchorElement>): void {
+  const href = e.currentTarget.getAttribute("href") ?? "";
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const id = href.startsWith("#") ? href.slice(1) : "";
+  if (!id || !document.getElementById(id)) return;
+  e.preventDefault();
+  scrollToIdSlow(id);
 }
 
 /** Elige servicio + plan en el formulario de contacto y baja lento hasta él */
@@ -88,14 +111,5 @@ export function goHome(event?: { preventDefault: () => void }): void {
     }
   }
 
-  const el = document.getElementById("home");
-  if (el) {
-    el.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
-  } else {
-    window.scrollTo({ top: 0, behavior: scrollBehavior() });
-  }
-
-  if (window.location.hash !== "#home") {
-    history.replaceState(null, "", "#home");
-  }
+  scrollToIdSlow("home");
 }

@@ -14,7 +14,8 @@ export const RevealOnScroll = ({ children }: { children: ReactNode }) => {
           observer.unobserve(node);
         }
       },
-      { threshold: 0.15, rootMargin: "0px 0px -50px 0px" }
+      // Umbral 0: en móvil hay secciones de varias pantallas y un % de su alto no llegaría a verse
+      { threshold: 0, rootMargin: "0px 0px -80px 0px" }
     );
 
     observer.observe(node);

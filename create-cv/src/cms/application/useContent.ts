@@ -10,6 +10,8 @@ export type ContentStatus = "idle" | "saving" | "saved" | "error" | "imported" |
 
 export interface ContentContextValue {
   content: Content;
+  /** Lo mismo sin lo oculto: lo que lee la web */
+  siteContent: Content;
   /** Tema resuelto (defaultTheme + contenido + modo claro/oscuro) */
   theme: Theme;
   colorMode: ColorMode;
@@ -32,4 +34,10 @@ export function useContent(): ContentContextValue {
   const ctx = useContext(ContentContext);
   if (!ctx) throw new Error("useContent must be used within ContentProvider");
   return ctx;
+}
+
+/** Contenido para la web: sin los elementos ni los bloques ocultos en el panel */
+export function useSiteContent(): Pick<ContentContextValue, "content" | "theme" | "colorMode" | "toggleColorMode" | "setColorMode"> {
+  const { siteContent, theme, colorMode, toggleColorMode, setColorMode } = useContent();
+  return { content: siteContent, theme, colorMode, toggleColorMode, setColorMode };
 }

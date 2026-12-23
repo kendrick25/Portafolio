@@ -1,36 +1,24 @@
-import type { MouseEvent } from "react";
-import { useContent } from "../../../cms/application";
+import { useSiteContent } from "../../../cms/application";
 import { AccentWipe } from "../../../shared/presentation/ui/AccentWipe";
 import { accentGradient } from "../../../shared/presentation/ui/accentPaint";
 import { getIcon } from "../../../shared/presentation/icons/IconRegistry";
 import { CtaLink } from "./CtaLink";
+import { useActiveSection } from "../useActiveSection";
+import { onSectionLinkClick } from "../navigate";
+import { visibleNav } from "../../domain/sectionOrder";
 
 /**
- * Enlaces de la navegación. Los marcados como botón en el panel (`button`) se pintan
- * como los CTA del hero, con los colores del CTA secundario del tema.
- * `buttonSize`: tamaño de esos botones (header: sm; menú móvil: lg).
+ * Enlaces de la barra superior (el menú móvil tiene los suyos). Los marcados como botón en
+ * el panel (`button`) se pintan como los CTA del hero, con los colores del CTA secundario.
  */
-export const NavLinks = ({
-  onNavigate,
-  className = "",
-  itemClassName = "",
-  getStaggerClass,
-  wipe = false,
-  buttonSize = "sm",
-}: {
-  onNavigate?: (e: MouseEvent<HTMLAnchorElement>) => void;
-  className?: string;
-  itemClassName?: string;
-  getStaggerClass?: () => string;
-  wipe?: boolean;
-  buttonSize?: "sm" | "lg";
-}) => {
-  const { content, colorMode, theme } = useContent();
+export const NavLinks = ({ className = "" }: { className?: string }) => {
+  const { content, colorMode, theme } = useSiteContent();
   const isLight = colorMode === "light";
   const accent = accentGradient(theme);
 
   // «Inicio» ya se filtra en ContentProvider (normalizeNav): la marca lleva al home.
-  const links = content.nav || [];
+  const links = visibleNav(content);
+  const active = useActiveSection(links.map((l) => l.href).filter((href) => href.startsWith("#")));
 
   return (
     <>
@@ -41,12 +29,11 @@ export const NavLinks = ({
             <CtaLink
               key={`${href}-${label}`}
               href={href}
-              onClick={onNavigate}
+              onClick={onSectionLinkClick}
               tokens={theme.home.ctaSecondary}
-              size={buttonSize}
-              className={getStaggerClass ? getStaggerClass() : ""}
+              size="sm"
             >
-              {Icon ? <Icon aria-hidden="true" className={buttonSize === "sm" ? "size-4" : "size-5"} /> : null}
+              {Icon ? <Icon aria-hidden="true" className="size-4" /> : null}
               {label}
             </CtaLink>
           );
@@ -55,20 +42,18 @@ export const NavLinks = ({
         // en modo claro se usan los del tema para mantener contraste.
         const base = (!isLight && color) || theme.nav.base;
         const hover =
-          (!isLight && hoverColor) || (isLight ? theme.page.text : base);
+          (!isLight && hoverColor) || theme.page.text;
+        const isActive = active === href;
         return (
           <a
             key={`${href}-${label}`}
             href={href}
-            onClick={onNavigate}
-            className={`${className} ${itemClassName} ${
-              wipe
-                ? "group [color:var(--c)]"
-                : "[color:var(--c)] hover:[color:var(--ch)] focus-visible:[color:var(--ch)]"
-            } ${getStaggerClass ? getStaggerClass() : ""}`.trim()}
-            style={{ "--c": base, "--ch": hover }}
+            onClick={onSectionLinkClick}
+            aria-current={isActive ? "true" : undefined}
+            className={`group [color:var(--c)] ${className}`}
+            style={{ "--c": isActive ? theme.page.text : base, "--ch": hover }}
           >
-            {wipe ? <AccentWipe label={label} bar={accent} /> : label}
+            <AccentWipe label={label} bar={accent} />
           </a>
         );
       })}

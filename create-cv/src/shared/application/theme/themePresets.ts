@@ -3,7 +3,7 @@
  * «Default» = defaultTheme (el actual del sitio).
  */
 import { defaultTheme, type Theme, type ThemeInput } from "./defaultTheme";
-import { withAlpha } from "./colorUtils";
+import { contrastRatio, withAlpha } from "./colorUtils";
 import { deepMerge } from "../object";
 
 /** Paleta predefinida del panel; `theme` null = solo defaultTheme */
@@ -42,6 +42,9 @@ interface AccentInput {
   cta2Hover?: string;
 }
 
+/** Texto de un botón de color: blanco si se lee (AA); si no, casi negro */
+const textOn = (bg: string) => (contrastRatio("#ffffff", bg) >= 4.5 ? "#ffffff" : "#0a0a0a");
+
 /** Acentos compartidos para no repetir toda la estructura en cada preset */
 function accents({
   mid,
@@ -60,7 +63,6 @@ function accents({
     brand: {
       middle: mid,
       suffix: soft,
-      tag: soft,
     },
     sectionTitle: {
       from: mid,
@@ -74,13 +76,13 @@ function accents({
       paragraph: "#9ca3af",
       ctaPrimary: {
         bg: mid,
-        text: "#ffffff",
+        text: textOn(mid),
         border: withAlpha(mid, 0.5),
         hoverBg: withAlpha(mid, 0.1),
       },
       ctaSecondary: {
         bg: cta2,
-        text: "#ffffff",
+        text: textOn(cta2),
         border: cta2Border || withAlpha(cta2, 0.5),
         hoverBg: cta2Hover || withAlpha(cta2, 0.1),
       },
@@ -117,6 +119,7 @@ function accents({
       focusBorder: withAlpha(mid, 0.5),
       focusRing: withAlpha(mid, 0.4),
       buttonBg: mid,
+      buttonText: textOn(mid),
       success: soft,
       error: "#f87171",
     },

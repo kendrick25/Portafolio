@@ -1,13 +1,16 @@
 // Chrome de página estilo MILORD: barra de scroll (header) + índice de secciones (derecha)
 import { useEffect, useRef, useState } from "react";
 import { ArrowUp } from "lucide-react";
-import { useContent } from "../../../cms/application";
+import { useSiteContent } from "../../../cms/application";
 import { withAlpha } from "../../../shared/application/theme/colorUtils";
-import { pageScrollProgress, usePageScrollFrame, scrollBehavior } from "../../../shared/presentation/hooks/scroll";
+import { useActiveSection } from "../useActiveSection";
+import { goHome, onSectionLinkClick } from "../navigate";
+import { visibleNav } from "../../domain/sectionOrder";
+import { pageScrollProgress, usePageScrollFrame } from "../../../shared/presentation/hooks/scroll";
 
 /** Barra fina de progreso de scroll en el borde superior del header (continua, sin transition). */
 export function ScrollProgress() {
-  const { theme } = useContent();
+  const { theme } = useSiteContent();
   const w = theme.widget;
   const fillRef = useRef<HTMLDivElement>(null);
 
@@ -19,7 +22,7 @@ export function ScrollProgress() {
 
   return (
     <div
-      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-1"
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-0.5"
       aria-hidden="true"
     >
       <div
@@ -42,9 +45,9 @@ export function ScrollProgress() {
  * botón volver arriba con anillo de progreso circular.
  */
 export function RightWidget() {
-  const { content, theme } = useContent();
-  const items = (content.nav || []).filter((n) => n?.href?.startsWith("#"));
-  const [activeId, setActiveId] = useState(items[0]?.href || "");
+  const { content, theme } = useSiteContent();
+  const items = visibleNav(content).filter((n) => n.href?.startsWith("#"));
+  const activeId = useActiveSection(items.map((n) => n.href));
   const [scrolling, setScrolling] = useState(false);
   const [ring, setRing] = useState(0);
   const [showTop, setShowTop] = useState(false);
@@ -53,16 +56,6 @@ export function RightWidget() {
   useEffect(() => () => clearTimeout(stopTimer.current), []);
 
   usePageScrollFrame(() => {
-    if (!items[0]) return;
-    const edge = window.scrollY + window.innerHeight * 0.5;
-    let cur = items[0].href;
-    items.forEach((n) => {
-      const el = document.querySelector(n.href);
-      if (!el) return;
-      const top = el.getBoundingClientRect().top + window.scrollY;
-      if (top <= edge) cur = n.href;
-    });
-    setActiveId(cur);
     setRing(pageScrollProgress());
     setShowTop(window.scrollY > 400);
 
@@ -94,12 +87,9 @@ export function RightWidget() {
           <a
             key={n.href}
             href={n.href}
-            className="group/dot relative grid h-5 w-8 place-items-center no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
-            onClick={(e) => {
-              e.preventDefault();
-              const el = document.querySelector(n.href);
-              if (el) el.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
-            }}
+            aria-current={isActive ? "true" : undefined}
+            className="group/dot relative grid h-5 w-8 place-items-center no-underline focus-visible:outline-2 focus-visible:outline-offset-2"
+            onClick={onSectionLinkClick}
           >
             {/* Etiqueta al hover / activa */}
             <span
@@ -126,10 +116,10 @@ export function RightWidget() {
       {/* Solo tras bajar 400px: arriba del todo no hay a dónde volver (invisible = fuera del Tab) */}
       <button
         type="button"
-        onClick={() => window.scrollTo({ top: 0, behavior: scrollBehavior() })}
+        onClick={() => goHome()}
         aria-label="Volver arriba"
         title="Volver arriba"
-        className={`relative mt-1.5 grid size-8 cursor-pointer place-items-center rounded-full border-none p-0 transition-[opacity,visibility] duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 ${
+        className={`relative mt-1.5 grid size-8 cursor-pointer place-items-center rounded-full border-none p-0 transition-[opacity,visibility] duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 ${
           showTop ? "visible opacity-100" : "invisible opacity-0"
         }`}
         style={{ backgroundColor: w.topBg }}

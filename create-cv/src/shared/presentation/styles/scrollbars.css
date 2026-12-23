@@ -16,10 +16,8 @@
     --sb-min-thumb: 24px;
     --sb-step: 48px;
     --sb-page-step: 120px;
-    --sb-outside: calc(var(--sb-size) + var(--sb-gap));
     --sb-edge: 8px;
     /* Espacio útil junto a la barra para que no tape el contenido */
-    --sb-pad: 10px;
   }
 
   /* ── Firefox: fina y con color del tema (no la nativa gruesa) ──

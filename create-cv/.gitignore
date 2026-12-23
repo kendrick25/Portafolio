@@ -25,6 +25,9 @@ dist-ssr
 *.sln
 *.sw?
 
+# PDF del currículum generados desde el panel (el publicado se copia a public/images/cv)
+curriculum/pdf/
+
 # Secretos de Cloudflare Pages Functions (local) y estado de wrangler
 .dev.vars
 .dev.vars.*

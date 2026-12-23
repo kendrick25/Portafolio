@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { useContent } from "../../../cms/application";
+import { useSiteContent } from "../../../cms/application";
 import type { Theme } from "../../../shared/application/theme/defaultTheme";
 
 const styleSegments = (text: string, theme: Theme) => {
@@ -61,7 +61,7 @@ const HOLD_MS = 600;
  */
 
 export const LoadingScreen = ({ onComplete }: { onComplete: () => void }) => {
-  const { content, theme } = useContent();
+  const { content, theme } = useSiteContent();
   const fullText = content.loading?.fullText || "<MailTo.Code/>";
   const [text, setText] = useState("");
   const [progress, setProgress] = useState(0);

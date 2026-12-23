@@ -3,6 +3,8 @@
 // existen son opcionales y quien los lee aplica su valor por defecto.
 import type { MediaItem, MediaOptions } from "../../shared/application/media";
 import type { ThemeInput } from "../../shared/application/theme/defaultTheme";
+import type { AvailabilityConfig } from "../../shared/application/availability";
+import type { ThemePaintConfig } from "../../shared/application/theme/themePaint";
 import type { TypingConfig } from "../../shared/application/typing";
 
 /** Nombre de un icono del registro (IconRegistry: Lucide o marca); "" = sin icono */
@@ -30,12 +32,15 @@ export interface SiteMeta {
   image: string;
 }
 
-/** Marca «Mail To .Code </>»: cada parte con su color en el tema */
+/** Trozo de un texto pintado; `color`: CSS o un color del tema (ver textParts.ts) */
+export interface TextPart {
+  text: string;
+  color?: string;
+}
+
+/** Marca del header y el footer: un texto pintado por trozos */
 export interface Brand {
-  prefix: string;
-  middle: string;
-  suffix: string;
-  tag: string;
+  parts: TextPart[];
 }
 
 export interface NavLink {
@@ -48,6 +53,8 @@ export interface NavLink {
   /** Con el estilo de los CTA del hero */
   button?: boolean;
   icon?: IconName;
+  /** No sale en el menú (la sección sigue en la página) */
+  hidden?: boolean;
 }
 
 export interface HomeCta {
@@ -73,10 +80,11 @@ export interface InkReveal {
 }
 
 export interface HomeContent {
-  greeting: string;
-  greetingSuffix: string;
-  name: string;
+  /** Saludo y nombre: el título, pintado por trozos */
+  title: TextPart[];
   paragraph: string;
+  /** Disponibilidad y cargo actual, bajo el nombre */
+  availability?: AvailabilityConfig;
   typing?: TypingConfig;
   ctaPrimary: HomeCta;
   ctaSecondary: HomeCta;
@@ -89,18 +97,24 @@ export interface SkillGroup {
   label: string;
   icon: IconName;
   items: Tech[];
+  /** No sale en la web; sigue en el panel */
+  hidden?: boolean;
 }
 
 export interface EducationItem {
   id?: string;
   strong: string;
   detail: string;
+  /** No sale en la web; sigue en el panel */
+  hidden?: boolean;
 }
 
 export interface ExperienceItem {
   id: string;
   heading: string;
   description: string;
+  /** No sale en la web; sigue en el panel */
+  hidden?: boolean;
 }
 
 export interface AboutContent extends SectionHeading {
@@ -116,6 +130,25 @@ export interface AboutContent extends SectionHeading {
     description?: string;
   };
   images: MediaItem[];
+}
+
+/** Punto de una lista de textos; con `hidden`, no sale en la web */
+export type Point = string | { text: string; hidden?: boolean };
+
+/** Dato de la ficha del modal («Tipo: sitio web y portal») */
+export interface ProjectFact {
+  label: string;
+  value: string;
+  /** No sale en la web; sigue en el panel */
+  hidden?: boolean;
+}
+
+/** Apartado del modal: título y sus puntos */
+export interface ProjectSection {
+  title: string;
+  items: string[];
+  /** No sale en la web; sigue en el panel */
+  hidden?: boolean;
 }
 
 export interface Project {
@@ -134,6 +167,14 @@ export interface Project {
   showGithub?: boolean;
   /** Puntos clave del modal «Leer más» (detalle ampliado; ver sitio/repositorio) */
   details?: string[];
+  /** Presentación del modal, un párrafo por línea; vacía = la descripción */
+  overview?: string;
+  /** Ficha del modal (tipo, estado…) */
+  facts?: ProjectFact[];
+  /** Apartados del modal, tras los puntos clave */
+  sections?: ProjectSection[];
+  /** No sale en la web; sigue en el panel */
+  hidden?: boolean;
 }
 
 export interface Certificate {
@@ -146,6 +187,8 @@ export interface Certificate {
   images: MediaItem[];
   href: string;
   icon: IconName;
+  /** No sale en la web; sigue en el panel */
+  hidden?: boolean;
 }
 
 export interface ContactFields {
@@ -181,6 +224,8 @@ export interface SocialLink {
   href: string;
   label: string;
   icon: IconName;
+  /** No sale en la web; sigue en el panel */
+  hidden?: boolean;
 }
 
 export interface LegalSection {
@@ -231,6 +276,8 @@ export interface ServicePlan {
   features: PlanFeature[];
   /** Plan destacado de su servicio (como mucho uno) */
   featured?: boolean;
+  /** No sale en la web; sigue en el panel */
+  hidden?: boolean;
 }
 
 export interface ServiceExtra {
@@ -254,6 +301,8 @@ export interface ServiceSection {
   extras?: ServiceExtra[];
   customTitle?: string;
   custom?: { price: string; time: string; points: string[] };
+  /** No sale en la web; sigue en el panel */
+  hidden?: boolean;
 }
 
 export interface ServiceCombo {
@@ -265,10 +314,13 @@ export interface ServiceCombo {
   timeline: string;
   price: string;
   priceNote: string;
+  /** No sale en la web; sigue en el panel */
+  hidden?: boolean;
 }
 
 export interface ServicesContent extends SectionHeading {
-  labels: { ideal: string; info: string; infoEmpty: string };
+  /** `priceNotice`: aclaración de precios en cada plan (vacía = no se muestra) */
+  labels: { ideal: string; info: string; infoEmpty: string; priceNotice: string };
   intro: {
     heading: string;
     paragraph: string;
@@ -283,12 +335,12 @@ export interface ServicesContent extends SectionHeading {
     tabIcon?: IconName;
     items: ServiceCombo[];
   };
-  notIncluded: { title: string; description: string; items: string[] };
-  process: { title: string; steps: { n: number; title: string; text: string }[] };
+  notIncluded: { title: string; description: string; items: Point[] };
+  process: { title: string; steps: { n: number; title: string; text: string; hidden?: boolean }[] };
   conditions: {
     title: string;
-    general: string[];
-    byService: { service: string; text: string }[];
+    general: Point[];
+    byService: { service: string; text: string; hidden?: boolean }[];
   };
   contact: {
     title: string;
@@ -307,9 +359,15 @@ export interface ServicesContent extends SectionHeading {
 export interface Content {
   meta: SiteMeta;
   theme: ThemeInput;
+  /** Pintado al cambiar claro ↔ oscuro (no es parte de la paleta: aplicar un tema no lo toca) */
+  themePaint?: ThemePaintConfig;
   services: ServicesContent;
   brand: Brand;
   nav: NavLink[];
+  /** Orden y secciones ocultas de la página (ver pageSections.ts); sin esto, el orden del menú */
+  sections?: { order?: string[]; hidden?: string[] };
+  /** Bloques fijos que no salen en la web (ver visibility.ts) */
+  hiddenBlocks?: string[];
   loading: { fullText: string };
   home: HomeContent;
   about: AboutContent;

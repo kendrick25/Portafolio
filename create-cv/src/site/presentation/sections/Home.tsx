@@ -1,17 +1,20 @@
-import { ArrowRight, Download } from "lucide-react";
-import { RevealOnScroll } from "../../../shared/presentation/ui/RevealOnScroll";
+import { ArrowRight, BriefcaseBusiness, Download } from "lucide-react";
 import { getIcon } from "../../../shared/presentation/icons/IconRegistry";
-import { useContent } from "../../../cms/application";
+import { useSiteContent, heroPaint, partsText, isBlockHidden, type Brand } from "../../../cms/application";
 import { CtaLink } from "../molecules/CtaLink";
-import { downloadLinkProps } from "../../domain/links";
+import { ProjectShowcase } from "../molecules/ProjectShowcase";
+import { onSectionLinkClick } from "../navigate";
+import { projectsWithCover } from "../../domain/featuredProjects";
+import { documentLinkProps } from "../../domain/links";
+import { hasTarget } from "../../domain/sectionOrder";
 import { InkReveal } from "../../../shared/presentation/ui/InkReveal";
 import { CONTAINER } from "../../../shared/presentation/ui/layout";
 import { clampNumber } from "../../../shared/application/number";
 import { FramedMedia } from "../../../shared/presentation/ui/FramedMedia";
+import { readAvailability } from "../../../shared/application/availability";
 import { readTyping } from "../../../shared/application/typing";
 import { TypedHeading } from "../molecules/TypedHeading";
 import type { MediaOptions } from "../../../shared/application/media";
-import type { Brand } from "../../../cms/domain/types";
 
 /**
  * Capa que descubre la tinta: la imagen o el vídeo elegido en el panel (con su encuadre)
@@ -42,7 +45,7 @@ const HeroInkLayer = ({
       </div>
     );
   }
-  const word = `${brand.prefix}${brand.middle}${brand.suffix}${brand.tag}`;
+  const word = partsText(brand.parts);
   return (
     <div
       className="absolute -inset-x-24 inset-y-0 flex -rotate-6 flex-col justify-center gap-3 font-mono text-4xl font-bold whitespace-nowrap select-none md:text-6xl"
@@ -66,19 +69,19 @@ const HeroInkLayer = ({
 
 /** `ready`: ya pasó la pantalla de carga (empieza la escritura) */
 export const Home = ({ ready = true }: { ready?: boolean }) => {
-  const { content, theme } = useContent();
+  const { content, theme, colorMode } = useSiteContent();
   const home = content.home;
   const t = theme.home;
   const PrimaryIcon = getIcon(home.ctaPrimary.icon);
   const PrimaryEnd = getIcon(home.ctaPrimary.endIcon);
   const SecondaryIcon = getIcon(home.ctaSecondary.icon);
   const cvHref = home.ctaSecondary.href?.trim();
+  const availability = readAvailability(home.availability);
+  const hasShowcase =
+    !isBlockHidden(content, "home.showcase") && projectsWithCover(content.projects.items).length > 0;
 
   return (
-    <section
-      id="home"
-      className="min-h-screen flex items-center justify-center relative isolate"
-    >
+    <section id="home" className="relative isolate flex min-h-svh items-center pt-24 pb-16">
       {home.inkReveal?.enabled ? (
         <InkReveal
           maskColor={theme.page.background}
@@ -100,42 +103,69 @@ export const Home = ({ ready = true }: { ready?: boolean }) => {
           />
         </InkReveal>
       ) : null}
-      <RevealOnScroll>
-        <div className={`${CONTAINER} text-center z-10`}>
+      <div
+        className={`${CONTAINER} grid grid-cols-1 items-center gap-12 ${
+          hasShowcase ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-14 xl:gap-20" : ""
+        }`}
+      >
+        <div className="min-w-0">
           <TypedHeading
-            className="text-5xl md:text-7xl font-bold mb-6 leading-tight text-balance"
+            className="mb-6 text-[clamp(2.75rem,5.4vw,5.5rem)] leading-[1.02] font-semibold tracking-[-0.045em]"
             typing={readTyping(home.typing)}
             active={ready}
-            segments={[
-              { text: home.greeting, from: t.greetingFrom, to: t.greetingTo },
-              { text: `${home.greetingSuffix} `, from: t.nameFrom, to: t.nameTo },
-              { text: home.name, from: theme.sectionTitle.from, to: theme.sectionTitle.to },
-            ]}
+            segments={home.title.map(({ text, color }) => ({ text, ...heroPaint(color, theme, colorMode) }))}
           />
 
-          <p
-            className="text-justify text-lg mb-8 leading-relaxed text-pretty"
-            style={{ color: t.paragraph }}
-          >
-            {home.paragraph}
-          </p>
-
-          <div className="flex flex-wrap justify-center gap-4 sm:gap-8">
-            <CtaLink href={home.ctaPrimary.href} tokens={t.ctaPrimary}>
-              {PrimaryIcon ? (
-                <PrimaryIcon aria-hidden="true" className="size-5" />
+          {availability ? (
+            <ul
+              className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-[15px] font-medium"
+              style={{ color: theme.projects.title }}
+            >
+              <li className="flex items-center gap-2.5">
+                <span
+                  aria-hidden="true"
+                  className="size-2.5 shrink-0 rounded-full"
+                  style={{ backgroundColor: availability.color }}
+                />
+                {availability.text}
+              </li>
+              {availability.job ? (
+                <li className="flex items-center gap-2">
+                  <BriefcaseBusiness aria-hidden="true" className="size-4 shrink-0" style={{ color: t.paragraph }} />
+                  <span>
+                    <span className="sr-only">Cargo actual: </span>
+                    {availability.job}
+                  </span>
+                </li>
               ) : null}
-              {home.ctaPrimary.label}
-              {PrimaryEnd ? (
-                <PrimaryEnd aria-hidden="true" className="size-4" />
-              ) : (
-                <ArrowRight aria-hidden="true" className="size-4" />
-              )}
-            </CtaLink>
+            </ul>
+          ) : null}
 
-            {/* Descargar CV: sin archivo ni enlace elegido en el panel no se muestra */}
+          {home.paragraph ? (
+            <p
+              className="mb-9 max-w-[48ch] text-lg leading-relaxed text-pretty"
+              style={{ color: t.paragraph }}
+            >
+              {home.paragraph}
+            </p>
+          ) : null}
+
+          <div className="flex flex-wrap gap-3">
+            {home.ctaPrimary.label && hasTarget(content, home.ctaPrimary.href) ? (
+              <CtaLink href={home.ctaPrimary.href} onClick={onSectionLinkClick} tokens={t.ctaPrimary}>
+                {PrimaryIcon ? <PrimaryIcon aria-hidden="true" className="size-5" /> : null}
+                {home.ctaPrimary.label}
+                {PrimaryEnd ? (
+                  <PrimaryEnd aria-hidden="true" className="size-4" />
+                ) : (
+                  <ArrowRight aria-hidden="true" className="size-4" />
+                )}
+              </CtaLink>
+            ) : null}
+
+            {/* CV: sin archivo ni enlace elegido en el panel no se muestra */}
             {cvHref ? (
-              <CtaLink {...downloadLinkProps(cvHref)} tokens={t.ctaSecondary}>
+              <CtaLink {...documentLinkProps(cvHref)} tokens={t.ctaSecondary}>
                 {SecondaryIcon ? (
                   <SecondaryIcon aria-hidden="true" className="size-5" />
                 ) : (
@@ -146,7 +176,10 @@ export const Home = ({ ready = true }: { ready?: boolean }) => {
             ) : null}
           </div>
         </div>
-      </RevealOnScroll>
+
+        {/* Monta tras la pantalla de carga: su vídeo no compite con el arranque */}
+        {hasShowcase && ready ? <ProjectShowcase className="min-w-0" /> : null}
+      </div>
     </section>
   );
 };
