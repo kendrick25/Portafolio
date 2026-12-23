@@ -133,7 +133,8 @@ export async function handleContact(
           name: parsed.value.name,
           email: parsed.value.email,
           phone: parsed.value.phone || "No indicado",
-          subject: [parsed.value.subject, parsed.value.plan].filter(Boolean).join(" · "),
+          // Mayúsculas solo aquí, ya validado: en el formulario y en las listas va como en el panel
+          subject: [parsed.value.subject, parsed.value.plan].filter(Boolean).join(" · ").toLocaleUpperCase("es"),
           plan: planLabel(parsed.value.subject, parsed.value.plan),
           message: parsed.value.message,
           time: formatReceivedAt(),
