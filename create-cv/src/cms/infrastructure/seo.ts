@@ -59,15 +59,25 @@ export function buildSeoHead(content: SeoContent): string {
   const siteUrl = normalizeSiteUrl(meta.siteUrl);
   const title = meta.title || "Portafolio";
   const description = meta.description || "";
-  const favicon = meta.favicon || "/vite.svg";
+  const favicon = meta.favicon || "/favicon.ico";
   const image = absoluteUrl(meta.image, siteUrl);
   const siteName = brandName(content?.brand) || title;
   const themeColor = content?.theme?.page?.background;
+  // Rutas canónicas que piden WhatsApp/Telegram/etc. al descompartir un enlace
+  const rootIco = siteUrl ? `${siteUrl}/favicon.ico` : "/favicon.ico";
+  const rootSvg = siteUrl ? `${siteUrl}/favicon.svg` : "/favicon.svg";
+  const rootTouch = siteUrl ? `${siteUrl}/apple-touch-icon.png` : "/apple-touch-icon.png";
 
   const tags = [
     `<title>${escapeHtml(title)}</title>`,
     `<meta name="description" content="${escapeHtml(description)}" />`,
-    `<link rel="icon"${/\.svg($|\?)/i.test(favicon) ? ' type="image/svg+xml"' : ""} href="${escapeHtml(favicon)}" />`,
+    // Orden: raíz primero (apps que solo piden /favicon.ico) + el del CMS
+    `<link rel="icon" href="${escapeHtml(rootIco)}" sizes="any" />`,
+    `<link rel="icon" type="image/svg+xml" href="${escapeHtml(rootSvg)}" />`,
+    favicon && favicon !== "/favicon.ico"
+      ? `<link rel="icon"${/\.svg($|\?)/i.test(favicon) ? ' type="image/svg+xml"' : ""} href="${escapeHtml(favicon)}" />`
+      : "",
+    `<link rel="apple-touch-icon" href="${escapeHtml(rootTouch)}" />`,
     themeColor ? `<meta name="theme-color" content="${escapeHtml(themeColor)}" />` : "",
     meta.author ? `<meta name="author" content="${escapeHtml(meta.author)}" />` : "",
     `<meta property="og:type" content="website" />`,
@@ -78,10 +88,15 @@ export function buildSeoHead(content: SeoContent): string {
     siteUrl ? `<meta property="og:url" content="${escapeHtml(`${siteUrl}/`)}" />` : "",
     siteUrl ? `<link rel="canonical" href="${escapeHtml(`${siteUrl}/`)}" />` : "",
     image ? `<meta property="og:image" content="${escapeHtml(image)}" />` : "",
+    image ? `<meta property="og:image:alt" content="${escapeHtml(title)}" />` : "",
+    // Sin og:image las apps muestran un icono genérico; twitter:summary al menos
+    // declara el favicon de la raíz como imagen de resumen
     `<meta name="twitter:card" content="${image ? "summary_large_image" : "summary"}" />`,
     `<meta name="twitter:title" content="${escapeHtml(title)}" />`,
     `<meta name="twitter:description" content="${escapeHtml(description)}" />`,
-    image ? `<meta name="twitter:image" content="${escapeHtml(image)}" />` : "",
+    image
+      ? `<meta name="twitter:image" content="${escapeHtml(image)}" />`
+      : `<meta name="twitter:image" content="${escapeHtml(rootIco)}" />`,
   ];
 
   if (meta.author) {

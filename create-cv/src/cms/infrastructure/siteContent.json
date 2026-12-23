@@ -5,7 +5,7 @@
     "favicon": "/images/favicon/MAILTOCODE.svg",
     "author": "Kendrick Alejandro Sánchez Beitia",
     "siteUrl": "https://mailtocode.mailtocode3.workers.dev",
-    "image": ""
+    "image": "/images/favicon/og.png"
   },
   "theme": {
     "page": {

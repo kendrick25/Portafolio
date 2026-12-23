@@ -64,9 +64,9 @@ function Site() {
     const meta = document.querySelector('meta[name="description"]');
     if (meta) meta.setAttribute("content", content.meta.description);
 
-    // Favicon de la pestaña
-    const iconHref = content.meta.favicon || "/vite.svg";
-    let link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    // Favicon de la pestaña (raíz primero: /favicon.ico es lo que piden las apps al compartir)
+    const iconHref = content.meta.favicon || "/favicon.ico";
+    let link = document.querySelector<HTMLLinkElement>('link[rel="icon"]:not([type="image/svg+xml"])');
     if (!link) {
       link = document.createElement("link");
       link.rel = "icon";

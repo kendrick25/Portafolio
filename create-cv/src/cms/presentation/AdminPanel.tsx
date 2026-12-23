@@ -298,7 +298,7 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
                   label="Icono de pestaña (favicon)"
                   folder="favicon"
                   kind="image"
-                  placeholder="/images/favicon.svg o https://…"
+                  placeholder="/favicon.ico, /images/favicon.svg o https://…"
                   value={content.meta.favicon || ""}
                   onChange={(v) => set(["meta", "favicon"], v)}
                 />
@@ -313,8 +313,9 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
                   onChange={(v) => set(["meta", "siteUrl"], v)}
                 />
                 <Field
-                  label="Imagen para compartir (ruta o URL, 1200×630)"
+                  label="Imagen para compartir (og:image, 1200×630)"
                   value={content.meta.image || ""}
+                  placeholder="/images/favicon/og.png o https://…"
                   onChange={(v) => set(["meta", "image"], v)}
                 />
               </AdminSection>
