@@ -27,7 +27,7 @@ export interface ContentStore {
   save: (content: unknown) => Promise<void>;
   readDraft: () => ContentDraft | null;
   writeDraft: (content: unknown) => void;
-  /** Modo elegido por el visitante o, si no eligió, el de su sistema */
+  /** Modo elegido por el visitante; si no eligió, oscuro */
   readColorMode: () => "light" | "dark";
   storeColorMode: (mode: "light" | "dark") => void;
   /** Descarga el contenido como archivo JSON */

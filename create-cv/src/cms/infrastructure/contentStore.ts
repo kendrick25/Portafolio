@@ -76,12 +76,11 @@ function resignDraft(): void {
 
 function readColorMode(): "light" | "dark" {
   try {
-    const mode = localStorage.getItem(MODE_KEY);
-    if (mode === "light" || mode === "dark") return mode;
+    // Mismo criterio que el script de index.html, que pinta el fondo antes de cargar
+    return localStorage.getItem(MODE_KEY) === "light" ? "light" : "dark";
   } catch {
-    /* storage bloqueado */
+    return "dark"; // storage bloqueado
   }
-  return window.matchMedia?.("(prefers-color-scheme: light)").matches ? "light" : "dark";
 }
 
 function storeColorMode(mode: "light" | "dark"): void {
