@@ -1,0 +1,73 @@
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:#f4f4f5;">{{name}} te escribió por {{subject}}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f4f4f5" style="width:100%;background-color:#f4f4f5;">
+  <tr>
+    <td align="center" style="padding:24px 12px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="width:100%;max-width:600px;background-color:#ffffff;border:1px solid #e4e4e7;border-radius:12px;border-collapse:separate;overflow:hidden;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;text-align:left;">
+
+        <!-- Marca -->
+        <tr>
+          <td bgcolor="#09090b" style="background-color:#09090b;padding:20px 22px;font-family:Consolas,Menlo,'Courier New',monospace;font-size:18px;line-height:24px;font-weight:700;color:#ffffff;">Mail<span style="color:#60a5fa;">To</span><span style="color:#4ade80;">.Code &lt;/&gt;</span></td>
+        </tr>
+
+        <!-- Asunto -->
+        <tr>
+          <td style="padding:28px 22px 0;">
+            <p style="margin:0 0 6px;font-size:14px;line-height:20px;color:#52525b;">Nueva solicitud desde tu página web</p>
+            <h1 style="margin:0;font-size:22px;line-height:30px;font-weight:700;color:#18181b;word-break:break-word;">{{subject}}</h1>
+            <p style="margin:8px 0 0;font-size:14px;line-height:20px;color:#52525b;">Recibida el {{time}}</p>
+          </td>
+        </tr>
+
+        <!-- Mensaje -->
+        <tr>
+          <td style="padding:24px 22px 0;">
+            <h2 style="margin:0 0 8px;font-size:15px;line-height:20px;font-weight:700;color:#18181b;">Mensaje</h2>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f4f4f5" style="width:100%;background-color:#f4f4f5;border-radius:8px;border-collapse:separate;">
+              <tr>
+                <td style="padding:16px 18px;font-size:16px;line-height:25px;color:#27272a;white-space:pre-line;word-break:break-word;">{{message}}</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- Datos del cliente -->
+        <tr>
+          <td style="padding:24px 22px 0;">
+            <h2 style="margin:0 0 4px;font-size:15px;line-height:20px;font-weight:700;color:#18181b;">Datos de la solicitud</h2>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;font-size:15px;line-height:22px;">
+              <tr>
+                <td width="72" valign="top" style="width:72px;padding:10px 8px 10px 0;border-bottom:1px solid #e4e4e7;color:#52525b;">Nombre</td>
+                <td valign="top" style="padding:10px 0;border-bottom:1px solid #e4e4e7;color:#18181b;font-weight:600;word-break:break-word;">{{name}}</td>
+              </tr>
+              <tr>
+                <td width="72" valign="top" style="width:72px;padding:10px 8px 10px 0;border-bottom:1px solid #e4e4e7;color:#52525b;">Correo</td>
+                <td valign="top" style="padding:10px 0;border-bottom:1px solid #e4e4e7;word-break:break-word;"><a href="mailto:{{email}}" style="color:#1d4ed8;text-decoration:underline;">{{email}}</a></td>
+              </tr>
+              <tr>
+                <td width="72" valign="top" style="width:72px;padding:10px 8px 10px 0;border-bottom:1px solid #e4e4e7;color:#52525b;">Teléfono</td>
+                <td valign="top" style="padding:10px 0;border-bottom:1px solid #e4e4e7;color:#18181b;word-break:break-word;">{{phone}}</td>
+              </tr>
+              <tr>
+                <td width="72" valign="top" style="width:72px;padding:10px 8px 10px 0;color:#52525b;">Plan</td>
+                <td valign="top" style="padding:10px 0;color:#18181b;word-break:break-word;">{{plan}}</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- Responder -->
+        <tr>
+          <td style="padding:20px 22px 22px;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td bgcolor="#2563eb" style="background-color:#2563eb;border-radius:8px;">
+                  <a href="mailto:{{email}}?subject=Tu%20solicitud%20en%20MailTo.Code" style="display:inline-block;padding:13px 24px;font-size:16px;line-height:22px;font-weight:600;color:#ffffff;text-decoration:none;">Responder a {{name}}</a>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>

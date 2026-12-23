@@ -45,8 +45,11 @@ export const CONTACT_LIMITS = Object.freeze({
   message: 5000,
 });
 
-/** Campo oculto anti-bots: una persona nunca lo rellena */
-export const CONTACT_HONEYPOT = "company";
+/**
+ * Campo oculto anti-bots: una persona nunca lo rellena. El nombre no debe parecerse a un dato
+ * personal (empresa, web…): el autocompletado del navegador lo rellenaría y el mensaje se perdería.
+ */
+export const CONTACT_HONEYPOT = "hp_check";
 
 /** Casillas obligatorias: aceptar Términos y Condiciones y Política de Privacidad */
 export const CONTACT_CONSENTS = Object.freeze(["acceptTerms", "acceptPrivacy"] as const);

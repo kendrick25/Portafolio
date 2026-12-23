@@ -11,6 +11,9 @@
 //   - Producción: secretos del Worker → `npx wrangler secret put EMAILJS_PRIVATE_KEY` (×4)
 //                 o panel: Workers & Pages → <worker> → Settings → Variables and Secrets
 //
+// El diseño del correo está en worker/emailTemplate.html: se pega a mano en la plantilla de
+// EmailJS y usa las variables de `template_params`.
+//
 // Patrón de MILORD CONSTRUCTIONS (src/lib/server/functions/api/contact.ts),
 // sin D1: sin rate-limit persistente ni registro de mensajes.
 // -----------------------------------------------------------------------------
@@ -29,12 +32,9 @@ const { services } = publicContent(siteContent as unknown as Content);
 const SUBJECTS = contactSubjects(services);
 const PLANS = contactPlans(services);
 
-/**
- * Plan elegido tal como lo ve el visitante en el desplegable («Profesional · $1,200 – $2,200»).
- * Vacío si eligió «Aún no lo sé».
- */
+/** Plan elegido tal como lo ve el visitante en el desplegable («Profesional · $1,200 – $2,200») */
 function planLabel(subject: string, plan: string): string {
-  if (!plan) return "";
+  if (!plan) return "Sin plan elegido";
   const price = (PLANS[subject] || []).find((p) => p.name === plan)?.price;
   return price ? `${plan} · ${price}` : plan;
 }
@@ -119,12 +119,6 @@ export async function handleContact(
     return json({ ok: false, error: "email_not_configured" }, 500);
   }
 
-  const plan = planLabel(parsed.value.subject, parsed.value.plan);
-  // La plantilla no muestra {{plan}}: va al inicio del mensaje para que siempre se vea
-  const message = plan
-    ? `Plan de interés: ${plan}\n\n${parsed.value.message}`
-    : parsed.value.message;
-
   try {
     const res = await fetchImpl(EMAILJS_ENDPOINT, {
       method: "POST",
@@ -138,11 +132,10 @@ export async function handleContact(
         template_params: {
           name: parsed.value.name,
           email: parsed.value.email,
-          phone: parsed.value.phone || "-",
-          // «SOLICITUD DE {{subject}}» ya muestra el plan sin tocar la plantilla
-          subject: [parsed.value.subject, parsed.value.plan].filter(Boolean).join(" — ").toUpperCase(),
-          plan: plan || "-",
-          message,
+          phone: parsed.value.phone || "No indicado",
+          subject: [parsed.value.subject, parsed.value.plan].filter(Boolean).join(" · "),
+          plan: planLabel(parsed.value.subject, parsed.value.plan),
+          message: parsed.value.message,
           time: formatReceivedAt(),
         },
       }),
