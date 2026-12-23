@@ -132,6 +132,8 @@ export interface Project {
   github?: string;
   /** false = botón de GitHub oculto aunque haya URL */
   showGithub?: boolean;
+  /** Puntos clave del modal «Leer más» (detalle ampliado; ver sitio/repositorio) */
+  details?: string[];
 }
 
 export interface Certificate {

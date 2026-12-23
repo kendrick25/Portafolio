@@ -18,7 +18,7 @@ export const Projects = () => {
           <SectionTitle iconName={projects.titleIcon} theme={theme}>
             {projects.title}
           </SectionTitle>
-          {/* items-start: al expandir una descripción («Leer más») solo crece esa tarjeta */}
+          {/* items-start: alturas iguales; «Leer más» abre modal, no expande la tarjeta */}
           <div className="grid grid-cols-1 md:grid-cols-2 items-start gap-6">
             {projects.items.map((project) => (
               <ProjectCard key={project.id} {...project} />

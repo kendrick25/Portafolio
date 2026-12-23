@@ -468,6 +468,20 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
                       value={item.description}
                       onChange={(v) => patch({ ...item, description: v })}
                     />
+                    <TextArea
+                      label="Detalles del modal (uno por línea)"
+                      value={(item.details ?? []).join("\n")}
+                      rows={4}
+                      onChange={(v) =>
+                        patch({
+                          ...item,
+                          details: v
+                            .split("\n")
+                            .map((line) => line.trim())
+                            .filter(Boolean),
+                        })
+                      }
+                    />
                     <TechChips
                       label="Techs"
                       value={item.techs || []}

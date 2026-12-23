@@ -1091,7 +1091,15 @@
         ],
         "href": "https://milordefgcontructions.com/",
         "repo": true,
-        "showGithub": false
+        "showGithub": false,
+        "details": [
+          "Sitio público, portal de clientes con seguimiento de proyectos en curso y panel administrativo en un solo proyecto Next.js.",
+          "Despliegue en Cloudflare Workers con OpenNext; datos en D1 y archivos en R2.",
+          "Panel React con roles, bloqueos colaborativos y auditoría de actividad.",
+          "Login protegido con Cloudflare Turnstile; contenidos multi-idioma (ES/EN).",
+          "CI/CD con GitHub Actions y Wrangler.",
+          "El sitio en producción incluye servicios (BIM, agrimensura, supervisión), portafolio de obras, cotización y sección de noticias."
+        ]
       },
       {
         "id": "dfacescan-3",
@@ -1135,7 +1143,14 @@
         ],
         "href": "https://inslabgroup.com/",
         "repo": true,
-        "showGithub": false
+        "showGithub": false,
+        "details": [
+          "Landing corporativa para INSLAB Group (inspección y laboratorio en Panamá).",
+          "Secciones: servicios, certificaciones, sedes, noticias y equipo.",
+          "Formulario de cotización vía EmailJS con proxy en Cloudflare Pages Functions.",
+          "Contenidos multi-idioma (ES/EN), modo claro/oscuro y navegación responsive.",
+          "Despliegue continuo en Cloudflare Pages con Wrangler."
+        ]
       },
       {
         "id": "dfacescan-2",
@@ -1175,7 +1190,13 @@
         ],
         "href": "",
         "repo": false,
-        "showGithub": false
+        "showGithub": false,
+        "details": [
+          "Dashboard en Power BI conectado a SharePoint Online.",
+          "Centraliza KPIs de las inspecciones de INSLAB Panamá.",
+          "Consultas casi en tiempo real, análisis de tendencias y cuellos de botella.",
+          "Seguimiento de procesos y apoyo a auditorías y certificaciones de calidad."
+        ]
       },
       {
         "id": "p-1797301771580",
@@ -1252,7 +1273,13 @@
         "href": "",
         "repo": false,
         "github": "https://github.com/YERCKEN/MeatMetrics",
-        "showGithub": true
+        "showGithub": true,
+        "details": [
+          "Proyecto final de HPA IV y Tópicos I: análisis de sacrificio de ganado vacuno y porcino en Panamá (2016–2024).",
+          "Vistas: home, dashboard, login, análisis, datos, carga de CSV, administrar y perfil.",
+          "Backend Django con pandas y matplotlib; front Tailwind; base MariaDB en Docker.",
+          "Dashboards Plotly, filtrado de datos y gestión de usuarios/registros."
+        ]
       },
       {
         "id": "dfacescan-1",
@@ -1307,7 +1334,13 @@
         "href": "",
         "repo": false,
         "showGithub": true,
-        "github": "https://github.com/cesarMarquinez0220/willy/tree/main"
+        "github": "https://github.com/cesarMarquinez0220/willy/tree/main",
+        "details": [
+          "Prototipo para reconocer síntomas de dermatitis atópica a partir de una foto del área a evaluar.",
+          "Orientado a apoyar a doctores y pacientes en el reconocimiento de la afección.",
+          "Pipeline de modelo entrenado con pruebas de confianza en rangos evaluados.",
+          "Stack: Python (Colab) + app Flutter y backend Firebase."
+        ]
       },
       {
         "id": "dfacescan-4",
@@ -1344,7 +1377,13 @@
         "href": "",
         "repo": false,
         "github": "https://github.com/kendrick25/dfacescan",
-        "showGithub": true
+        "showGithub": true,
+        "details": [
+          "Asistencia autónoma: detecta caras en foto/frame, reconoce estudiantes y marca desconocidos.",
+          "Pipeline: RetinaFace (detección) → FaceNet512 (embedding) → RandomForest (clasificación, umbral 0,75).",
+          "El repo documenta la investigación: comparación de detectores (RetinaFace, DSFD, YOLOv8, Haar) y enfoques de reconocimiento.",
+          "Estructura: create_data → training → inference; Python 3.10 + TensorFlow."
+        ]
       }
     ]
   },

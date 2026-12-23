@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { ImageGallery, type GalleryCollection } from "../../../shared/presentation/ui/ImageGallery";
+import { SiteFavicon } from "../../../shared/presentation/ui/SiteFavicon";
 import type { IconComponent } from "../../../shared/presentation/icons/IconRegistry";
 import type { MediaItem } from "../../../shared/application/media";
 
@@ -61,6 +62,7 @@ export const CardLink = ({
       className={`inline-flex min-h-11 items-center gap-1.5 rounded transition-colors [color:var(--link)] hover:[color:var(--link-h)] focus-visible:[color:var(--link-h)] focus-visible:outline-2 focus-visible:outline-offset-2 ${className}`}
       style={{ "--link": tokens.link, "--link-h": tokens.linkHover }}
     >
+      {isExternal ? <SiteFavicon href={href} className="size-4" /> : null}
       {children}
       {Icon ? <Icon aria-hidden="true" className="size-4" /> : null}
     </a>
