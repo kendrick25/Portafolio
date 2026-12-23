@@ -50,6 +50,18 @@ export const MEDIA_RE = extRe([...IMAGE_EXTENSIONS, ...VIDEO_EXTENSIONS, ...DOCU
 /** ¿La ruta o URL apunta a un vídeo? (por la extensión) */
 export const isVideoSrc = (src: unknown): src is string => typeof src === "string" && VIDEO_RE.test(src);
 
+/**
+ * Imagen que se ve mientras un vídeo de la biblioteca se descarga: está a su lado con el mismo
+ * nombre («demo.mp4» → «demo.mp4.webp»). La crea el panel al subirlo. Un enlace externo no tiene.
+ */
+export const videoPoster = (src: unknown): string | undefined =>
+  isVideoSrc(src) && src.startsWith("/images/") ? `${src.replace(/[?#].*$/, "")}.webp` : undefined;
+
+const POSTER_RE = new RegExp(`\\.(${VIDEO_EXTENSIONS.join("|")})\\.webp$`, "i");
+
+/** ¿Es la imagen de un vídeo? (no cuenta como archivo suelto de la biblioteca) */
+export const isPosterFile = (src: string): boolean => POSTER_RE.test(src);
+
 /** ¿La ruta o URL apunta a un documento (PDF)? */
 export const isDocumentSrc = (src: unknown): src is string => typeof src === "string" && DOCUMENT_RE.test(src);
 

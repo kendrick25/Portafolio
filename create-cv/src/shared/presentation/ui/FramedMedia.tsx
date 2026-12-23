@@ -4,6 +4,7 @@ import { useEffect, useRef, type CSSProperties, type RefObject } from "react";
 import {
   isVideoSrc,
   readVideo,
+  videoPoster,
   type MediaFrame,
   type MediaItem,
   type VideoOptions,
@@ -59,6 +60,7 @@ export function SegmentVideo({
   style,
   onError,
   preload = "metadata",
+  poster,
   playing,
   videoRef,
   onReady,
@@ -73,6 +75,8 @@ export function SegmentVideo({
   style?: CSSProperties;
   onError?: () => void;
   preload?: "auto" | "metadata" | "none";
+  /** Imagen hasta el primer fotograma */
+  poster?: string;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const { muted, autoplay, loop, start, end } = video;
@@ -181,6 +185,7 @@ export function SegmentVideo({
       playsInline
       // También los automáticos: al entrar en pantalla, play() descarga el resto
       preload={preload}
+      poster={poster}
       // Bucle nativo solo sin recorte (volvería al segundo 0, no al inicio elegido)
       loop={loop && !onFinished && !start && end == null}
       disablePictureInPicture={!showControls}
@@ -239,18 +244,35 @@ export function FramedMedia({
   const fill = "absolute inset-0 m-0 block h-full w-full border-0 p-0";
 
   if (isVideoSrc(media.src)) {
+    const poster = videoPoster(media.src);
     return (
-      <SegmentVideo
-        src={media.src}
-        video={video ? readVideo({ video }) : readVideo(media)}
-        label={label}
-        controls={controls}
-        onReady={onReady}
-        {...playback}
-        onError={onError}
-        className={fill}
-        style={frameStyle(f)}
-      />
+      <>
+        {/* Debajo del vídeo, que es transparente hasta su primer fotograma: así no se ve en
+            negro. No es el atributo `poster` porque hay que saber cuándo ha cargado. */}
+        {poster ? (
+          <img
+            src={poster}
+            alt=""
+            aria-hidden="true"
+            loading={loading}
+            draggable={false}
+            onLoad={onReady}
+            className={fill}
+            style={frameStyle(f)}
+          />
+        ) : null}
+        <SegmentVideo
+          src={media.src}
+          video={video ? readVideo({ video }) : readVideo(media)}
+          label={label}
+          controls={controls}
+          onReady={onReady}
+          {...playback}
+          onError={onError}
+          className={fill}
+          style={frameStyle(f)}
+        />
+      </>
     );
   }
 

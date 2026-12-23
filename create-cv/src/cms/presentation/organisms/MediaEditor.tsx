@@ -15,10 +15,12 @@ import {
   isDefaultVideo,
   isVideoSrc,
   readVideo,
+  videoPoster,
   type MediaFrame,
   type MediaItem,
   type VideoOptions,
 } from "../../../shared/application/media";
+import { libraryApi } from "../../infrastructure/libraryApi";
 import { useBodyScrollLock } from "../../../shared/presentation/hooks/scroll";
 import { useModalFocus } from "../../../shared/presentation/hooks/focus";
 import { CheckField } from "../molecules/CheckField";
@@ -144,11 +146,16 @@ export function MediaEditor({
 
   const isDefault = isDefaultFrame(frame) && (!isVideo || isDefaultVideo(effectiveVideo));
 
-  const apply = () =>
+  const apply = () => {
+    // La imagen de carga debe ser el fotograma por el que empieza el recorte
+    if (videoPoster(media.src) && video.start !== readVideo(media).start) {
+      libraryApi.savePoster(media.src, video.start).catch((err) => console.warn("[biblioteca]", err));
+    }
     onApply({
       frame: isDefaultFrame(frame) ? null : frame,
       video: isVideo && !isDefaultVideo(effectiveVideo) ? effectiveVideo : null,
     });
+  };
 
   return (
     <div

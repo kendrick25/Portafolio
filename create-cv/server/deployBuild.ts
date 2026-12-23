@@ -4,6 +4,7 @@ import path from "node:path";
 import type { Plugin } from "vite";
 import { deployContent } from "../src/cms/domain/deployContent.ts";
 import { formatBytes } from "../src/shared/application/files.ts";
+import { isPosterFile } from "../src/shared/application/media.ts";
 
 /** Lo generado que puede nombrar un archivo de la biblioteca */
 const TEXT_FILE = /\.(?:html|js|css|json|xml|txt|webmanifest|svg)$/i;
@@ -27,7 +28,9 @@ function pruneImages(outDir: string): { count: number; bytes: number } {
     .join("\n");
   const dropped = { count: 0, bytes: 0 };
   for (const file of listFiles(images)) {
-    const url = `/${path.relative(outDir, file).replaceAll("\\", "/")}`;
+    const own = `/${path.relative(outDir, file).replaceAll("\\", "/")}`;
+    // La imagen de un vídeo se queda si se publica el vídeo
+    const url = isPosterFile(own) ? own.replace(/\.webp$/i, "") : own;
     if (published.includes(url) || published.includes(encodeURI(url))) continue;
     dropped.count += 1;
     dropped.bytes += fs.statSync(file).size;

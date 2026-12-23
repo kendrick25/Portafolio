@@ -18,7 +18,13 @@ import { isGenericName } from "./src/cms/domain/libraryFolders.ts";
 import { deployContent } from "./src/cms/domain/deployContent.ts";
 import { deployBuildPlugin } from "./server/deployBuild.ts";
 import { handleResume } from "./server/resumeApi.ts";
-import { DOCUMENT_EXTENSIONS, IMAGE_EXTENSIONS, VIDEO_EXTENSIONS } from "./src/shared/application/media.ts";
+import {
+  DOCUMENT_EXTENSIONS,
+  IMAGE_EXTENSIONS,
+  VIDEO_EXTENSIONS,
+  isPosterFile,
+  videoPoster,
+} from "./src/shared/application/media.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const contentFile = path.join(__dirname, "src", "cms", "infrastructure", "siteContent.json");
@@ -67,6 +73,20 @@ function resolveLibraryFile(src: unknown): string {
   return full;
 }
 
+const toPublicUrl = (full: string): string =>
+  `/images/${path.relative(publicImages, full).split(path.sep).join("/")}`;
+
+/** Archivo de la imagen de un vídeo (exista o no); undefined si `full` no es un vídeo */
+const posterFile = (full: string): string | undefined =>
+  videoPoster(toPublicUrl(full)) && `${full}.webp`;
+
+/** Cambia de sitio o de nombre un archivo y, si es un vídeo, también su imagen */
+function renameLibraryFile(from: string, to: string): void {
+  fs.renameSync(from, to);
+  const poster = posterFile(from);
+  if (poster && fs.existsSync(poster)) fs.renameSync(poster, `${to}.webp`);
+}
+
 /**
  * Mueve archivos dentro de public/images, todos o ninguno: si uno falla se deshacen los
  * anteriores. No sobrescribe ni cambia extensiones, y quita las carpetas que quedan vacías.
@@ -86,11 +106,11 @@ function moveLibraryFiles(moves: unknown): void {
     for (const move of plan) {
       if (fs.existsSync(move.target)) throw httpError(409, `Ya existe ${toPublicUrl(move.target)}`);
       fs.mkdirSync(path.dirname(move.target), { recursive: true });
-      fs.renameSync(move.source, move.target);
+      renameLibraryFile(move.source, move.target);
       done.push(move);
     }
   } catch (err) {
-    for (const move of done.reverse()) fs.renameSync(move.target, move.source);
+    for (const move of done.reverse()) renameLibraryFile(move.target, move.source);
     throw err;
   }
   for (const { source } of plan) {
@@ -101,9 +121,6 @@ function moveLibraryFiles(moves: unknown): void {
     }
   }
 }
-
-const toPublicUrl = (full: string): string =>
-  `/images/${path.relative(publicImages, full).split(path.sep).join("/")}`;
 
 function readBody(
   req: IncomingMessage,
@@ -218,7 +235,7 @@ function adminApiPlugin(): Plugin {
               for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
                 const full = path.join(dir, entry.name);
                 if (entry.isDirectory()) walk(full);
-                else if (ALLOWED_EXT.has(path.extname(entry.name).toLowerCase())) {
+                else if (ALLOWED_EXT.has(path.extname(entry.name).toLowerCase()) && !isPosterFile(entry.name)) {
                   list.push({ src: toPublicUrl(full), size: fs.statSync(full).size });
                 }
               }
@@ -241,7 +258,7 @@ function adminApiPlugin(): Plugin {
               // En Windows "Logo.png" y "logo.png" son el mismo archivo: se permite cambiar solo mayúsculas
               const sameFile = to.toLowerCase() === from.toLowerCase();
               if (fs.existsSync(to) && !sameFile) throw httpError(409, "Ya existe un archivo con ese nombre");
-              fs.renameSync(from, to);
+              renameLibraryFile(from, to);
             }
             res.end(JSON.stringify({ ok: true, url: toPublicUrl(to) }));
             return;
@@ -254,7 +271,19 @@ function adminApiPlugin(): Plugin {
           }
 
           if (req.method === "DELETE" && url.pathname === "/__admin/images") {
-            fs.unlinkSync(resolveLibraryFile(url.searchParams.get("src")));
+            const file = resolveLibraryFile(url.searchParams.get("src"));
+            fs.unlinkSync(file);
+            const poster = posterFile(file);
+            if (poster) fs.rmSync(poster, { force: true });
+            res.end(JSON.stringify({ ok: true }));
+            return;
+          }
+
+          // Imagen que se ve mientras carga el vídeo `src`; sustituye a la anterior
+          if (req.method === "POST" && url.pathname === "/__admin/poster") {
+            const poster = posterFile(resolveLibraryFile(url.searchParams.get("src")));
+            if (!poster) throw httpError(400, "No es un vídeo");
+            fs.writeFileSync(poster, await readBody(req));
             res.end(JSON.stringify({ ok: true }));
             return;
           }

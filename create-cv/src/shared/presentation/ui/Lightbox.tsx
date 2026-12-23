@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, ImageOff, Loader2, X } from "lucide-react";
 import { useBodyScrollLock } from "../hooks/scroll";
 import { useModalFocus } from "../hooks/focus";
-import { isVideoSrc, readVideo, type MediaItem } from "../../application/media";
+import { isVideoSrc, readVideo, videoPoster, type MediaItem } from "../../application/media";
 import { SegmentVideo } from "./FramedMedia";
 import { MediaCounter } from "./MediaControls";
 import { useCrossfadeStack, useShowWhenReady } from "./crossfade";
@@ -59,6 +59,7 @@ const Layer = ({
       ) : isVideoSrc(item.src) ? (
         <SegmentVideo
           src={item.src}
+          poster={videoPoster(item.src)}
           // Se abrió para verlo: siempre con controles y en marcha
           video={{ ...readVideo(item), autoplay: true }}
           label={label}

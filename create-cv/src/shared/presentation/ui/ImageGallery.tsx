@@ -132,6 +132,8 @@ export const ImageGallery = ({
   const [userPaused, setUserPaused] = useState<boolean | null>(null);
   /** Posición abierta en el visor (null = cerrado) */
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  /** Ya se ha visto algún archivo: antes, el marco no se pinta de negro */
+  const [painted, setPainted] = useState(false);
   const [broken, setBroken] = useState(() => new Set<string>());
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
@@ -213,7 +215,7 @@ export const ImageGallery = ({
       <div
         ref={stageRef}
         className={`relative isolate w-full aspect-video overflow-hidden group m-0 p-0 ${fill ? "lg:aspect-auto lg:h-full lg:min-h-[23.5rem]" : ""} ${
-          isBroken(current) ? "bg-white/[0.02]" : "bg-black"
+          isBroken(current) || !painted ? "bg-white/[0.02]" : "bg-black"
         }`}
       >
         {/* El acercamiento va en un envoltorio: el encuadre (zoom del panel) usa su propio
@@ -237,7 +239,10 @@ export const ImageGallery = ({
                 broken={isBroken(img)}
                 playing={!paused && !lightbox && !suspended}
                 videoRef={videoRef}
-                onShow={() => show(id)}
+                onShow={() => {
+                  setPainted(true);
+                  show(id);
+                }}
                 onBroken={() => markBroken(img.src)}
                 onProgress={many && slideMs === undefined ? setProgress : undefined}
                 onFinished={many && slideMs === undefined ? () => goTo(index + 1) : undefined}

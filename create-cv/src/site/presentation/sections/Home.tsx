@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { ArrowRight, BriefcaseBusiness, Download } from "lucide-react";
 import { getIcon } from "../../../shared/presentation/icons/IconRegistry";
 import { useSiteContent, heroPaint, partsText, isBlockHidden, type Brand } from "../../../cms/application";
@@ -14,7 +15,7 @@ import { FramedMedia } from "../../../shared/presentation/ui/FramedMedia";
 import { readAvailability } from "../../../shared/application/availability";
 import { readTyping } from "../../../shared/application/typing";
 import { TypedHeading } from "../molecules/TypedHeading";
-import type { MediaOptions } from "../../../shared/application/media";
+import { isVideoSrc, videoPoster, type MediaOptions } from "../../../shared/application/media";
 
 /**
  * Capa que descubre la tinta: la imagen o el vídeo elegido en el panel (con su encuadre)
@@ -77,8 +78,16 @@ export const Home = ({ ready = true }: { ready?: boolean }) => {
   const SecondaryIcon = getIcon(home.ctaSecondary.icon);
   const cvHref = home.ctaSecondary.href?.trim();
   const availability = readAvailability(home.availability);
-  const hasShowcase =
-    !isBlockHidden(content, "home.showcase") && projectsWithCover(content.projects.items).length > 0;
+  const firstCover = isBlockHidden(content, "home.showcase")
+    ? undefined
+    : projectsWithCover(content.projects.items)[0]?.images[0]?.src;
+  const hasShowcase = Boolean(firstCover);
+
+  // La primera portada se descarga durante la pantalla de carga: al quitarse, ya se ve
+  const firstStill = isVideoSrc(firstCover) ? videoPoster(firstCover) : firstCover;
+  useEffect(() => {
+    if (firstStill) new Image().src = firstStill;
+  }, [firstStill]);
 
   return (
     <section id="home" className="relative isolate flex min-h-svh items-center pt-24 pb-16">
