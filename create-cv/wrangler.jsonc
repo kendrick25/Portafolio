@@ -10,13 +10,21 @@
   "main": "worker/index.ts",
   "compatibility_date": "2026-09-03",
 
-  // Sitio estático (vite build → dist). Solo /api/* ejecuta el Worker;
+  // Sitio estático (vite build → dist). Solo /api/* y los vídeos ejecutan el Worker
+  // (Safari los pide por partes y los estáticos no lo admiten: worker/video.ts);
   // el resto lo sirve Cloudflare directamente (sin coste de invocaciones).
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": [
+      "/api/*",
+      "/images/*.mp4",
+      "/images/*.webm",
+      "/images/*.mov",
+      "/images/*.m4v",
+      "/images/*.ogv"
+    ]
   },
 
   "observability": {

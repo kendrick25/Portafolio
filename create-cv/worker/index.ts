@@ -1,8 +1,10 @@
 // Entrada del Worker (wrangler.jsonc → "main").
 // Los estáticos de dist/ los sirve Cloudflare sin ejecutar este código;
-// solo /api/* llega aquí (assets.run_worker_first en wrangler.jsonc).
+// solo /api/* y los vídeos llegan aquí (assets.run_worker_first en wrangler.jsonc).
 
+import { isVideoSrc } from "../src/shared/application/media";
 import { handleContact, type ContactEnv } from "./contact";
+import { withRange } from "./video";
 
 /** Entorno del Worker: estáticos (binding ASSETS) + secretos EMAILJS_* */
 type Env = ContactEnv & { ASSETS: { fetch: typeof fetch } };
@@ -28,6 +30,7 @@ export default {
       return json({ ok: false, error: "not_found" }, 404);
     }
 
-    return env.ASSETS.fetch(request);
+    const asset = await env.ASSETS.fetch(request);
+    return isVideoSrc(pathname) ? withRange(request, asset) : asset;
   },
 };
