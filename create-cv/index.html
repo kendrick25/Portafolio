@@ -9,8 +9,12 @@
       rel="stylesheet"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- El sitio ya trae sus temas: el navegador no debe recolorearlo con su modo oscuro forzado -->
+    <meta name="color-scheme" content="dark light" />
     <!-- Fondo antes de que cargue el CSS: sin destello blanco ni elementos sin estilo a la vista -->
     <style>
+      html { color-scheme: dark; }
+      html.light { color-scheme: only light; }
       html, body { margin: 0; background: #0a0a0a; color: #f3f4f6; }
       html.light, html.light body { background: #faf9f6; color: #17181a; }
     </style>

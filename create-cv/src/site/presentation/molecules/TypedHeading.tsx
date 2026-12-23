@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import type { TypingConfig } from "../../../shared/application/typing";
 
-/** Trozo del título con su degradado */
+/** Trozo del título con su degradado (`from` y `to` iguales = color liso) */
 export interface HeadingSegment {
   text: string;
   from: string;
@@ -12,12 +12,19 @@ import { useTypewriter } from "../../../shared/presentation/hooks/typewriter";
 /** Tras escribir, el cursor parpadea este tiempo y desaparece */
 const CARET_LINGER_MS = 2400;
 
-const gradientText = (from: string, to: string): CSSProperties => ({
-  backgroundImage: `linear-gradient(to right, ${from}, ${to})`,
-  WebkitBackgroundClip: "text",
-  backgroundClip: "text",
-  color: "transparent",
-});
+/**
+ * Un solo color va como color de texto y no como degradado recortado: el modo oscuro forzado de
+ * algunos navegadores (Samsung Internet) oscurece los fondos y dejaría el título casi invisible.
+ */
+const textPaint = (from: string, to: string): CSSProperties =>
+  from === to
+    ? { color: from }
+    : {
+        backgroundImage: `linear-gradient(to right, ${from}, ${to})`,
+        WebkitBackgroundClip: "text",
+        backgroundClip: "text",
+        color: "transparent",
+      };
 
 /**
  * Cursor fuera del flujo, apoyado en la línea base. Su ancla es un `inline` vacío y no un
@@ -33,7 +40,7 @@ const Caret = ({ color, blink }: { color: string; blink: boolean }) => (
 );
 
 /**
- * Título con trozos en degradado que se escribe letra a letra. Las letras pendientes
+ * Título con trozos de color o degradado que se escribe letra a letra. Las letras pendientes
  * ocupan ya su sitio (invisibles): el título no salta ni cambia de líneas al escribirse.
  * Los lectores de pantalla leen el texto completo desde el principio.
  */
@@ -81,7 +88,7 @@ export function TypedHeading({
           const shown = Math.min(Math.max(count - start, 0), seg.text.length);
           start += seg.text.length;
           return (
-            <span key={s} style={gradientText(seg.from, seg.to)}>
+            <span key={s} style={textPaint(seg.from, seg.to)}>
               {seg.text.slice(0, shown)}
               {showCaret && s === caretSegment ? <Caret color={seg.to} blink={done} /> : null}
               {shown < seg.text.length ? (
