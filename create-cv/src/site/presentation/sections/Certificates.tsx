@@ -142,7 +142,8 @@ export const Certificates = () => {
             <div className={CONTAINER}>
               <div
                 ref={trackRef}
-                className="overflow-x-auto overscroll-x-contain snap-x snap-mandatory scrollbar-none"
+                // En móvil llega al borde de la pantalla: se ve que hay más
+                className="overflow-x-auto overscroll-x-contain snap-x snap-mandatory scrollbar-none max-sm:-mx-4 max-sm:scroll-px-4 max-sm:px-4"
                 tabIndex={0}
                 aria-label="Carrusel de certificados"
               >

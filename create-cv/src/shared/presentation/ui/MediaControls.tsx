@@ -6,6 +6,9 @@ import { ChevronLeft, ChevronRight, Maximize2, Pause, PictureInPicture2, Play } 
 const GLASS = "border border-white/20 bg-black/65 text-white shadow-md backdrop-blur-md";
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
+/** En táctil el botón mide 32 px, para no tapar la imagen, pero responde en 44 px */
+const TOUCH_AREA = "relative pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 pointer-coarse:after:content-['']";
+
 const pad2 = (n: number) => String(n).padStart(2, "0");
 
 /** Contador `01 / 07` */
@@ -34,7 +37,7 @@ const RoundButton = ({
     onClick={onClick}
     aria-label={label}
     title={label}
-    className={`grid size-8 place-items-center rounded-full transition-colors duration-150 hover:bg-black/90 pointer-coarse:size-11 ${GLASS} ${FOCUS}`}
+    className={`grid size-8 place-items-center rounded-full transition-colors duration-150 hover:bg-black/90 ${TOUCH_AREA} ${GLASS} ${FOCUS}`}
   >
     {children}
   </button>
@@ -122,15 +125,15 @@ export const CarouselBar = ({
   onNext: () => void;
   onSeek: (ratio: number) => void;
 }) => {
-  const arrow = `grid size-6 shrink-0 place-items-center rounded-full transition-colors duration-150 hover:bg-white/20 pointer-coarse:size-10 ${FOCUS}`;
+  const arrow = `grid size-6 shrink-0 place-items-center rounded-full transition-colors duration-150 hover:bg-white/20 pointer-coarse:size-8 ${TOUCH_AREA} ${FOCUS}`;
   return (
     <div
       role="group"
       aria-label="Controles del carrusel"
-      className={`inline-flex items-center gap-2 rounded-full px-2 py-1 ${GLASS}`}
+      className={`inline-flex items-center gap-2 rounded-full px-2 py-1 pointer-coarse:px-1 pointer-coarse:py-0 ${GLASS}`}
     >
       <button type="button" onClick={onPrev} aria-label="Anterior" title="Anterior" className={arrow}>
-        <ChevronLeft aria-hidden="true" className="size-3.5 pointer-coarse:size-5" />
+        <ChevronLeft aria-hidden="true" className="size-3.5 pointer-coarse:size-4" />
       </button>
       {/* Solo ratón/táctil: con teclado se usan las flechas */}
       <div
@@ -149,7 +152,7 @@ export const CarouselBar = ({
         </div>
       </div>
       <button type="button" onClick={onNext} aria-label="Siguiente" title="Siguiente" className={arrow}>
-        <ChevronRight aria-hidden="true" className="size-3.5 pointer-coarse:size-5" />
+        <ChevronRight aria-hidden="true" className="size-3.5 pointer-coarse:size-4" />
       </button>
     </div>
   );

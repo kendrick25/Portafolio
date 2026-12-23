@@ -45,22 +45,27 @@ export const ProjectShowcase = ({ className = "" }: { className?: string }) => {
         target={published ? "_blank" : undefined}
         rel={published ? "noopener noreferrer" : undefined}
         onClick={onSectionLinkClick}
-        className="group flex min-h-12 items-center justify-between gap-4 border-t px-4 text-[13px] transition-colors duration-150 [color:var(--c)] hover:[color:var(--ch)] focus-visible:-outline-offset-2"
+        className="group flex min-h-12 items-center gap-4 border-t px-4 text-[13px] sm:gap-2 transition-colors duration-150 [color:var(--c)] hover:[color:var(--ch)] focus-visible:-outline-offset-2"
         style={{ borderColor: t.cardBorder, "--c": t.link, "--ch": t.linkHover }}
       >
-        {/* key: el texto entra con la portada */}
-        <span
-          key={active.id}
-          className="min-w-0 truncate font-medium transition-opacity duration-500 starting:opacity-0"
-          style={{ color: t.title }}
-        >
-          {active.title}
-        </span>
-        {href ? (
-          <span className="flex min-w-0 shrink-0 items-center gap-2 font-mono">
-            <span className="max-sm:sr-only">
+        {/* En móvil, el enlace va debajo del nombre: juntos no caben */}
+        <span className="flex min-w-0 flex-1 items-center justify-between gap-x-4 gap-y-0.5 max-sm:flex-col max-sm:items-start max-sm:py-2.5">
+          {/* key: el texto entra con la portada */}
+          <span
+            key={active.id}
+            className="max-w-full min-w-0 truncate font-medium transition-opacity duration-500 starting:opacity-0"
+            style={{ color: t.title }}
+          >
+            {active.title}
+          </span>
+          {href ? (
+            <span className="max-w-full min-w-0 truncate font-mono sm:shrink-0">
               {published ? (siteHostname(active.href) ?? active.href) : "Ver en proyectos"}
             </span>
+          ) : null}
+        </span>
+        {href ? (
+          <span className="shrink-0">
             {published ? (
               <ArrowUpRight
                 aria-hidden="true"

@@ -45,7 +45,7 @@ export const Footer = () => {
 
         {/* Barra legal (patrón MILORD): Términos · Privacidad */}
         <div
-          className={`${CONTAINER} pb-6 border-t pt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 md:justify-between`}
+          className={`${CONTAINER} pb-6 max-[961px]:pb-20 border-t pt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 md:justify-between`}
           style={{ borderColor: t.border }}
         >
           <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 list-none m-0 p-0">

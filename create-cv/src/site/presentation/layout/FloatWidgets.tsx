@@ -39,6 +39,43 @@ export function ScrollProgress() {
   );
 }
 
+/** Volver arriba, con anillo de progreso. Solo tras bajar 400px (invisible = fuera del Tab) */
+const TopButton = ({ ring, shown, className }: { ring: number; shown: boolean; className: string }) => {
+  const { theme } = useSiteContent();
+  const { accent, topBg } = theme.widget;
+  return (
+    <button
+      type="button"
+      onClick={() => goHome()}
+      aria-label="Volver arriba"
+      title="Volver arriba"
+      className={`grid cursor-pointer place-items-center rounded-full border-none p-0 transition-[opacity,visibility] duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 ${
+        shown ? "visible opacity-100" : "invisible opacity-0"
+      } ${className}`}
+      style={{ backgroundColor: topBg }}
+    >
+      <svg
+        className="pointer-events-none absolute inset-0 size-full -rotate-90"
+        viewBox="0 0 32 32"
+        fill="none"
+        aria-hidden="true"
+      >
+        <circle
+          cx="16"
+          cy="16"
+          r="15"
+          stroke={accent}
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeDasharray="94.2"
+          strokeDashoffset={94.2 * (1 - ring)}
+        />
+      </svg>
+      <ArrowUp aria-hidden="true" className="relative size-[44%]" strokeWidth={2.5} style={{ color: accent }} />
+    </button>
+  );
+};
+
 /**
  * Índice de secciones (widget derecho) — port de data-mc-sectiondots de MILORD.
  * Puntos a la derecha, etiqueta al hover, scrollspy al 50% del viewport,
@@ -70,84 +107,58 @@ export function RightWidget() {
   const accent = w.accent;
 
   return (
-    <nav
-      aria-label="Secciones de la página"
-      className="fixed top-1/2 right-[calc(clamp(0.8rem,3vw,1.25rem)+1.25rem)] z-40 flex -translate-y-1/2 flex-col items-center gap-3 transition-opacity duration-300 max-[961px]:hidden"
-      style={{ opacity: scrolling ? 1 : 0.35 }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.opacity = "1";
-      }}
-      onMouseLeave={(e) => {
-        if (!scrolling) e.currentTarget.style.opacity = "0.35";
-      }}
-    >
-      {items.map((n) => {
-        const isActive = activeId === n.href;
-        return (
-          <a
-            key={n.href}
-            href={n.href}
-            aria-current={isActive ? "true" : undefined}
-            className="group/dot relative grid h-5 w-8 place-items-center no-underline focus-visible:outline-2 focus-visible:outline-offset-2"
-            onClick={onSectionLinkClick}
-          >
-            {/* Etiqueta al hover / activa */}
-            <span
-              className="pointer-events-none absolute right-full mr-2.5 text-[0.68rem] font-bold tracking-wider whitespace-nowrap uppercase opacity-0 transition-opacity duration-200 group-hover/dot:opacity-100"
-              style={{ color: isActive ? accent : w.label || theme.page.text }}
-            >
-              {n.label}
-            </span>
-            <span
-              aria-hidden="true"
-              className="block size-2.5 rounded-full border-2 transition-[background-color,box-shadow] duration-200"
-              style={{
-                borderColor: accent,
-                backgroundColor: isActive ? accent : "transparent",
-                boxShadow: isActive
-                  ? `0 0 0 3px ${withAlpha(accent, 0.27)}`
-                  : "none",
-              }}
-            />
-          </a>
-        );
-      })}
-
-      {/* Solo tras bajar 400px: arriba del todo no hay a dónde volver (invisible = fuera del Tab) */}
-      <button
-        type="button"
-        onClick={() => goHome()}
-        aria-label="Volver arriba"
-        title="Volver arriba"
-        className={`relative mt-1.5 grid size-8 cursor-pointer place-items-center rounded-full border-none p-0 transition-[opacity,visibility] duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 ${
-          showTop ? "visible opacity-100" : "invisible opacity-0"
-        }`}
-        style={{ backgroundColor: w.topBg }}
+    <>
+      <nav
+        aria-label="Secciones de la página"
+        className="fixed top-1/2 right-[calc(clamp(0.8rem,3vw,1.25rem)+1.25rem)] z-40 flex -translate-y-1/2 flex-col items-center gap-3 transition-opacity duration-300 max-[961px]:hidden"
+        style={{ opacity: scrolling ? 1 : 0.35 }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.opacity = "1";
+        }}
+        onMouseLeave={(e) => {
+          if (!scrolling) e.currentTarget.style.opacity = "0.35";
+        }}
       >
-        <svg
-          className="pointer-events-none absolute inset-0 size-full -rotate-90"
-          viewBox="0 0 32 32"
-          fill="none"
-          aria-hidden="true"
-        >
-          <circle
-            cx="16"
-            cy="16"
-            r="15"
-            stroke={accent}
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeDasharray="94.2"
-            strokeDashoffset={94.2 * (1 - ring)}
-          />
-        </svg>
-        <ArrowUp
-          aria-hidden="true"
-          className="relative size-3.5"
-          strokeWidth={2.5}
-          style={{ color: accent }}
-        />
-      </button>
-    </nav>
+        {items.map((n) => {
+          const isActive = activeId === n.href;
+          return (
+            <a
+              key={n.href}
+              href={n.href}
+              aria-current={isActive ? "true" : undefined}
+              className="group/dot relative grid h-5 w-8 place-items-center no-underline focus-visible:outline-2 focus-visible:outline-offset-2"
+              onClick={onSectionLinkClick}
+            >
+              {/* Etiqueta al hover / activa */}
+              <span
+                className="pointer-events-none absolute right-full mr-2.5 text-[0.68rem] font-bold tracking-wider whitespace-nowrap uppercase opacity-0 transition-opacity duration-200 group-hover/dot:opacity-100"
+                style={{ color: isActive ? accent : w.label || theme.page.text }}
+              >
+                {n.label}
+              </span>
+              <span
+                aria-hidden="true"
+                className="block size-2.5 rounded-full border-2 transition-[background-color,box-shadow] duration-200"
+                style={{
+                  borderColor: accent,
+                  backgroundColor: isActive ? accent : "transparent",
+                  boxShadow: isActive
+                    ? `0 0 0 3px ${withAlpha(accent, 0.27)}`
+                    : "none",
+                }}
+              />
+            </a>
+          );
+        })}
+
+        <TopButton ring={ring} shown={showTop} className="relative mt-1.5 size-8" />
+      </nav>
+      {/* En móvil no hay sitio para el índice, pero la página es larga: queda el botón */}
+      <TopButton
+        ring={ring}
+        shown={showTop}
+        className="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 size-11 shadow-md min-[962px]:hidden"
+      />
+    </>
   );
 }

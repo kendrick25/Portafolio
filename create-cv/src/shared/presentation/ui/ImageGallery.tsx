@@ -266,7 +266,7 @@ export const ImageGallery = ({
         >
           {many ? <MediaCounter index={index} total={images.length} /> : <span />}
           {fullscreen && !isBroken(current) ? (
-            <div className="pointer-events-auto flex items-center gap-2">
+            <div className="pointer-events-auto flex items-center gap-2 pointer-coarse:gap-3">
               {currentIsVideo ? <MediaPipButton videoRef={videoRef} /> : null}
               <MediaExpandButton onClick={openLightbox} />
             </div>

@@ -51,7 +51,8 @@ export const DigitalServices = () => {
                 role="tablist"
                 aria-label="Servicios digitales"
                 onKeyDown={(e) => handleTablistKeyDown(e, setActiveId)}
-                className="-mx-4 mb-8 flex gap-2 overflow-x-auto px-4 py-1 scrollbar-none sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-wrap lg:px-0"
+                // En varias filas también en móvil: en una sola, casi todos quedaban fuera de la pantalla
+                className="mb-8 flex flex-wrap gap-2 py-1"
               >
                 {tabs.map((tab) => {
                   const Icon = getIcon(tab.icon);
@@ -67,7 +68,7 @@ export const DigitalServices = () => {
                       aria-controls="services-tabpanel"
                       tabIndex={isActive ? 0 : -1}
                       onClick={() => setActiveId(tab.id)}
-                      className={`inline-flex shrink-0 items-center gap-2 px-4 lg:px-3 rounded-full border text-sm font-medium min-h-11 transition-colors ${
+                      className={`inline-flex max-w-full items-center gap-2 px-4 lg:px-3 rounded-full border text-left text-sm font-medium min-h-11 transition-colors ${
                         isActive ? "" : "[color:var(--tab-c)] hover:[color:var(--tab-ch)]"
                       }`}
                       style={{
@@ -83,7 +84,7 @@ export const DigitalServices = () => {
                       }}
                     >
                       {Icon ? (
-                        <Icon aria-hidden="true" className="size-4" />
+                        <Icon aria-hidden="true" className="size-4 shrink-0" />
                       ) : null}
                       {tab.title}
                     </button>

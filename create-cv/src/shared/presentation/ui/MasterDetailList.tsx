@@ -347,7 +347,13 @@ export function MasterDetailList<T>({
             </div>
 
             {/* Scroll interno con barra propia (ScrollArea): va en su columna, sin tapar las cards */}
-            <ScrollArea outerClassName="max-h-[70vh]" className="space-y-2 pl-1 pr-1 py-0.5">
+            <ScrollArea
+              outerClassName={`max-h-[70vh] ${
+                // En la web, apilada en móvil: sin barra ni su columna, a lo ancho del detalle
+                minimal ? "max-lg:max-h-none max-lg:gap-0 max-lg:[&>[aria-hidden]]:hidden" : ""
+              }`}
+              className={`space-y-2 px-1 py-0.5 ${minimal ? "max-lg:px-0" : ""}`}
+            >
               {pinned.map((entry) => {
                 const isSelected = entry.id === activeId;
                 return (
